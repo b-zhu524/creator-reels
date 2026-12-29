@@ -10,7 +10,12 @@ while grep -qE '^- \[ \] (T|F|REVIEW)' TODO.md && (( i < end )); do
   if grep -q "Waiting for human review" PROGRESS.md && [[ ! -f tests/acceptance.lock ]]; then
     echo "Paused at STOP-FOR-REVIEW. Review tests, run ./scripts/check.sh --lock, then restart."; exit 0
   fi
-  echo "== run-$i  $(date '+%H:%M')  next: $(grep -m1 -E '^- \[ \] (T|F|REVIEW)' TODO.md | cut -c7-70)"
+  next=$(grep -m1 -E '^- \[ \] (T|F|REVIEW)' TODO.md | cut -c7-70)
+  if [[ "$next" == "${prev1:-}" && "$next" == "${prev2:-}" ]]; then
+    echo "Stopped: the same task was picked 3 runs in a row. Check the last logs/run-*.log and PROGRESS.md."; exit 1
+  fi
+  prev2=${prev1:-}; prev1=$next
+  echo "== run-$i  $(date '+%H:%M')  next: $next"
   claude -p "Follow program.md for exactly one task. This is run-$i: use 'run-$i' in your PROGRESS.md plan and log row." \
     --permission-mode acceptEdits > "logs/run-$i.log" 2>&1 || { echo "run-$i errored; see logs/run-$i.log"; exit 1; }
   i=$((i+1))
