@@ -1,0 +1,49 @@
+{
+  "vid00000007": {
+    "videoId": "vid00000007",
+    "title": "Timestamp Format Torture Test",
+    "description": "0:00 Intro\n2:15 Getting Started\n[12:34] Deep Dive\n1:02:03 - The Big Reveal\n1:15:40 Wrap Up",
+    "durationSec": 5400,
+    "chapters": [
+      { "start": 0, "title": "Intro" },
+      { "start": 135, "title": "Getting Started" },
+      { "start": 754, "title": "Deep Dive" },
+      { "start": 3723, "title": "The Big Reveal" },
+      { "start": 4540, "title": "Wrap Up" }
+    ]
+  },
+  "vid00000008": {
+    "videoId": "vid00000008",
+    "title": "Why the Sky Looks the Way It Does",
+    "description": "0:00 Intro\n0:45 The Setup\n8:30 Sponsor: Brilliant\n10:15 The Core Idea\n22:00 Subscribe for more\n23:30 Outro",
+    "durationSec": 1500,
+    "chapters": [
+      { "start": 0, "title": "Intro" },
+      { "start": 45, "title": "The Setup" },
+      { "start": 510, "title": "Sponsor: Brilliant" },
+      { "start": 615, "title": "The Core Idea" },
+      { "start": 1320, "title": "Subscribe for more" },
+      { "start": 1410, "title": "Outro" }
+    ]
+  },
+  "vid00000009": {
+    "videoId": "vid00000009",
+    "title": "A Lecture With a Couple of Blips",
+    "description": "0:00 Intro\n0:25 Quick Note\n0:40 The Main Explanation\n15:00 A Blip\n15:15 The Conclusion",
+    "durationSec": 1000,
+    "chapters": [
+      { "start": 0, "title": "Intro" },
+      { "start": 25, "title": "Quick Note" },
+      { "start": 40, "title": "The Main Explanation" },
+      { "start": 900, "title": "A Blip" },
+      { "start": 915, "title": "The Conclusion" }
+    ]
+  },
+  "vid00000010": {
+    "videoId": "vid00000010",
+    "title": "Three Short Stories From the Lab",
+    "description": "This week I'm sharing three quick stories from the lab that didn't make it into longer videos: a measurement that didn't add up, a part that arrived broken, and a result nobody expected.",
+    "durationSec": 240,
+    "chapters": []
+  }
+}

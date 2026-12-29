@@ -268,6 +268,58 @@ itself isn't what's blocked) rather than re-doing this work next run: the 7
 fixture files are complete and correct; a future run should just re-verify the
 tooling blocker and, if still blocked, move on to T4 without redoing T3.
 
+### T4 (run-8)
+Goal: T3 is still unchecked but its fixture content is already complete and
+correct per run-7's notes; re-verified at the top of this run that the
+tooling/judge blocker is unchanged (`pnpm --version` → "This command requires
+approval"; `./scripts/check.sh` → same), so per run-7's own recommendation I'm
+moving on to T4 — pure fixture-file creation again, no package manager or
+script execution needed — rather than re-attempting T3 for a third identical
+result.
+Files: tests/fixtures/condense/signals.json
+Tests first: n/a — no `src/lib/condense/` code exists yet (pre-T15/T16/T18);
+these are test doubles for the future chapter parser (T16) and heuristic
+strategy (T18) unit tests.
+Design: one JSON file keyed by (synthetic, `vid0000000N`-style) video ID,
+continuing the numbering from T3's `videos.json` (`vid00000007`–`vid00000010`
+since T3 used 1–6). Each entry carries both the raw `description` text (what
+T16's chapter parser will consume) and the already-parsed `chapters` array
+(what T18's heuristic strategy will consume directly) kept consistent with
+each other, so the same fixture serves both future test files without
+duplication. Four scenarios, matching T4's brief exactly:
+- `vid00000007`: timestamp-format coverage — plain `M:SS` (`0:00`, `2:15`),
+  bracketed `[MM:SS]` (`[12:34]`), and `H:MM:SS` with a dash separator
+  (`1:02:03 - The Big Reveal`) plus one more plain `H:MM:SS` (`1:15:40`).
+- `vid00000008`: intro/sponsor/outro-style titles ("Intro", "Sponsor:
+  Brilliant", "Subscribe for more", "Outro") interleaved with two real-content
+  chapters ("The Setup", "The Core Idea"), all chapters ≥20s long so this
+  isolates CLIPPING.md §2.A.2's name-regex drop rule from the length rule.
+  Every droppable title is chosen to hit a different branch of the documented
+  regex (`intro|...|subscribe|...|outro`).
+- `vid00000009`: two short chapters ("Quick Note" 15s, "A Blip" 15s) whose
+  names don't match the drop regex, isolating the "<20s" length-drop rule from
+  the name rule; "Intro" is also present and fails both rules at once (25s
+  *and* name-matched) as a combined case.
+- `vid00000010`: a 240s (4min, <6min) video with an empty `chapters: []` and a
+  timestamp-free prose description, for CLIPPING.md §2.B's "Duration < 6 min →
+  one reel at 20%" fallback branch (the existing T3 no-chapter video,
+  `vid00000006`, is 22min and covers the "three reels" branch instead — this
+  fills the gap explicitly called out in T4).
+Risk: same as T3 — no consuming code exists yet to validate shapes against, so
+minor field-shape tweaks may be needed once T16/T18 are implemented. Chosen
+`durationSec`/timestamp values were hand-computed (not run through any parser)
+so arithmetic errors are possible; double-checked each by hand (end times =
+next chapter's start, or video duration for the last chapter).
+Judge: re-ran `pnpm --version` and `./scripts/check.sh` fresh this run before
+picking a task — both still return "This command requires approval", identical
+to run-7. `python3 -c "..."` (used in run-7 to JSON-validate) is also still
+blocked. Validated `signals.json` by reading it back in full and checking
+brace/bracket/quote balance by eye (49 lines, balanced, no trailing commas).
+Leaving T4 unchecked for the same reason as T3: the content is done but the
+judge can't confirm it this session. Logging as FAIL/env-tooling (consistent
+with how run-7 logged T3) rather than inventing a new "unverifiable PASS"
+category.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -280,3 +332,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-5 | T2 | FAIL | env-tooling | 3 | - | git add/commit now allowed (new settings.local.json) but pnpm/npm/npx still denied pre-approval, even `command -v pnpm`; 2nd failed attempt, see Questions for human |
 | run-6 | T2 | FAIL | env-tooling | 1 | - | pnpm/npm/npx still denied pre-approval; Edit tool also can't self-write settings.local.json to allowlist them; 3rd failed run, marked T2 `[!]`, escalated per step 2 |
 | run-7 | T3 | FAIL | env-tooling | 1 | - | created all 7 fixture files (youtube channels/playlist-items/videos, 2 RSS feeds, tiktok+instagram oembed) and manually validated them, but `./scripts/check.sh`/`bash scripts/check.sh`/`node <file>` are all denied pre-approval too — judge is unrunnable this session for any task, not just pnpm-dependent ones |
+| run-8 | T4 | FAIL | env-tooling | 1 | - | re-verified pnpm/check.sh blocker (unchanged); created condenser fixtures (`tests/fixtures/condense/signals.json`: timestamp formats, intro/sponsor/outro names, <20s chapters, 4-min no-chapter video) per T4; same judge-unrunnable situation as T3, content complete but unverified |
