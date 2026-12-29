@@ -1,0 +1,61 @@
+# TODO (ordered; one task per pass)
+
+## Phase 0: Scaffold + judge
+- [ ] T1 Scaffold Next.js + TS strict + Tailwind + pnpm; add `typecheck`, `lint`, `test`, `test:e2e` scripts; `.gitignore` covers `.env.local`, `data/`, `logs/`, `artifacts/`
+- [ ] T2 Add Vitest + Playwright (mobile 390x844 project, webServer runs `pnpm dev` with `SOURCES_MODE=fixture LLM_MODE=fixture`); one trivial passing test each; `pnpm screens` script (Playwright, 390x844) saving PNGs of `/`, `/creators`, `/stats` to `artifacts/screens/` (gitignored), tolerating pages that don't exist yet
+- [ ] T3 Create `tests/fixtures/`: YouTube API JSON (channels, playlistItems, videos: 3 shorts, 2 long WITH description chapters, 1 long WITHOUT chapters), 2 RSS feeds, TikTok + Instagram oEmbed JSON, one failing channel
+- [ ] T4 Add condenser fixtures: chapter edge cases (intro/sponsor/outro titles, <20s chapters, `1:02:03` timestamps, a 4-min video with no chapters)
+
+## Phase 1: Acceptance tests (the "validation set")
+- [ ] T5 Write acceptance tests A1–A10 (creators + ingestion); expected to FAIL now
+- [ ] T6 Write acceptance tests C1–C11 (condensed clips + feedback); expected to FAIL now
+- [ ] T7 Write acceptance tests A11–A23 (feed + quality); expected to FAIL now
+- [ ] T8 STOP-FOR-REVIEW: human reviews tests/acceptance + fixtures, then runs `./scripts/check.sh --lock`
+
+## Phase 2: Data + sources
+- [ ] T9 Drizzle schema: creators(..., muted, feedMix, lastSyncAt, lastError), videos(..., durationSec, description, kind short|long|embed, condenseStatus queued|done|failed, watched), clips(id, videoId, title, hook, segmentsJson, strategy, strategyVersion, confidence, watched), clip_events(clipId, strategy, strategyVersion, event, valueSec, at); migrations; seed from `creators.yaml`
+- [ ] T10 `parseIsoDuration`, `classifyVideo` pure helpers + unit tests
+- [ ] T11 `sources/youtube.ts`: resolve handle/URL/ID → channel; list uploads; fetch duration + description; fixture mode
+- [ ] T12 `sources/rss.ts` fallback when no API key
+- [ ] T13 `sources/oembed.ts` for TikTok/Instagram URLs
+- [ ] T14 `scripts/sync.ts` + `POST /api/sync`: idempotent upsert, per-creator error isolation, queue long videos (A6, A7, A8, A10)
+
+## Phase 3: Condenser (follow CLIPPING.md exactly)
+- [ ] T15 `condense/types.ts` (Segment, Reel, ClipStrategy, VideoSignals, TranscriptProvider no-op) exactly as CLIPPING.md §1
+- [ ] T16 `condense/signals.ts`: chapter parser (handles `0:00`, `00:00`, `1:02:03`, `[0:00]`, `0:00 - Title`; needs ≥2 chapters starting at 0:00) + unit tests
+- [ ] T17 `condense/validate.ts`: clamp, merge overlaps, drop <5s, total 20–90s, preserve array order; never throws; unit tests (C4)
+- [ ] T18 `strategies/heuristic.ts` v1: chapter path + no-chapter path; unit tests for every rule in CLIPPING.md §2 (C2, C3)
+- [ ] T19 Strategy registry (`CLIP_STRATEGY`, default `heuristic`) + wire into sync: version-skip, `--force`, per-sync cap, failed status (C1, C5, C8)
+- [ ] T20 `eval/` harness: `pnpm eval:clips --strategy <name>` computes hit rate, coverage, boundary error, score (CLIPPING.md §5); appends to `eval/results.tsv`; ships with a 3-video SAMPLE golden file for its own tests (real golden set is human-made)
+- [ ] REVIEW backend: T9–T20 (sources, sync, condenser), see program-review.md
+
+## Phase 4: Creators UI
+- [ ] T21 `/creators` list + add form with validation and errors (A1, A2, A4)
+- [ ] T22 Remove + mute toggle (A3, A5); last sync error (A10); feed-mix setting (C9)
+- [ ] T23 Manual TikTok/Instagram URL add (A9); limited-mode badge (A8)
+
+## Phase 5: Feed
+- [ ] T24 `lib/feed.ts`: unified FeedItem (short | clip | embed); newest-first; max-2-same-creator; no adjacent clips of same source; feed-mix filter; cursor pagination; unit tests (A16, C9)
+- [ ] T25 `GET /api/feed?cursor&creator&hideWatched`
+- [ ] T26 Full-screen scroll-snap Feed + VideoCard overlay (A11, A15)
+- [ ] T27 Player adapters: YouTube IFrame (whole short) + embed; IntersectionObserver play-only-visible (A13)
+- [ ] T28 SegmentPlayer: plays segments in array order via seekTo + 250ms watcher, pre-seek before cuts, loop, clip-time progress bar, per-segment caption overlay (C6)
+- [ ] T29 Clip badge + "Watch full video" deep link with `&t=` (C7)
+- [ ] T30 Swipe/keys/wheel exactly one step (A12); tap play/pause, persisted mute (A14)
+- [ ] T31 Infinite scroll prefetch + caught-up (A17); empty state (A20)
+- [ ] T32 Watched marking (shorts and clips) + Hide watched (A18); creator filter chips (A19)
+- [ ] REVIEW feed: T21–T32 (creators UI, feed, segment player)
+
+## Phase 5b: Feedback
+- [ ] T33 Record clip_events from the feed (batch POST every 5s + on pagehide); optional thumb buttons on clip cards (C10)
+- [ ] T34 `/stats` page per strategy+version (C11)
+
+## Phase 6: Polish
+- [ ] T35 Performance: preload next thumbnail, lazy iframes, reuse one player for consecutive clips of same video (A21)
+- [ ] T36 Console-error sweep (A22) + a11y names, keyboard-only (A23)
+- [ ] T37 README: setup, YouTube key, how to label eval/golden.jsonl, adding creators, cron for `pnpm sync`
+- [ ] REVIEW final: whole app against every SPEC ID; file F-tasks for gaps
+
+## Human tasks (not for the loop)
+- [ ] H1 Label 20–30 videos into `eval/golden.jsonl` (CLIPPING.md §5), then re-run `./scripts/check.sh --lock`
+- [ ] H2 After ~1 week of use, compare /stats + `pnpm eval:clips`; decide whether to start roadmap L2
