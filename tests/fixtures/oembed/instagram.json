@@ -1,0 +1,16 @@
+{
+  "https://www.instagram.com/reel/CFixtureReel01/": {
+    "version": "1.0",
+    "title": "A short clip from a fixture Instagram creator",
+    "author_name": "fixture.creator",
+    "author_url": "https://www.instagram.com/fixture.creator",
+    "provider_url": "https://www.instagram.com",
+    "provider_name": "Instagram",
+    "type": "rich",
+    "width": 658,
+    "html": "<blockquote class=\"instagram-media\" data-instgrm-permalink=\"https://www.instagram.com/reel/CFixtureReel01/\"></blockquote>",
+    "thumbnail_url": "https://fixture.invalid/instagram/CFixtureReel01-thumb.jpg",
+    "thumbnail_width": 640,
+    "thumbnail_height": 640
+  }
+}

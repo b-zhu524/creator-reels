@@ -1,0 +1,149 @@
+{
+  "UUaaaaaaaaaaaaaaaaaaaa01": {
+    "kind": "youtube#playlistItemListResponse",
+    "etag": "fixture-etag-playlistitems-veritasium",
+    "pageInfo": { "totalResults": 2, "resultsPerPage": 15 },
+    "items": [
+      {
+        "kind": "youtube#playlistItem",
+        "etag": "fixture-etag-pi-vid00000004",
+        "id": "UUaaaaaaaaaaaaaaaaaaaa01.vid00000004",
+        "snippet": {
+          "publishedAt": "2026-11-20T15:00:00Z",
+          "channelId": "UCaaaaaaaaaaaaaaaaaaaa01",
+          "title": "The Science of Thinking",
+          "description": "0:00 Intro\n1:45 The Problem\n6:20 Historical Context\n11:05 The Experiment\n15:30 What It Means\n17:50 Sponsor: Brilliant",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/thumbs/vid00000004-default.jpg", "width": 120, "height": 90 },
+            "high": { "url": "https://fixture.invalid/thumbs/vid00000004-high.jpg", "width": 480, "height": 360 }
+          },
+          "channelTitle": "Veritasium",
+          "resourceId": { "kind": "youtube#video", "videoId": "vid00000004" }
+        },
+        "contentDetails": {
+          "videoId": "vid00000004",
+          "videoPublishedAt": "2026-11-20T15:00:00Z"
+        }
+      },
+      {
+        "kind": "youtube#playlistItem",
+        "etag": "fixture-etag-pi-vid00000001",
+        "id": "UUaaaaaaaaaaaaaaaaaaaa01.vid00000001",
+        "snippet": {
+          "publishedAt": "2026-11-10T13:30:00Z",
+          "channelId": "UCaaaaaaaaaaaaaaaaaaaa01",
+          "title": "Why Gravity is NOT a Force #shorts",
+          "description": "A 90-second look at why gravity isn't really a force.",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/thumbs/vid00000001-default.jpg", "width": 120, "height": 90 },
+            "high": { "url": "https://fixture.invalid/thumbs/vid00000001-high.jpg", "width": 480, "height": 360 }
+          },
+          "channelTitle": "Veritasium",
+          "resourceId": { "kind": "youtube#video", "videoId": "vid00000001" }
+        },
+        "contentDetails": {
+          "videoId": "vid00000001",
+          "videoPublishedAt": "2026-11-10T13:30:00Z"
+        }
+      }
+    ]
+  },
+  "UUbbbbbbbbbbbbbbbbbbbb02": {
+    "kind": "youtube#playlistItemListResponse",
+    "etag": "fixture-etag-playlistitems-vsauce",
+    "pageInfo": { "totalResults": 2, "resultsPerPage": 15 },
+    "items": [
+      {
+        "kind": "youtube#playlistItem",
+        "etag": "fixture-etag-pi-vid00000006",
+        "id": "UUbbbbbbbbbbbbbbbbbbbb02.vid00000006",
+        "snippet": {
+          "publishedAt": "2026-11-18T18:00:00Z",
+          "channelId": "UCbbbbbbbbbbbbbbbbbbbb02",
+          "title": "What If Everything Was Blue?",
+          "description": "A thought experiment about a world where every object reflected only blue light, what it would mean for plants, our eyes, and the sky itself. We walk through the physics of color perception step by step and end up somewhere stranger than you'd expect.",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/thumbs/vid00000006-default.jpg", "width": 120, "height": 90 },
+            "high": { "url": "https://fixture.invalid/thumbs/vid00000006-high.jpg", "width": 480, "height": 360 }
+          },
+          "channelTitle": "Vsauce",
+          "resourceId": { "kind": "youtube#video", "videoId": "vid00000006" }
+        },
+        "contentDetails": {
+          "videoId": "vid00000006",
+          "videoPublishedAt": "2026-11-18T18:00:00Z"
+        }
+      },
+      {
+        "kind": "youtube#playlistItem",
+        "etag": "fixture-etag-pi-vid00000002",
+        "id": "UUbbbbbbbbbbbbbbbbbbbb02.vid00000002",
+        "snippet": {
+          "publishedAt": "2026-11-05T09:15:00Z",
+          "channelId": "UCbbbbbbbbbbbbbbbbbbbb02",
+          "title": "A mind-blowing fact in 90 seconds",
+          "description": "Quick hit of weirdness about the universe.",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/thumbs/vid00000002-default.jpg", "width": 120, "height": 90 },
+            "high": { "url": "https://fixture.invalid/thumbs/vid00000002-high.jpg", "width": 480, "height": 360 }
+          },
+          "channelTitle": "Vsauce",
+          "resourceId": { "kind": "youtube#video", "videoId": "vid00000002" }
+        },
+        "contentDetails": {
+          "videoId": "vid00000002",
+          "videoPublishedAt": "2026-11-05T09:15:00Z"
+        }
+      }
+    ]
+  },
+  "UUcccccccccccccccccccc03": {
+    "kind": "youtube#playlistItemListResponse",
+    "etag": "fixture-etag-playlistitems-mitocw",
+    "pageInfo": { "totalResults": 2, "resultsPerPage": 15 },
+    "items": [
+      {
+        "kind": "youtube#playlistItem",
+        "etag": "fixture-etag-pi-vid00000005",
+        "id": "UUcccccccccccccccccccc03.vid00000005",
+        "snippet": {
+          "publishedAt": "2026-11-22T17:00:00Z",
+          "channelId": "UCcccccccccccccccccccc03",
+          "title": "Lecture 12: Graph Algorithms",
+          "description": "0:00 Recap\n3:10 Graph Representations\n12:45 Breadth-First Search\n25:00 Depth-First Search\n38:15 Applications\n48:00 Next time",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/thumbs/vid00000005-default.jpg", "width": 120, "height": 90 },
+            "high": { "url": "https://fixture.invalid/thumbs/vid00000005-high.jpg", "width": 480, "height": 360 }
+          },
+          "channelTitle": "MIT OpenCourseWare",
+          "resourceId": { "kind": "youtube#video", "videoId": "vid00000005" }
+        },
+        "contentDetails": {
+          "videoId": "vid00000005",
+          "videoPublishedAt": "2026-11-22T17:00:00Z"
+        }
+      },
+      {
+        "kind": "youtube#playlistItem",
+        "etag": "fixture-etag-pi-vid00000003",
+        "id": "UUcccccccccccccccccccc03.vid00000003",
+        "snippet": {
+          "publishedAt": "2026-11-08T14:00:00Z",
+          "channelId": "UCcccccccccccccccccccc03",
+          "title": "Quick concept: Big O notation",
+          "description": "A short refresher on Big O notation for algorithm analysis.",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/thumbs/vid00000003-default.jpg", "width": 120, "height": 90 },
+            "high": { "url": "https://fixture.invalid/thumbs/vid00000003-high.jpg", "width": 480, "height": 360 }
+          },
+          "channelTitle": "MIT OpenCourseWare",
+          "resourceId": { "kind": "youtube#video", "videoId": "vid00000003" }
+        },
+        "contentDetails": {
+          "videoId": "vid00000003",
+          "videoPublishedAt": "2026-11-08T14:00:00Z"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <link rel="self" href="https://www.youtube.com/feeds/videos.xml?channel_id=UCddddddddddddddddddd04"/>
+  <id>yt:channel:UCddddddddddddddddddd04</id>
+  <yt:channelId>UCddddddddddddddddddd04</yt:channelId>
+  <title>Fixture Small Channel</title>
+  <link rel="alternate" href="https://www.youtube.com/channel/UCddddddddddddddddddd04"/>
+  <author>
+    <name>Fixture Small Channel</name>
+    <uri>https://www.youtube.com/channel/UCddddddddddddddddddd04</uri>
+  </author>
+  <published>2026-10-01T00:00:00+00:00</published>
+  <entry>
+    <id>yt:video:vid00000010</id>
+    <yt:videoId>vid00000010</yt:videoId>
+    <yt:channelId>UCddddddddddddddddddd04</yt:channelId>
+    <title>Fixture small-channel video 1</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000010"/>
+    <author>
+      <name>Fixture Small Channel</name>
+      <uri>https://www.youtube.com/channel/UCddddddddddddddddddd04</uri>
+    </author>
+    <published>2026-11-15T10:00:00+00:00</published>
+    <updated>2026-11-15T10:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture small-channel video 1</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000010?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000010-hq.jpg" width="480" height="360"/>
+      <media:description>A video from a small fixture channel with fewer than 15 uploads.</media:description>
+      <media:community>
+        <media:starRating count="12" average="5.0" min="1" max="5"/>
+        <media:statistics views="340"/>
+      </media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000011</id>
+    <yt:videoId>vid00000011</yt:videoId>
+    <yt:channelId>UCddddddddddddddddddd04</yt:channelId>
+    <title>Fixture small-channel video 2</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000011"/>
+    <author>
+      <name>Fixture Small Channel</name>
+      <uri>https://www.youtube.com/channel/UCddddddddddddddddddd04</uri>
+    </author>
+    <published>2026-11-02T10:00:00+00:00</published>
+    <updated>2026-11-02T10:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture small-channel video 2</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000011?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000011-hq.jpg" width="480" height="360"/>
+      <media:description>Second video from the same small fixture channel.</media:description>
+      <media:community>
+        <media:starRating count="8" average="5.0" min="1" max="5"/>
+        <media:statistics views="201"/>
+      </media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000012</id>
+    <yt:videoId>vid00000012</yt:videoId>
+    <yt:channelId>UCddddddddddddddddddd04</yt:channelId>
+    <title>Fixture small-channel video 3</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000012"/>
+    <author>
+      <name>Fixture Small Channel</name>
+      <uri>https://www.youtube.com/channel/UCddddddddddddddddddd04</uri>
+    </author>
+    <published>2026-10-20T10:00:00+00:00</published>
+    <updated>2026-10-20T10:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture small-channel video 3</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000012?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000012-hq.jpg" width="480" height="360"/>
+      <media:description>Third and oldest video in this small fixture feed.</media:description>
+      <media:community>
+        <media:starRating count="5" average="5.0" min="1" max="5"/>
+        <media:statistics views="98"/>
+      </media:community>
+    </media:group>
+  </entry>
+</feed>

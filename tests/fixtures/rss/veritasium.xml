@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <link rel="self" href="https://www.youtube.com/feeds/videos.xml?channel_id=UCeeeeeeeeeeeeeeeeeeeee05"/>
+  <id>yt:channel:UCeeeeeeeeeeeeeeeeeeeee05</id>
+  <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+  <title>Fixture Veritasium-like Channel</title>
+  <link rel="alternate" href="https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05"/>
+  <author>
+    <name>Fixture Veritasium-like Channel</name>
+    <uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri>
+  </author>
+  <published>2025-01-01T00:00:00+00:00</published>
+  <entry>
+    <id>yt:video:vid00000020</id>
+    <yt:videoId>vid00000020</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 1</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000020"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-27T12:00:00+00:00</published>
+    <updated>2026-11-27T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 1</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000020?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000020-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 1 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="10" average="5.0" min="1" max="5"/><media:statistics views="1000"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000021</id>
+    <yt:videoId>vid00000021</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 2</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000021"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-25T12:00:00+00:00</published>
+    <updated>2026-11-25T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 2</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000021?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000021-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 2 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="11" average="5.0" min="1" max="5"/><media:statistics views="990"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000022</id>
+    <yt:videoId>vid00000022</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 3</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000022"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-23T12:00:00+00:00</published>
+    <updated>2026-11-23T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 3</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000022?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000022-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 3 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="12" average="5.0" min="1" max="5"/><media:statistics views="980"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000023</id>
+    <yt:videoId>vid00000023</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 4</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000023"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-21T12:00:00+00:00</published>
+    <updated>2026-11-21T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 4</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000023?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000023-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 4 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="13" average="5.0" min="1" max="5"/><media:statistics views="970"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000024</id>
+    <yt:videoId>vid00000024</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 5</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000024"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-19T12:00:00+00:00</published>
+    <updated>2026-11-19T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 5</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000024?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000024-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 5 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="14" average="5.0" min="1" max="5"/><media:statistics views="960"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000025</id>
+    <yt:videoId>vid00000025</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 6</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000025"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-17T12:00:00+00:00</published>
+    <updated>2026-11-17T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 6</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000025?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000025-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 6 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="15" average="5.0" min="1" max="5"/><media:statistics views="950"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000026</id>
+    <yt:videoId>vid00000026</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 7</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000026"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-15T12:00:00+00:00</published>
+    <updated>2026-11-15T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 7</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000026?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000026-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 7 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="16" average="5.0" min="1" max="5"/><media:statistics views="940"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000027</id>
+    <yt:videoId>vid00000027</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 8</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000027"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-13T12:00:00+00:00</published>
+    <updated>2026-11-13T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 8</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000027?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000027-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 8 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="17" average="5.0" min="1" max="5"/><media:statistics views="930"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000028</id>
+    <yt:videoId>vid00000028</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 9</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000028"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-11T12:00:00+00:00</published>
+    <updated>2026-11-11T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 9</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000028?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000028-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 9 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="18" average="5.0" min="1" max="5"/><media:statistics views="920"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000029</id>
+    <yt:videoId>vid00000029</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 10</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000029"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-09T12:00:00+00:00</published>
+    <updated>2026-11-09T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 10</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000029?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000029-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 10 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="19" average="5.0" min="1" max="5"/><media:statistics views="910"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000030</id>
+    <yt:videoId>vid00000030</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 11</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000030"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-07T12:00:00+00:00</published>
+    <updated>2026-11-07T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 11</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000030?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000030-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 11 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="20" average="5.0" min="1" max="5"/><media:statistics views="900"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000031</id>
+    <yt:videoId>vid00000031</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 12</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000031"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-05T12:00:00+00:00</published>
+    <updated>2026-11-05T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 12</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000031?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000031-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 12 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="21" average="5.0" min="1" max="5"/><media:statistics views="890"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000032</id>
+    <yt:videoId>vid00000032</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 13</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000032"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-03T12:00:00+00:00</published>
+    <updated>2026-11-03T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 13</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000032?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000032-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 13 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="22" average="5.0" min="1" max="5"/><media:statistics views="880"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000033</id>
+    <yt:videoId>vid00000033</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 14</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000033"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-11-01T12:00:00+00:00</published>
+    <updated>2026-11-01T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 14</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000033?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000033-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 14 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="23" average="5.0" min="1" max="5"/><media:statistics views="870"/></media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:vid00000034</id>
+    <yt:videoId>vid00000034</yt:videoId>
+    <yt:channelId>UCeeeeeeeeeeeeeeeeeeeee05</yt:channelId>
+    <title>Fixture RSS video 15</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=vid00000034"/>
+    <author><name>Fixture Veritasium-like Channel</name><uri>https://www.youtube.com/channel/UCeeeeeeeeeeeeeeeeeeeee05</uri></author>
+    <published>2026-10-30T12:00:00+00:00</published>
+    <updated>2026-10-30T12:05:00+00:00</updated>
+    <media:group>
+      <media:title>Fixture RSS video 15</media:title>
+      <media:content url="https://www.youtube.com/v/vid00000034?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+      <media:thumbnail url="https://fixture.invalid/thumbs/vid00000034-hq.jpg" width="480" height="360"/>
+      <media:description>RSS-fallback fixture video number 15 of 15, no duration metadata available (that's the point of the RSS fallback).</media:description>
+      <media:community><media:starRating count="24" average="5.0" min="1" max="5"/><media:statistics views="860"/></media:community>
+    </media:group>
+  </entry>
+</feed>

@@ -1,0 +1,92 @@
+{
+  "@veritasium": {
+    "kind": "youtube#channelListResponse",
+    "etag": "fixture-etag-channels-veritasium",
+    "pageInfo": { "totalResults": 1, "resultsPerPage": 5 },
+    "items": [
+      {
+        "kind": "youtube#channel",
+        "etag": "fixture-etag-channel-veritasium",
+        "id": "UCaaaaaaaaaaaaaaaaaaaa01",
+        "snippet": {
+          "title": "Veritasium",
+          "description": "An element of truth - videos about science, education, and anything else I find interesting.",
+          "customUrl": "@veritasium",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/avatars/veritasium-88.jpg", "width": 88, "height": 88 },
+            "medium": { "url": "https://fixture.invalid/avatars/veritasium-240.jpg", "width": 240, "height": 240 },
+            "high": { "url": "https://fixture.invalid/avatars/veritasium-800.jpg", "width": 800, "height": 800 }
+          }
+        },
+        "contentDetails": {
+          "relatedPlaylists": {
+            "likes": "",
+            "uploads": "UUaaaaaaaaaaaaaaaaaaaa01"
+          }
+        }
+      }
+    ]
+  },
+  "@Vsauce": {
+    "kind": "youtube#channelListResponse",
+    "etag": "fixture-etag-channels-vsauce",
+    "pageInfo": { "totalResults": 1, "resultsPerPage": 5 },
+    "items": [
+      {
+        "kind": "youtube#channel",
+        "etag": "fixture-etag-channel-vsauce",
+        "id": "UCbbbbbbbbbbbbbbbbbbbb02",
+        "snippet": {
+          "title": "Vsauce",
+          "description": "Our world is amazing.",
+          "customUrl": "@vsauce",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/avatars/vsauce-88.jpg", "width": 88, "height": 88 },
+            "medium": { "url": "https://fixture.invalid/avatars/vsauce-240.jpg", "width": 240, "height": 240 },
+            "high": { "url": "https://fixture.invalid/avatars/vsauce-800.jpg", "width": 800, "height": 800 }
+          }
+        },
+        "contentDetails": {
+          "relatedPlaylists": {
+            "likes": "",
+            "uploads": "UUbbbbbbbbbbbbbbbbbbbb02"
+          }
+        }
+      }
+    ]
+  },
+  "@mitocw": {
+    "kind": "youtube#channelListResponse",
+    "etag": "fixture-etag-channels-mitocw",
+    "pageInfo": { "totalResults": 1, "resultsPerPage": 5 },
+    "items": [
+      {
+        "kind": "youtube#channel",
+        "etag": "fixture-etag-channel-mitocw",
+        "id": "UCcccccccccccccccccccc03",
+        "snippet": {
+          "title": "MIT OpenCourseWare",
+          "description": "MIT OpenCourseWare makes the materials used in the teaching of MIT's subjects available on the Web, free of charge.",
+          "customUrl": "@mitocw",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/avatars/mitocw-88.jpg", "width": 88, "height": 88 },
+            "medium": { "url": "https://fixture.invalid/avatars/mitocw-240.jpg", "width": 240, "height": 240 },
+            "high": { "url": "https://fixture.invalid/avatars/mitocw-800.jpg", "width": 800, "height": 800 }
+          }
+        },
+        "contentDetails": {
+          "relatedPlaylists": {
+            "likes": "",
+            "uploads": "UUcccccccccccccccccccc03"
+          }
+        }
+      }
+    ]
+  },
+  "@this-channel-does-not-exist-404": {
+    "kind": "youtube#channelListResponse",
+    "etag": "fixture-etag-channels-missing",
+    "pageInfo": { "totalResults": 0, "resultsPerPage": 5 },
+    "items": []
+  }
+}

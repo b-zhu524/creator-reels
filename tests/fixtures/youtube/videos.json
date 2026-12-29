@@ -1,0 +1,134 @@
+{
+  "vid00000001": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000001",
+    "id": "vid00000001",
+    "snippet": {
+      "publishedAt": "2026-11-10T13:30:00Z",
+      "channelId": "UCaaaaaaaaaaaaaaaaaaaa01",
+      "title": "Why Gravity is NOT a Force #shorts",
+      "description": "A 90-second look at why gravity isn't really a force.",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000001-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000001-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "Veritasium"
+    },
+    "contentDetails": {
+      "duration": "PT1M38S",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "false"
+    }
+  },
+  "vid00000002": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000002",
+    "id": "vid00000002",
+    "snippet": {
+      "publishedAt": "2026-11-05T09:15:00Z",
+      "channelId": "UCbbbbbbbbbbbbbbbbbbbb02",
+      "title": "A mind-blowing fact in 90 seconds",
+      "description": "Quick hit of weirdness about the universe.",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000002-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000002-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "Vsauce"
+    },
+    "contentDetails": {
+      "duration": "PT1M29S",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "false"
+    }
+  },
+  "vid00000003": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000003",
+    "id": "vid00000003",
+    "snippet": {
+      "publishedAt": "2026-11-08T14:00:00Z",
+      "channelId": "UCcccccccccccccccccccc03",
+      "title": "Quick concept: Big O notation",
+      "description": "A short refresher on Big O notation for algorithm analysis.",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000003-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000003-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "MIT OpenCourseWare"
+    },
+    "contentDetails": {
+      "duration": "PT2M12S",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "false"
+    }
+  },
+  "vid00000004": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000004",
+    "id": "vid00000004",
+    "snippet": {
+      "publishedAt": "2026-11-20T15:00:00Z",
+      "channelId": "UCaaaaaaaaaaaaaaaaaaaa01",
+      "title": "The Science of Thinking",
+      "description": "0:00 Intro\n1:45 The Problem\n6:20 Historical Context\n11:05 The Experiment\n15:30 What It Means\n17:50 Sponsor: Brilliant",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000004-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000004-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "Veritasium"
+    },
+    "contentDetails": {
+      "duration": "PT18M42S",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "true"
+    }
+  },
+  "vid00000005": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000005",
+    "id": "vid00000005",
+    "snippet": {
+      "publishedAt": "2026-11-22T17:00:00Z",
+      "channelId": "UCcccccccccccccccccccc03",
+      "title": "Lecture 12: Graph Algorithms",
+      "description": "0:00 Recap\n3:10 Graph Representations\n12:45 Breadth-First Search\n25:00 Depth-First Search\n38:15 Applications\n48:00 Next time",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000005-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000005-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "MIT OpenCourseWare"
+    },
+    "contentDetails": {
+      "duration": "PT51M20S",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "true"
+    }
+  },
+  "vid00000006": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000006",
+    "id": "vid00000006",
+    "snippet": {
+      "publishedAt": "2026-11-18T18:00:00Z",
+      "channelId": "UCbbbbbbbbbbbbbbbbbbbb02",
+      "title": "What If Everything Was Blue?",
+      "description": "A thought experiment about a world where every object reflected only blue light, what it would mean for plants, our eyes, and the sky itself. We walk through the physics of color perception step by step and end up somewhere stranger than you'd expect.",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000006-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000006-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "Vsauce"
+    },
+    "contentDetails": {
+      "duration": "PT22M15S",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "false"
+    }
+  }
+}
