@@ -40,6 +40,8 @@ Read all of these at runtime. Pages that read the database must render per reque
 - Per creator: a button "Remove" (no confirmation dialog) and a switch "Muted".
 - Per creator: a text box "TikTok or Instagram URL" and a button "Add video", visible
   without opening a menu or dialog first.
+- Per creator: a native `<select>` labelled "Feed mix" with the options "Shorts + clips"
+  (default), "Shorts only" and "Clips only". It saves as soon as it changes.
 - A creator whose last sync failed shows text containing "Sync failed" in their list item.
 - In limited mode the page shows the text "Limited mode" exactly once. Otherwise it never does.
 
@@ -58,6 +60,32 @@ Read all of these at runtime. Pages that read the database must render per reque
 - A clip's item has a link "Watch full video", which opens
   `https://www.youtube.com/watch?v=<id>&t=<s>` in a new tab. `<s>` is in whole seconds, rounded down.
 - A segment's `caption` is visible while that segment plays, and hidden otherwise.
+- A clip's item has buttons "Thumbs up" and "Thumbs down". A Short's item doesn't.
+
+### Clip events
+A viewing starts when a clip becomes the visible item, and ends when the user swipes away or
+leaves the page. Coming back to the clip starts a new viewing. Events reach the database within
+10 seconds, including those from a page the user has just left.
+
+| `event` | Recorded | `value_sec` |
+|---|---|---|
+| `impression` | when a viewing starts | not checked |
+| `watch` | when a viewing ends | seconds of the clip played, counting replays |
+| `complete` | the first time a viewing reaches the end of the last segment | not checked |
+| `loop` | each time the clip starts again after that | not checked |
+| `skip_fast` | when the user swipes away less than 2s after the viewing started | not checked |
+| `open_full` | when "Watch full video" is tapped | not checked |
+| `thumb_up`, `thumb_down` | when that button is tapped | not checked |
+
+## `/stats`
+- One table with a header row, then one row per strategy and version that has events. Columns
+  are found by their header: "Strategy", "Version" (just the number), "Completion rate",
+  "Mean watch fraction", "Fast-skip rate" and "Open-full rate". Others may be added.
+- The three rates are the number of `complete`, `skip_fast` and `open_full` events divided by the
+  number of `impression` events. The mean watch fraction is the average of
+  `value_sec / clip_sec` over `watch` events, counting each as at most 1.
+- Values are whole percentages, such as "75%".
+- Without any events the page says "No clip feedback yet".
 
 ## Database
 - Tables and columns use snake_case names. Specs read:
@@ -67,6 +95,12 @@ Read all of these at runtime. Pages that read the database must render per reque
   - `clips`: `video_id` (a `videos.id`), `title`, `segments_json` (a JSON array of
     `{start, end}` in play order), `strategy` and `strategy_version`. A video's clips are
     inserted in the order the strategy returns them.
+  - `clip_events`: `clip_id` (a `clips.id`), `strategy` and `strategy_version` (copied from the
+    clip), `event`, `value_sec` (may be null), `clip_sec` (the clip's length when the event
+    happened) and `at` (Unix time in milliseconds). Any other column needs a default, because
+    specs insert rows with only these.
+- Events outlive their clips, so that `/stats` can still compare a strategy version after its
+  clips are replaced. `clip_events.clip_id` must not be a foreign key that blocks or cascades.
 - Specs also change `clips.title` and `clips.strategy_version`, to see which clips a sync replaces.
 - Specs also delete clips and change `clips.segments_json`, to get a feed with one short clip.
   Those segments may have a `caption` and be shorter than the condenser would make them.

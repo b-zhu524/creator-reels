@@ -14,14 +14,20 @@ export async function submitCreator(page: Page, input: string): Promise<void> {
   await page.getByRole("button", { name: "Add creator" }).click();
 }
 
-/** Clicks a control that changes data and waits until the server has answered. */
-export async function clickAndSave(page: Page, control: Locator): Promise<void> {
+/** Does something that changes data and waits until the server has answered. */
+async function andSave(page: Page, action: () => Promise<unknown>): Promise<void> {
   const [saved] = await Promise.all([
     page.waitForResponse((response) => response.request().method() !== "GET"),
-    control.click(),
+    action(),
   ]);
   expect(saved.ok()).toBe(true);
 }
+
+export const clickAndSave = (page: Page, control: Locator): Promise<void> =>
+  andSave(page, () => control.click());
+
+export const selectAndSave = (page: Page, control: Locator, label: string): Promise<void> =>
+  andSave(page, () => control.selectOption({ label }));
 
 export async function sync(page: Page): Promise<void> {
   const response = await page.request.post("/api/sync");

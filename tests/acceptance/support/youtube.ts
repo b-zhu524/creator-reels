@@ -249,3 +249,11 @@ export async function waitForPlaybackIn(page: Page, start: number, end: number):
     [start, end] as const,
   );
 }
+
+/** Waits until this video is playing. */
+export async function waitForVideo(page: Page, videoId: string): Promise<void> {
+  await page.waitForFunction(
+    (id) => window.fakeYouTubeRuns?.().some((run) => run.stoppedAt === null && run.videoId === id),
+    videoId,
+  );
+}

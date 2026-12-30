@@ -172,6 +172,19 @@
   a new tab, styled as a button, because it goes to another site and people can then copy it or
   long-press it. Alternative: a `<button>`, which matches SPEC's word but loses both.
 
+- **T6c, run-17: four feedback and feed-mix details SPEC leaves open** (nothing is blocked; the
+  defaults below apply until you decide):
+  1. Replacing clips deletes the old ones, and with them the clip length that "mean watch fraction"
+     needs. Then `/stats` couldn't compare an old strategy version with a new one. Default:
+     `clip_events` gets one column CLIPPING.md §4 doesn't list, `clip_sec`, the clip's length when
+     the event happened. Alternative: keep replaced clips and mark them as old.
+  2. Default: `watch` counts replays, and `/stats` counts each viewing as at most 100%, so one
+     looped clip can't hide several that were skipped. Rates are divided by impressions.
+  3. CLIPPING.md calls the thumb buttons optional, but C10 lists their events. Default: clip cards
+     have them, and the C10 spec checks them.
+  4. Pasted TikTok and Instagram videos are neither Shorts nor clips. Default: they show whatever
+     the feed mix is, because someone added each one by hand. No spec checks this.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -568,6 +581,27 @@ the page, because the listener can't see it.
 Note for T28: specs count any playback before the first segment as a failure, so load the video at
 the segment's start instead of loading it and then seeking.
 
+### T6c (run-17)
+Goal: acceptance tests C9, C10 and C11 (feed mix, clip events, stats), failing only because the
+features are missing.
+Files: tests/acceptance/{c9,c10,c11 specs,support/events.ts,support/pages.ts,support/youtube.ts,
+CONTRACT.md}, TODO.md
+Tests first: the specs are the deliverable. Check them against a throwaway stub app, then
+against deliberate bugs, as T5a to T6b did.
+Size: 7 small files under `tests/acceptance`, so not split again.
+Choices:
+- C10 plays clips in the feed and reads `clip_events`. C11 inserts events itself, so `/stats` can
+  be built and checked without the feed recording anything.
+- C10 compares watch time with what the fake player says was played, not with fixed numbers.
+Risk: tests freeze after T7, so a mistake in a spec would block later tasks.
+How the specs were checked: against a throwaway stub app (not committed), where all 8 passed three
+times in a row, with the player watched every 100ms and every 250ms. Then with 34 deliberate bugs,
+each caught by the spec meant for it. One bug, `complete` recorded on every replay, got through at
+first because the spec watched only one replay. It now watches two.
+Note for T9: `clip_events` needs a `clip_sec` column that TODO.md doesn't list, and `clip_id` must
+not be a foreign key that blocks or cascades. See CONTRACT.md and Questions for human.
+Note for T33: send what is left on `pagehide` with `sendBeacon`, after adding the last `watch` event.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -589,3 +623,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-14 | T5b | PASS | - | 1 | - | A6–A10 specs written, 10 red as expected until the features exist; checked against a throwaway stub app and 13 deliberate bugs |
 | run-15 | T6a | PASS | - | 1 | - | T6 split; C1–C5 and C8 specs written, 10 red as expected until the condenser exists; checked against a throwaway stub app and 25 deliberate bugs |
 | run-16 | T6b | PASS | - | 1 | - | T6b split; fake YouTube player added, C6 and C7 specs written, 6 red as expected until the feed exists; checked against a throwaway stub app and 25 deliberate bugs |
+| run-17 | T6c | PASS | - | 1 | - | C9, C10 and C11 specs written, 8 red as expected until the features exist; checked against a throwaway stub app and 34 deliberate bugs |
