@@ -7,12 +7,14 @@
 - [x] T4 Add condenser fixtures: chapter edge cases (intro/sponsor/outro titles, <20s chapters, `1:02:03` timestamps, a 4-min video with no chapters)
 
 ## Phase 1: Acceptance tests (the "validation set")
-- [ ] T5 Write acceptance tests A1–A10 (creators + ingestion); expected to FAIL now
+- [x] T5a (split from T5) Per-test app harness + acceptance tests A1–A5 (creators); expected to FAIL now
+- [ ] T5b (split from T5) Acceptance tests A6–A10 (ingestion), built on the T5a harness; expected to FAIL now
 - [ ] T6 Write acceptance tests C1–C11 (condensed clips + feedback); expected to FAIL now
 - [ ] T7 Write acceptance tests A11–A23 (feed + quality); expected to FAIL now
 - [~] T8 DEFERRED by the human (see PROGRESS.md Decisions; moved to H0, don't stop here)
 
 ## Phase 2: Data + sources
+_(From here on, use the env variables, control names and columns in `tests/acceptance/CONTRACT.md`.)_
 - [ ] T9 Drizzle schema: creators(..., muted, feedMix, lastSyncAt, lastError), videos(..., durationSec, description, kind short|long|embed, condenseStatus queued|done|failed, watched), clips(id, videoId, title, hook, segmentsJson, strategy, strategyVersion, confidence, watched), clip_events(clipId, strategy, strategyVersion, event, valueSec, at); migrations; seed from `creators.yaml`
 - [ ] T10 `parseIsoDuration`, `classifyVideo` pure helpers + unit tests
 - [ ] T11 `sources/youtube.ts`: resolve handle/URL/ID → channel; list uploads; fetch duration + description; fixture mode

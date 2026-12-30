@@ -1,0 +1,120 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { type AddressInfo, createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { test as base } from "@playwright/test";
+import { BUILD_ENV, NEXT_BIN } from "./next";
+
+export { expect } from "@playwright/test";
+
+type Row = Record<string, unknown>;
+
+export type App = {
+  url: string;
+  /** Stops the server and starts it again on the same database. */
+  restart: () => Promise<void>;
+  /** Reads the app's database. See CONTRACT.md for the names specs may use. */
+  query: (sql: string) => Row[];
+};
+
+type Options = {
+  /** `youtube:` entries of the creators.yaml this test starts with. */
+  seed: string[];
+  /** Extra environment variables for the app. */
+  appEnv: Record<string, string>;
+};
+
+async function freePort(): Promise<number> {
+  const server = createServer().listen(0);
+  await once(server, "listening");
+  const { port } = server.address() as AddressInfo;
+  server.close();
+  await once(server, "close");
+  return port;
+}
+
+async function startServer(port: number, env: NodeJS.ProcessEnv): Promise<ChildProcess> {
+  const server = spawn(process.execPath, [NEXT_BIN, "start", "--port", String(port)], { env });
+  await new Promise<void>((resolve, reject) => {
+    let output = "";
+    const onData = (chunk: Buffer) => {
+      output += chunk;
+      if (output.includes("Ready in")) resolve();
+    };
+    server.stdout.on("data", onData);
+    server.stderr.on("data", onData);
+    server.once("error", reject);
+    server.once("exit", () => reject(new Error(`The app did not start:\n${output}`)));
+  });
+  return server;
+}
+
+async function stopServer(server: ChildProcess): Promise<void> {
+  if (server.exitCode !== null || server.signalCode !== null) return;
+  const exited = once(server, "exit");
+  server.kill("SIGKILL");
+  await exited;
+}
+
+const PIXEL = `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>`;
+
+export const test = base.extend<Options & { app: App }>({
+  seed: [["@veritasium", "@Vsauce", "@mitocw"], { option: true }],
+  appEnv: [{}, { option: true }],
+
+  app: async ({ seed, appEnv }, provide) => {
+    const dir = await mkdtemp(join(tmpdir(), "creator-reels-"));
+    const databasePath = join(dir, "app.db");
+    const creatorsFile = join(dir, "creators.yaml");
+    const entries = seed.map((id) => `\n  - youtube: ${JSON.stringify(id)}`).join("");
+    await writeFile(creatorsFile, `creators:${entries || " []"}\n`);
+
+    const port = await freePort();
+    const env = {
+      ...process.env,
+      ...BUILD_ENV,
+      YOUTUBE_API_KEY: "fixture-key",
+      DATABASE_PATH: databasePath,
+      CREATORS_FILE: creatorsFile,
+      ...appEnv,
+    };
+    let server = await startServer(port, env);
+
+    await provide({
+      url: `http://localhost:${port}`,
+      restart: async () => {
+        await stopServer(server);
+        server = await startServer(port, env);
+      },
+      query: (sql) => {
+        const db = new DatabaseSync(databasePath, { readOnly: true });
+        try {
+          return db.prepare(sql).all() as Row[];
+        } finally {
+          db.close();
+        }
+      },
+    });
+
+    await stopServer(server);
+    await rm(dir, { recursive: true, force: true });
+  },
+
+  baseURL: async ({ app }, provide) => provide(app.url),
+
+  // Tests never reach the network: images from other hosts become a blank pixel,
+  // and everything else an empty response.
+  context: async ({ context }, provide) => {
+    await context.route(
+      (url) => url.hostname !== "localhost",
+      (route) =>
+        route.request().resourceType() === "image"
+          ? route.fulfill({ contentType: "image/svg+xml", body: PIXEL })
+          : route.fulfill({ body: "" }),
+    );
+    await provide(context);
+  },
+});

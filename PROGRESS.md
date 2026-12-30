@@ -142,6 +142,12 @@
      exactly as written, since C1 says "exactly". Alternative: add a leading `\b`, which
      fixes "Road" but not the other two.
 
+- **T5a, run-13: `creators.yaml` won't work without an API key.** It lists handles, but the
+  RSS feed needs a channel ID, and turning a handle into an ID takes the YouTube API (or
+  scraping, which is ruled out). Default: in limited mode a creator given by handle shows
+  an error asking for a channel ID or an API key, and the A8 specs seed channel IDs.
+  Alternative: put channel IDs in `creators.yaml`, which works in both modes.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -441,6 +447,29 @@ Correction to run-8's notes: "Intro" in `vid00000009` is 25s, so only its title 
 Risk: the drop regex is copied into the test because `src/lib/condense/` doesn't exist yet.
 Note for T16: the `00:00` format is not in these fixtures; cover it with an inline test.
 
+### T5a (run-13)
+Goal: a per-test app harness and acceptance tests for A1–A5. T5 was split because the
+harness plus ten specs is well over the size limit; A6–A10 are now T5b.
+Files: tests/acceptance/{CONTRACT.md,support/*,a1..a5 specs,smoke.spec.ts}, playwright.config.ts,
+next.config.ts, tests/screens/screens.spec.ts
+Tests first: the specs are the deliverable. They must fail because the feature is missing,
+not because of a harness or locator mistake.
+Size: still more than 5 files, but the specs are short and useless without the harness.
+Choices:
+- Every test gets its own server, database and seed list, instead of T2's shared `pnpm dev`.
+  A1 (first run), A8 (no API key) and A20 (no creators) can't be tested on a shared server,
+  and the alternative was a reset endpoint in the product.
+- Servers run one production build made in global setup, in its own build folder so a
+  running `pnpm dev` is not disturbed. `pnpm screens` uses the same harness.
+- The names, env variables and columns the specs rely on are in tests/acceptance/CONTRACT.md.
+Risk: tests freeze after T7, so a mistake in a spec would block later tasks.
+How the specs were checked: against a throwaway stub app (not committed), where all passed
+three times in a row, and then with five deliberate bugs, each caught by the matching specs. This
+exposed a race: wait for the UI to show a change before navigating. T5b, T6 and T7 should
+do the same check before their specs freeze.
+Note: tsconfig.json includes `artifacts/next/types` because Next rewrites the file during
+test builds if that entry is missing.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -458,3 +487,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-10 | T2 | PASS | - | 1 | - | Vitest + Playwright configured, one smoke test each; `pnpm screens` saves 3 PNGs (missing pages show as 404); check.sh, test:e2e and screens all pass |
 | run-11 | T3 | PASS | - | 1 | - | source fixtures now checked by unit tests; fixed RSS channel IDs, a reused video ID, and added a channel that resolves but fails to sync (A10) |
 | run-12 | T4 | PASS | - | 1 | - | condenser fixtures now checked by unit tests; shortened one chapter to cover the 10% lead-in and chapter-end cut; two CLIPPING.md questions logged |
+| run-13 | T5a | PASS | - | 1 | - | T5 split; each acceptance test now runs its own server and database; A1–A5 specs written, 12 red as expected until the features exist, and checked against a throwaway stub app |

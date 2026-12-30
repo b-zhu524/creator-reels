@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/app";
 
 test("home page loads at the mobile viewport", async ({ page }) => {
   const response = await page.goto("/");
