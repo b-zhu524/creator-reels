@@ -369,6 +369,24 @@ install and first tests stay in T2.
 Risk: check.sh runs `pnpm test --run` with zero test files, so `test` needs
 `--passWithNoTests` until T2 adds a real test and removes the flag.
 
+### T2 (run-10)
+Goal: Vitest + Playwright config (mobile 390x844, fixture-mode web server), one trivial
+passing test each, and `pnpm screens`.
+Files: vitest.config.ts, playwright.config.ts, package.json, next.config.ts,
+tests/unit/smoke.test.ts, tests/acceptance/smoke.spec.ts, tests/screens/screens.spec.ts
+Tests first: the two smoke tests are the deliverable. Also run `pnpm test:e2e` and
+`pnpm screens` directly, since check.sh skips Playwright until the lock exists.
+Size: seven files, but each is tiny and they only work together, so not split.
+Choices: `screens` is a separate Playwright project in `tests/screens/`, outside the
+paths that get locked, so later UI tasks can extend it. `test:e2e` runs only the
+`mobile` project. `reuseExistingServer` is false because a server already on port 3000
+may not be in fixture mode. Chromium was installed on this machine with
+`pnpm exec playwright install chromium` (a per-machine step the T37 README should list).
+`devIndicators: false` in next.config.ts, because the Next dev badge covered the
+bottom-left corner in screenshots and could catch taps in tests.
+Known noise: Vitest prints a warning that a future Vite may need `vitest.config.mts`. Harmless.
+Risk: Playwright refuses to start while another server is using port 3000.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -383,3 +401,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-7 | T3 | FAIL | env-tooling | 1 | - | created all 7 fixture files (youtube channels/playlist-items/videos, 2 RSS feeds, tiktok+instagram oembed) and manually validated them, but `./scripts/check.sh`/`bash scripts/check.sh`/`node <file>` are all denied pre-approval too — judge is unrunnable this session for any task, not just pnpm-dependent ones |
 | run-8 | T4 | FAIL | env-tooling | 1 | - | re-verified pnpm/check.sh blocker (unchanged); created condenser fixtures (`tests/fixtures/condense/signals.json`: timestamp formats, intro/sponsor/outro names, <20s chapters, 4-min no-chapter video) per T4; same judge-unrunnable situation as T3, content complete but unverified |
 | run-9 | T1 | PASS | - | 1 | - | scaffolded Next 15.5 + React 19 + TS strict + Tailwind 4; build and check.sh pass with zero tests. T2: remove `--passWithNoTests` from the `test` script once a real test exists |
+| run-10 | T2 | PASS | - | 1 | - | Vitest + Playwright configured, one smoke test each; `pnpm screens` saves 3 PNGs (missing pages show as 404); check.sh, test:e2e and screens all pass |
