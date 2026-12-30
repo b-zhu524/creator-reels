@@ -31,5 +31,7 @@ for (const [platform, { url, title }] of Object.entries(posts)) {
     const item = page.getByRole("article").filter({ hasText: title });
     await expect(item).toHaveCount(1);
     await expect(item).toContainText("Vsauce");
+    const link = item.getByRole("link", { name: `Watch on ${platform}` });
+    await expect(link).toHaveAttribute("href", url);
   });
 }

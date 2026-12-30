@@ -12,7 +12,9 @@
 - [x] T6a (split from T6) Acceptance tests C1–C5 and C8 (condenser, checked in the database); expected to FAIL now
 - [x] T6b (split from T6) Fake YouTube player for the specs + acceptance tests C6 and C7 (segment player, clip card); expected to FAIL now
 - [x] T6c (split from T6b) Acceptance tests C9, C10, C11 (feed mix, clip events, stats), using the T6b fake player; expected to FAIL now
-- [ ] T7 Write acceptance tests A11–A23 (feed + quality); expected to FAIL now
+- [x] T7a (split from T7) Acceptance tests A11–A15 (feed layout, moving, playing, sound, overlay) + the A9 link check; expected to FAIL now
+- [ ] T7b (split from T7) Acceptance tests A16–A20 (order, infinite scroll, watched, creator filter, empty state); expected to FAIL now
+- [ ] T7c (split from T7) Acceptance tests A21–A23 (speed, console errors, accessible names + keyboard); expected to FAIL now. Specs and fixtures freeze once this is committed (where PROGRESS.md Decisions say "T7")
 - [~] T8 DEFERRED by the human (see PROGRESS.md Decisions; moved to H0, don't stop here)
 
 ## Phase 2: Data + sources

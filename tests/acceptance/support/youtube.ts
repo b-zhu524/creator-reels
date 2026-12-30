@@ -9,6 +9,8 @@ export type Run = {
   /** When that was, in milliseconds. `stoppedAt` is null while it is still playing. */
   startedAt: number;
   stoppedAt: number | null;
+  /** Whether the sound is off, or was off when it stopped. */
+  muted: boolean;
 };
 
 declare global {
@@ -135,6 +137,8 @@ function installFakeYouTube(): void {
         },
         unMute: () => {
           this.muted = false;
+          // Browsers pause a video that gets sound before the user has touched the page.
+          if (this.run && !window.userHasTouchedPage) this.stop(State.PAUSED);
         },
         isMuted: () => this.muted,
         setVolume: (volume: number) => {
@@ -171,15 +175,19 @@ function installFakeYouTube(): void {
       this.setState(State.BUFFERING);
       this.timer = window.setTimeout(() => {
         const position = this.position;
-        const self = this.currentTime.bind(this);
+        const currentTime = () => this.currentTime();
+        const isMuted = () => this.muted;
         const run: Run = {
           videoId: this.videoId,
           from: position,
           startedAt: performance.now(),
           stoppedAt: null,
-          // Follows playback until halt() replaces it with the final time.
+          // These follow the player until halt() replaces them with their final values.
           get to() {
-            return self();
+            return currentTime();
+          },
+          get muted() {
+            return isMuted();
           },
         };
         this.run = run;
@@ -200,6 +208,7 @@ function installFakeYouTube(): void {
       this.position = this.currentTime();
       if (this.run) {
         Object.defineProperty(this.run, "to", { value: this.position, enumerable: true });
+        Object.defineProperty(this.run, "muted", { value: this.muted, enumerable: true });
         this.run.stoppedAt = performance.now();
         this.run = undefined;
       }

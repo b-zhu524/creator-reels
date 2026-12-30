@@ -48,7 +48,21 @@ Read all of these at runtime. Pages that read the database must render per reque
 ## `/`
 - Each feed item is an `<article>` that contains the creator's name. Loaded items keep
   their text in the page while off screen; only the players may be lazy.
-- Each feed item also contains its own title.
+- Each feed item also contains its own title, the creator's avatar (an `<img>` with the avatar's own
+  URL) and its post date in a `<time datetime="...">`. A clip has its video's post date.
+- Each feed item fills the 390x844 screen exactly. Bars and buttons float on top of it. Items are in
+  the page in feed order, inside a scroller with `scroll-snap-type: y mandatory`.
+- A Short's player is as wide as the screen and at least 9:16 tall.
+- A swipe, an arrow key press or a turn of the mouse wheel moves one item, however fast it is. Arrow
+  keys work without focusing anything first. Wheel events in quick succession are one turn (a
+  trackpad sends dozens). After a second without any, the next one starts a new turn.
+- Tapping the middle of the screen pauses or resumes the video. No other control is there.
+- The page has exactly one sound button. It is named "Unmute" while the sound is off and "Mute" while
+  it is on, and applies to every video.
+- If the sound was left on, the first video after a reload still starts muted, because browsers block
+  autoplay with sound. If the user then presses a key or taps to move on, the next video has sound.
+- A Short has a link "Watch on YouTube", and a pasted video "Watch on TikTok" or "Watch on Instagram".
+  They open the original in a new tab. A clip has "Watch full video" instead.
 - YouTube videos play through `new YT.Player(...)` from `https://www.youtube.com/iframe_api`.
   Tests replace that script with a fake that has the common methods and events
   (`support/youtube.ts`).

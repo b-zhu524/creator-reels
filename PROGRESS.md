@@ -185,6 +185,16 @@
   4. Pasted TikTok and Instagram videos are neither Shorts nor clips. Default: they show whatever
      the feed mix is, because someone added each one by hand. No spec checks this.
 
+- **T7a, run-18: three feed details SPEC leaves open** (nothing is blocked; the defaults below
+  apply until you decide):
+  1. A14 wants the sound choice remembered, but A13 wants autoplay muted, and browsers block autoplay
+     with sound after a reload. Default: the first video starts muted, and once the user presses a
+     key or taps to move on, the next one has sound. Alternative: always start muted and forget.
+  2. A15 doesn't name the link to the original. Default: "Watch on YouTube", "Watch on TikTok" or
+     "Watch on Instagram", and a clip's "Watch full video" (C7) counts as its link.
+  3. A11 says full-screen, so nothing may take height from the video. Default: any navigation floats
+     over the video. Alternative: a fixed bottom bar with a shorter video, as TikTok has.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -602,6 +612,30 @@ Note for T9: `clip_events` needs a `clip_sec` column that TODO.md doesn't list, 
 not be a foreign key that blocks or cascades. See CONTRACT.md and Questions for human.
 Note for T33: send what is left on `pagehide` with `sendBeacon`, after adding the last `watch` event.
 
+### T7a (run-18)
+Goal: acceptance tests A11–A15 (feed layout, moving, playing, sound, overlay), failing only because
+the features are missing. T7 was split because thirteen specs is well over the size limit; A16–A20
+are now T7b and A21–A23 are T7c.
+Files: tests/acceptance/{a11..a15,a9 specs,support/feed.ts,support/youtube.ts,CONTRACT.md}, TODO.md
+Tests first: the specs are the deliverable. Check them against a throwaway stub app, then
+against deliberate bugs, as T5a to T6c did.
+Size: more than 5 files, but the specs are short and share one helper, so not split again.
+Choices:
+- Swipes are real touch events sent through Chromium, so CSS scroll-snap itself is tested.
+- The fake player also records whether each video had sound, and pauses a video that is unmuted
+  before the user has touched the page, as Chrome does.
+Risk: tests freeze after T7c, so a mistake in a spec would block later tasks.
+How the specs were checked: against a throwaway stub app (not committed), where all 14 tests in these
+files passed three times in a row. Then with 37 deliberate bugs, each caught by the spec meant for
+it. One bug, a feed without `scroll-snap-stop: always`, got through at first because the test's swipe
+was too slow to skip an item. The swipe is now a fast flick with its own timestamps.
+Not rechecked: C6 and C10 against a working segment player after the change to the fake. The stub
+had no segment player. The only new behaviour is the pause when unmuting before any touch.
+Note for T26: a relative `scrollBy` always moves on to the next item when `scroll-snap-stop` is
+`always`, even for a small distance.
+Note for T30: one wheel notch (100px) is too little for CSS snapping to move on, so the wheel needs
+its own handler. It must treat a trackpad's burst of events as one step.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -624,3 +658,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-15 | T6a | PASS | - | 1 | - | T6 split; C1–C5 and C8 specs written, 10 red as expected until the condenser exists; checked against a throwaway stub app and 25 deliberate bugs |
 | run-16 | T6b | PASS | - | 1 | - | T6b split; fake YouTube player added, C6 and C7 specs written, 6 red as expected until the feed exists; checked against a throwaway stub app and 25 deliberate bugs |
 | run-17 | T6c | PASS | - | 1 | - | C9, C10 and C11 specs written, 8 red as expected until the features exist; checked against a throwaway stub app and 34 deliberate bugs |
+| run-18 | T7a | PASS | - | 1 | - | T7 split; A11–A15 specs written and A9 now checks its link, 14 red as expected until the features exist; checked against a throwaway stub app and 37 deliberate bugs |
