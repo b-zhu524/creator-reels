@@ -55,9 +55,10 @@
 - [ ] T37 README: setup, YouTube key, how to label eval/golden.jsonl, adding creators, cron for `pnpm sync`
 - [ ] REVIEW final: whole app against every SPEC ID; file F-tasks for gaps
 
-## Backlog (not blocking v1; YouTube-only for now — see PROGRESS.md)
+## Phase 7: TikTok/Instagram (was Backlog; now in scope, see PROGRESS.md Decisions)
 - [ ] T13 `sources/oembed.ts` for TikTok/Instagram URLs
 - [ ] T23 Manual TikTok/Instagram URL add (A9)
+- [ ] REVIEW backlog: T13, T23 (oEmbed sources, manual add, A9), plus a full run of every acceptance spec
 
 ## Human tasks (not for the loop)
 - [ ] H0 (was T8) Review tests/acceptance + tests/fixtures and `## Questions for human`, then run `./scripts/check.sh --lock`

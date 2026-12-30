@@ -164,6 +164,11 @@ _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
     acceptance specs in scope, and answer any open question that can be settled from the
     code or SPEC. Leave the rest for the human.
 
+- **2026-12-30: the backlog is back in scope.** The human asked for the entire TODO list
+  to be built. T13 and T23 are normal tasks now, done in TODO order after Phase 6. This
+  replaces the earlier YouTube-only scoping; A9 must be green by the end. Every task
+  still ends with its own commit.
+
 ## Dependency notes
 _(one line per new runtime dependency + why)_
 - `next`, `react`, `react-dom` (T1): the app framework named in the AGENTS.md stack.
