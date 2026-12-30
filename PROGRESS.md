@@ -143,6 +143,12 @@ _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
   acceptance tests A1–A10, the A9 test is expected to stay red until the backlog
   items are picked back up — that's expected, not a regression to chase.
 
+- **2026-12-30: T1 and T2 reopened.** The human approved allowlisting `pnpm`, `npm`,
+  `npx`, `node`, `./scripts/check.sh` and `./scripts/loop-stats.sh` in
+  `.claude/settings.local.json`. The env-tooling failures in run-1 to run-8 don't
+  count toward the "failed in 3 earlier runs" rule; start the count fresh.
+  `check.sh --lock` stays human-only and is denied.
+
 ## Dependency notes
 _(one line per new runtime dependency + why)_
 

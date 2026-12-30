@@ -1,8 +1,8 @@
 # TODO (ordered; one task per pass)
 
 ## Phase 0: Scaffold + judge
-- [!] T1 Scaffold Next.js + TS strict + Tailwind + pnpm; add `typecheck`, `lint`, `test`, `test:e2e` scripts; `.gitignore` covers `.env.local`, `data/`, `logs/`, `artifacts/` — BLOCKED after 3 runs (run-1, run-2, run-3): every mutating command (`pnpm`/`npm`/`npx`, `git add`/`git commit`, even `touch`/`rm`/`mkdir`) is denied pre-approval in this session. See PROGRESS.md "Questions for human".
-- [!] T2 Add Vitest + Playwright (mobile 390x844 project, webServer runs `pnpm dev` with `SOURCES_MODE=fixture LLM_MODE=fixture`); one trivial passing test each; `pnpm screens` script (Playwright, 390x844) saving PNGs of `/`, `/creators`, `/stats` to `artifacts/screens/` (gitignored), tolerating pages that don't exist yet — BLOCKED after 3 runs (run-4, run-5, run-6): `pnpm`/`npm`/`npx` denied pre-approval every run, and the Edit tool cannot self-write `.claude/settings.local.json` to allowlist them either. See PROGRESS.md "Questions for human".
+- [ ] T1 Scaffold Next.js + TS strict + Tailwind + pnpm; add `typecheck`, `lint`, `test`, `test:e2e` scripts; `.gitignore` covers `.env.local`, `data/`, `logs/`, `artifacts/`
+- [ ] T2 Add Vitest + Playwright (mobile 390x844 project, webServer runs `pnpm dev` with `SOURCES_MODE=fixture LLM_MODE=fixture`); one trivial passing test each; `pnpm screens` script (Playwright, 390x844) saving PNGs of `/`, `/creators`, `/stats` to `artifacts/screens/` (gitignored), tolerating pages that don't exist yet
 - [ ] T3 Create `tests/fixtures/`: YouTube API JSON (channels, playlistItems, videos: 3 shorts, 2 long WITH description chapters, 1 long WITHOUT chapters), 2 RSS feeds, TikTok + Instagram oEmbed JSON, one failing channel
 - [ ] T4 Add condenser fixtures: chapter edge cases (intro/sponsor/outro titles, <20s chapters, `1:02:03` timestamps, a 4-min video with no chapters)
 
