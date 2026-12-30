@@ -10,7 +10,7 @@
 - [ ] T5 Write acceptance tests A1–A10 (creators + ingestion); expected to FAIL now
 - [ ] T6 Write acceptance tests C1–C11 (condensed clips + feedback); expected to FAIL now
 - [ ] T7 Write acceptance tests A11–A23 (feed + quality); expected to FAIL now
-- [ ] T8 STOP-FOR-REVIEW: human reviews tests/acceptance + fixtures, then runs `./scripts/check.sh --lock`
+- [~] T8 DEFERRED by the human (see PROGRESS.md Decisions; moved to H0, don't stop here)
 
 ## Phase 2: Data + sources
 - [ ] T9 Drizzle schema: creators(..., muted, feedMix, lastSyncAt, lastError), videos(..., durationSec, description, kind short|long|embed, condenseStatus queued|done|failed, watched), clips(id, videoId, title, hook, segmentsJson, strategy, strategyVersion, confidence, watched), clip_events(clipId, strategy, strategyVersion, event, valueSec, at); migrations; seed from `creators.yaml`
@@ -60,5 +60,6 @@
 - [ ] T23 Manual TikTok/Instagram URL add (A9)
 
 ## Human tasks (not for the loop)
+- [ ] H0 (was T8) Review tests/acceptance + tests/fixtures and `## Questions for human`, then run `./scripts/check.sh --lock`
 - [ ] H1 Label 20–30 videos into `eval/golden.jsonl` (CLIPPING.md §5), then re-run `./scripts/check.sh --lock`
 - [ ] H2 After ~1 week of use, compare /stats + `pnpm eval:clips`; decide whether to start roadmap L2

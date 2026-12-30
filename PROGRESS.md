@@ -149,6 +149,21 @@ _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
   count toward the "failed in 3 earlier runs" rule; start the count fresh.
   `check.sh --lock` stays human-only and is denied.
 
+- **2026-12-30: T8 deferred; the loop does not pause.** The human asked for the whole
+  loop to run without stopping, with questions saved for later runs, REVIEW passes, or
+  their return. This overrides the STOP-FOR-REVIEW exit in program.md. The acceptance
+  tests are therefore NOT human-reviewed and NOT locked; the review is still owed (H0).
+  - Never run `check.sh --lock` or create `tests/acceptance.lock` by any means.
+  - Once T7 is committed, treat every locked path in AGENTS.md as frozen anyway. If a
+    test or fixture looks wrong, log it under Questions for human; don't edit it.
+  - Without the lock, `check.sh` skips acceptance tests. From T9 on, also run the specs
+    for your task's SPEC IDs with `pnpm exec playwright test <spec>`. Specs for work not
+    built yet may be red; specs your task should satisfy must pass before you log PASS,
+    unless the spec itself looks wrong (then log a question and say so in the log row).
+  - REVIEW passes: check that the frozen paths are unchanged since the T7 commit, run the
+    acceptance specs in scope, and answer any open question that can be settled from the
+    code or SPEC. Leave the rest for the human.
+
 ## Dependency notes
 _(one line per new runtime dependency + why)_
 - `next`, `react`, `react-dom` (T1): the app framework named in the AGENTS.md stack.
