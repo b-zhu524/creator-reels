@@ -392,6 +392,32 @@ bottom-left corner in screenshots and could catch taps in tests.
 Known noise: Vitest prints a warning that a future Vite may need `vitest.config.mts`. Harmless.
 Risk: Playwright refuses to start while another server is using port 3000.
 
+### T3 (run-11)
+Goal: finish the source fixtures from run-7, now that they can be checked by code, and fix
+the gaps found by reading them against SPEC A2, A4, A8 and A10.
+Files: tests/unit/fixtures.test.ts (new), tests/fixtures/youtube/{channels,playlist-items}.json,
+tests/fixtures/rss/*.xml (renamed)
+Tests first: an integrity test (ID shapes, channel → playlist → video links, 3/2/1 video
+mix, RSS channels exist, no video ID shared between fixture sets, failing channel).
+Gaps to fix:
+- The RSS feeds use channel IDs that no channel has, so the RSS fallback (A8) could never
+  find a feed for a creator. Make them belong to Veritasium and a new `@smallchannel`, and
+  name each file `<channelId>.xml` so fixture mode can look it up without a mapping.
+- The unknown handle covers A4 but not A10, which needs a creator that is saved and then
+  fails to sync. Add `@failingchannel`: it resolves, but its uploads playlist returns the
+  API's 404 error body, and it has no RSS feed.
+- `vid00000010` is in both the small RSS feed and the condenser fixtures. Renumber the
+  small feed to 40–42.
+Choices: `@smallchannel` has an empty uploads playlist in API mode, which keeps the 3/2/1
+video mix and gives A2 a creator to add that isn't in the seed list.
+Risk: Vsauce and MIT have no RSS feed (the task asks for two), so in limited mode fixture
+sync records an error for them. T5 and T12 should expect that.
+Also found: both RSS channel IDs were malformed (23 and 25 characters, real ones have 24).
+Both feeds were parsed with Chromium's XML parser: no errors, 15 and 3 entries.
+Note for T5–T7: fixture images point at `https://fixture.invalid/`, which never resolves.
+Specs need to stub that host (and the YouTube player) with `page.route`, or A22 will see
+console errors.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -407,3 +433,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-8 | T4 | FAIL | env-tooling | 1 | - | re-verified pnpm/check.sh blocker (unchanged); created condenser fixtures (`tests/fixtures/condense/signals.json`: timestamp formats, intro/sponsor/outro names, <20s chapters, 4-min no-chapter video) per T4; same judge-unrunnable situation as T3, content complete but unverified |
 | run-9 | T1 | PASS | - | 1 | - | scaffolded Next 15.5 + React 19 + TS strict + Tailwind 4; build and check.sh pass with zero tests. T2: remove `--passWithNoTests` from the `test` script once a real test exists |
 | run-10 | T2 | PASS | - | 1 | - | Vitest + Playwright configured, one smoke test each; `pnpm screens` saves 3 PNGs (missing pages show as 404); check.sh, test:e2e and screens all pass |
+| run-11 | T3 | PASS | - | 1 | - | source fixtures now checked by unit tests; fixed RSS channel IDs, a reused video ID, and added a channel that resolves but fails to sync (A10) |

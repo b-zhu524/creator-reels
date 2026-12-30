@@ -3,7 +3,7 @@
 ## Phase 0: Scaffold + judge
 - [x] T1 Scaffold Next.js + TS strict + Tailwind + pnpm; add `typecheck`, `lint`, `test`, `test:e2e` scripts; `.gitignore` covers `.env.local`, `data/`, `logs/`, `artifacts/`
 - [x] T2 Add Vitest + Playwright (mobile 390x844 project, webServer runs `pnpm dev` with `SOURCES_MODE=fixture LLM_MODE=fixture`); one trivial passing test each; `pnpm screens` script (Playwright, 390x844) saving PNGs of `/`, `/creators`, `/stats` to `artifacts/screens/` (gitignored), tolerating pages that don't exist yet
-- [ ] T3 Create `tests/fixtures/`: YouTube API JSON (channels, playlistItems, videos: 3 shorts, 2 long WITH description chapters, 1 long WITHOUT chapters), 2 RSS feeds, TikTok + Instagram oEmbed JSON, one failing channel
+- [x] T3 Create `tests/fixtures/`: YouTube API JSON (channels, playlistItems, videos: 3 shorts, 2 long WITH description chapters, 1 long WITHOUT chapters), 2 RSS feeds, TikTok + Instagram oEmbed JSON, one failing channel
 - [ ] T4 Add condenser fixtures: chapter edge cases (intro/sponsor/outro titles, <20s chapters, `1:02:03` timestamps, a 4-min video with no chapters)
 
 ## Phase 1: Acceptance tests (the "validation set")

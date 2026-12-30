@@ -83,6 +83,62 @@
       }
     ]
   },
+  "@smallchannel": {
+    "kind": "youtube#channelListResponse",
+    "etag": "fixture-etag-channels-smallchannel",
+    "pageInfo": { "totalResults": 1, "resultsPerPage": 5 },
+    "items": [
+      {
+        "kind": "youtube#channel",
+        "etag": "fixture-etag-channel-smallchannel",
+        "id": "UCdddddddddddddddddddd04",
+        "snippet": {
+          "title": "Fixture Small Channel",
+          "description": "A small fixture channel with only a few uploads.",
+          "customUrl": "@smallchannel",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/avatars/smallchannel-88.jpg", "width": 88, "height": 88 },
+            "medium": { "url": "https://fixture.invalid/avatars/smallchannel-240.jpg", "width": 240, "height": 240 },
+            "high": { "url": "https://fixture.invalid/avatars/smallchannel-800.jpg", "width": 800, "height": 800 }
+          }
+        },
+        "contentDetails": {
+          "relatedPlaylists": {
+            "likes": "",
+            "uploads": "UUdddddddddddddddddddd04"
+          }
+        }
+      }
+    ]
+  },
+  "@failingchannel": {
+    "kind": "youtube#channelListResponse",
+    "etag": "fixture-etag-channels-failingchannel",
+    "pageInfo": { "totalResults": 1, "resultsPerPage": 5 },
+    "items": [
+      {
+        "kind": "youtube#channel",
+        "etag": "fixture-etag-channel-failingchannel",
+        "id": "UCffffffffffffffffffff06",
+        "snippet": {
+          "title": "Fixture Failing Channel",
+          "description": "Resolves fine, but listing its uploads fails.",
+          "customUrl": "@failingchannel",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/avatars/failingchannel-88.jpg", "width": 88, "height": 88 },
+            "medium": { "url": "https://fixture.invalid/avatars/failingchannel-240.jpg", "width": 240, "height": 240 },
+            "high": { "url": "https://fixture.invalid/avatars/failingchannel-800.jpg", "width": 800, "height": 800 }
+          }
+        },
+        "contentDetails": {
+          "relatedPlaylists": {
+            "likes": "",
+            "uploads": "UUffffffffffffffffffff06"
+          }
+        }
+      }
+    ]
+  },
   "@this-channel-does-not-exist-404": {
     "kind": "youtube#channelListResponse",
     "etag": "fixture-etag-channels-missing",
