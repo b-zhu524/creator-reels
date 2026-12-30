@@ -4,3 +4,5 @@ data/
 logs/
 artifacts/
 .next/
+next-env.d.ts
+*.tsbuildinfo

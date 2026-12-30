@@ -151,6 +151,7 @@ _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 
 ## Dependency notes
 _(one line per new runtime dependency + why)_
+- `next`, `react`, `react-dom` (T1): the app framework named in the AGENTS.md stack.
 
 ## Plans
 _(one block per run, see program.md step 3)_
@@ -337,6 +338,22 @@ judge can't confirm it this session. Logging as FAIL/env-tooling (consistent
 with how run-7 logged T3) rather than inventing a new "unverifiable PASS"
 category.
 
+### T1 (run-9)
+Goal: scaffold Next.js 15 (App Router) + React 19 + TS strict + Tailwind + pnpm, with
+`typecheck`, `lint`, `test`, `test:e2e` scripts. `pnpm` runs now, so the env-tooling
+blocker from run-1 to run-8 is gone.
+Files: package.json, pnpm-lock.yaml, tsconfig.json, next.config.ts, postcss.config.mjs,
+eslint.config.mjs, .gitignore, src/app/{layout.tsx,page.tsx,globals.css}
+Tests first: none (no logic). Verify with typecheck, lint, a production build and check.sh.
+Size: more than 5 files, but each is a few lines of config and none is useful alone, so
+not split.
+Choices: pin to the Next 15 generation (Next 15.5, TypeScript 5, ESLint 9), since npm
+`latest` is now Next 16 / TS 7 / ESLint 10. Install the vitest and @playwright/test
+packages here because the `test` and `test:e2e` scripts need them; config, browser
+install and first tests stay in T2.
+Risk: check.sh runs `pnpm test --run` with zero test files, so `test` needs
+`--passWithNoTests` until T2 adds a real test and removes the flag.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -350,3 +367,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-6 | T2 | FAIL | env-tooling | 1 | - | pnpm/npm/npx still denied pre-approval; Edit tool also can't self-write settings.local.json to allowlist them; 3rd failed run, marked T2 `[!]`, escalated per step 2 |
 | run-7 | T3 | FAIL | env-tooling | 1 | - | created all 7 fixture files (youtube channels/playlist-items/videos, 2 RSS feeds, tiktok+instagram oembed) and manually validated them, but `./scripts/check.sh`/`bash scripts/check.sh`/`node <file>` are all denied pre-approval too — judge is unrunnable this session for any task, not just pnpm-dependent ones |
 | run-8 | T4 | FAIL | env-tooling | 1 | - | re-verified pnpm/check.sh blocker (unchanged); created condenser fixtures (`tests/fixtures/condense/signals.json`: timestamp formats, intro/sponsor/outro names, <20s chapters, 4-min no-chapter video) per T4; same judge-unrunnable situation as T3, content complete but unverified |
+| run-9 | T1 | PASS | - | 1 | - | scaffolded Next 15.5 + React 19 + TS strict + Tailwind 4; build and check.sh pass with zero tests. T2: remove `--passWithNoTests` from the `test` script once a real test exists |
