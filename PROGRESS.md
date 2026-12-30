@@ -195,6 +195,17 @@
   3. A11 says full-screen, so nothing may take height from the video. Default: any navigation floats
      over the video. Alternative: a fixed bottom bar with a shorter video, as TikTok has.
 
+- **T7b, run-19: four feed details SPEC leaves open** (nothing is blocked; the defaults below apply
+  until you decide):
+  1. A18 doesn't say when a video counts as watched. Default: after 2 seconds on screen, so anything
+     that isn't a fast skip counts. Alternative: only once it has played to the end, which keeps
+     half-watched videos in the feed when "Hide watched" is on.
+  2. A18 doesn't say whether "Hide watched" is remembered. Default: the specs don't check it.
+  3. A5 hides muted creators from the feed. Default: they have no filter chip either. Alternative:
+     keep the chip, as a way to watch a muted creator on purpose.
+  4. A16's limit of two in a row can't hold when only one creator has videos left. Default: the feed
+     then shows them anyway. Alternative: hide them, which would lose videos.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -636,6 +647,29 @@ Note for T26: a relative `scrollBy` always moves on to the next item when `scrol
 Note for T30: one wheel notch (100px) is too little for CSS snapping to move on, so the wheel needs
 its own handler. It must treat a trackpad's burst of events as one step.
 
+### T7b (run-19)
+Goal: acceptance tests A16–A20 (order, infinite scroll, watched, creator filter, empty state),
+failing only because the features are missing.
+Files: tests/acceptance/{a16..a20 specs,support/feed.ts,CONTRACT.md}, TODO.md
+Tests first: the specs are the deliverable. Check them against a throwaway stub app, then
+against deliberate bugs, as T5a to T7a did.
+Size: 7 files, but the specs are short and share one helper, so not split again.
+Choices:
+- The order rule in CONTRACT.md is exact: always the newest item left that breaks no rule. "Newest
+  first, interleaved" alone could be read in several ways, and A16 checks the whole order.
+- The fixtures give a feed of 12 items, too few for three pages. Specs copy Shorts in the database
+  instead of adding dozens of fixture videos, so CONTRACT.md now fixes `videos.published_at`.
+Risk: tests freeze after T7c, so a mistake in a spec would block later tasks.
+How the specs were checked: against a throwaway stub app (not committed), where all 16 tests passed
+three times in a row. Then with 36 deliberate bugs, each caught by the spec meant for it. Two got
+through at first: dating clips by when they were made, and a chip that switches "Hide watched" off.
+A16 has a new test and A19 a new step for them.
+Not rechecked: the older feed specs against a feed that loads 10 items at a time. From reading them,
+none needs an item past the tenth to be loaded at the start.
+Note for T24 and T25: the rules must hold across pages, so order the whole list and then cut it. With
+"Hide watched" on, a plain offset skips items, because the list gets shorter as the user watches.
+Note for T9: `videos.id` is YouTube's ID, and `videos.published_at` is Unix time in milliseconds.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -659,3 +693,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-16 | T6b | PASS | - | 1 | - | T6b split; fake YouTube player added, C6 and C7 specs written, 6 red as expected until the feed exists; checked against a throwaway stub app and 25 deliberate bugs |
 | run-17 | T6c | PASS | - | 1 | - | C9, C10 and C11 specs written, 8 red as expected until the features exist; checked against a throwaway stub app and 34 deliberate bugs |
 | run-18 | T7a | PASS | - | 1 | - | T7 split; A11–A15 specs written and A9 now checks its link, 14 red as expected until the features exist; checked against a throwaway stub app and 37 deliberate bugs |
+| run-19 | T7b | PASS | - | 1 | - | A16–A20 specs written, 16 red as expected until the features exist; checked against a throwaway stub app and 36 deliberate bugs |

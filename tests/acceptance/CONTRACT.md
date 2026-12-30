@@ -76,6 +76,31 @@ Read all of these at runtime. Pages that read the database must render per reque
 - A segment's `caption` is visible while that segment plays, and hidden otherwise.
 - A clip's item has buttons "Thumbs up" and "Thumbs down". A Short's item doesn't.
 
+### Order and loading
+- The next item is always the newest one left that isn't by the creator of the last two items and
+  isn't from the same video as the last item. If there is none, it is the newest one left from
+  another video, and otherwise simply the newest one left. Clips of one video keep their saved order.
+- The feed loads 10 items at a time. The next 10 load by the time the third-last loaded item is on
+  screen, but not while the first item is.
+- Moving on from the last item shows the text "You're all caught up", either on a screen after it (not
+  an `<article>`) or over the last item. It isn't on screen before the last item. A feed with nothing
+  to show has the same text, unless there are no creators.
+- Without any creators the page has a heading "No creators yet" and a link "Add creators" to
+  `/creators` instead.
+
+### Watched and filters
+- An item is watched once it has been on screen for 2 seconds in a row. It is then saved without delay.
+- A watched item shows the text "Watched", at the latest the next time the page is loaded.
+- A switch "Hide watched", off on the first visit, leaves watched Shorts and clips out of the feed.
+  A watched clip doesn't hide its video's other clips.
+- Items watched while "Hide watched" is on stay until the feed is next loaded from the start. Loading
+  the next 10 must not skip any items because of them.
+- A group (`role="group"`) named "Filter by creator" has one button per creator, named after them, and
+  a button "All" before them. The chosen one has `aria-pressed="true"`, the others `"false"`.
+  Muted creators have no button.
+- The switch and the buttons are visible without opening anything first. They work together, and using
+  one starts the feed from its first item. Rows of buttons too wide for the screen scroll sideways.
+
 ### Clip events
 A viewing starts when a clip becomes the visible item, and ends when the user swipes away or
 leaves the page. Coming back to the clip starts a new viewing. Events reach the database within
@@ -105,10 +130,11 @@ leaves the page. Coming back to the clip starts a new viewing. Events reach the 
 - Tables and columns use snake_case names. Specs read:
   - `creators`: one column holds the YouTube channel ID. `last_error` is null unless the
     creator's last sync failed.
-  - `videos`: `id`, `title`, `duration_sec`, `kind` and `condense_status`.
+  - `videos`: `id` (YouTube's own ID for a YouTube video), `title`, `duration_sec`, `kind`,
+    `condense_status`, `published_at` (Unix time in milliseconds) and `watched` (0 or 1).
   - `clips`: `video_id` (a `videos.id`), `title`, `segments_json` (a JSON array of
-    `{start, end}` in play order), `strategy` and `strategy_version`. A video's clips are
-    inserted in the order the strategy returns them.
+    `{start, end}` in play order), `strategy`, `strategy_version` and `watched` (0 or 1). A video's
+    clips are inserted in the order the strategy returns them.
   - `clip_events`: `clip_id` (a `clips.id`), `strategy` and `strategy_version` (copied from the
     clip), `event`, `value_sec` (may be null), `clip_sec` (the clip's length when the event
     happened) and `at` (Unix time in milliseconds). Any other column needs a default, because
@@ -118,6 +144,8 @@ leaves the page. Coming back to the clip starts a new viewing. Events reach the 
 - Specs also change `clips.title` and `clips.strategy_version`, to see which clips a sync replaces.
 - Specs also delete clips and change `clips.segments_json`, to get a feed with one short clip.
   Those segments may have a `caption` and be shorter than the condenser would make them.
+- Specs also set `watched`, and copy a Short's `videos` row with a new `id`, `title` and
+  `published_at` to get a longer feed. No other column may need a unique value.
 
 | Video | `kind` | `duration_sec` | `condense_status` |
 |---|---|---|---|
