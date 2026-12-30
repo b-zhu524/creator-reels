@@ -30,7 +30,7 @@
     "videoId": "vid00000009",
     "title": "A Lecture With a Couple of Blips",
     "description": "0:00 Intro\n0:25 Quick Note\n0:40 The Main Explanation\n15:00 A Blip\n15:15 The Conclusion",
-    "durationSec": 1000,
+    "durationSec": 955,
     "chapters": [
       { "start": 0, "title": "Intro" },
       { "start": 25, "title": "Quick Note" },

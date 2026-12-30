@@ -132,6 +132,16 @@
   outside this session. Not marking T3 `[!]` — this is its 1st attempt, and
   the fixture content itself is correct and complete, not what's blocked.
 
+- **T4, run-12: two oddities in CLIPPING.md §2** (nothing is blocked; the defaults below
+  apply until you decide):
+  1. Chapters of 20–22s pass the "≥ 20s" rule, but the lead-in leaves a clip under 20s,
+     which C4's 20–90s rule rejects. Default: follow both rules as written, so
+     `validate.ts` drops that reel. Alternative: raise the minimum chapter length to 23s.
+  2. The title regex matches inside words. `ad\b` drops "The Long Road", `intro` drops
+     "Introduction to Graphs", `merch` drops "The Merchant". Default: implement the regex
+     exactly as written, since C1 says "exactly". Alternative: add a leading `\b`, which
+     fixes "Road" but not the other two.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -418,6 +428,19 @@ Note for T5–T7: fixture images point at `https://fixture.invalid/`, which neve
 Specs need to stub that host (and the YouTube player) with `page.route`, or A22 will see
 console errors.
 
+### T4 (run-12)
+Goal: finish the condenser fixtures from run-8, now that they can be checked by code, and
+close gaps against CLIPPING.md §2.
+Files: tests/unit/condense-fixtures.test.ts (new), tests/fixtures/condense/signals.json
+Tests first: descriptions agree with parsed chapters; each scenario isolates the one drop
+rule it is meant to cover; the 4-min video has no timestamps.
+Gap fixed: every chapter the heuristic would pick was at least 80s, so nothing covered the
+10% lead-in or a clip cut short by its chapter's end. `vid00000009` now ends at 955s, which
+makes "The Conclusion" 40s long (expected clip: 919–955).
+Correction to run-8's notes: "Intro" in `vid00000009` is 25s, so only its title drops it.
+Risk: the drop regex is copied into the test because `src/lib/condense/` doesn't exist yet.
+Note for T16: the `00:00` format is not in these fixtures; cover it with an inline test.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -434,3 +457,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-9 | T1 | PASS | - | 1 | - | scaffolded Next 15.5 + React 19 + TS strict + Tailwind 4; build and check.sh pass with zero tests. T2: remove `--passWithNoTests` from the `test` script once a real test exists |
 | run-10 | T2 | PASS | - | 1 | - | Vitest + Playwright configured, one smoke test each; `pnpm screens` saves 3 PNGs (missing pages show as 404); check.sh, test:e2e and screens all pass |
 | run-11 | T3 | PASS | - | 1 | - | source fixtures now checked by unit tests; fixed RSS channel IDs, a reused video ID, and added a channel that resolves but fails to sync (A10) |
+| run-12 | T4 | PASS | - | 1 | - | condenser fixtures now checked by unit tests; shortened one chapter to cover the 10% lead-in and chapter-end cut; two CLIPPING.md questions logged |
