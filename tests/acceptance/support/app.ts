@@ -8,6 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import { test as base } from "@playwright/test";
 import { BUILD_ENV, NEXT_BIN } from "./next";
+import { routeFakeYouTube } from "./youtube";
 
 export { expect } from "@playwright/test";
 
@@ -122,8 +123,8 @@ export const test = base.extend<Options & { app: App }>({
 
   baseURL: async ({ app }, provide) => provide(app.url),
 
-  // Tests never reach the network: images from other hosts become a blank pixel,
-  // and everything else an empty response.
+  // Tests never reach the network: the YouTube player is a fake, images from other hosts
+  // become a blank pixel, and everything else is an empty response.
   context: async ({ context }, provide) => {
     await context.route(
       (url) => url.hostname !== "localhost",
@@ -132,6 +133,7 @@ export const test = base.extend<Options & { app: App }>({
           ? route.fulfill({ contentType: "image/svg+xml", body: PIXEL })
           : route.fulfill({ body: "" }),
     );
+    await routeFakeYouTube(context);
     await provide(context);
   },
 });

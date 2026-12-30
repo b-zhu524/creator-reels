@@ -167,6 +167,11 @@
   3. CLIPPING.md writes no-chapter titles as `part 1/2/3`. Default: the three clips are "part 1",
      "part 2" and "part 3".
 
+- **T6b, run-16: "Watch full video" is a link, not a button** (nothing is blocked; the default below
+  applies until you decide). C7 calls it a button that opens YouTube. Default: a real link that opens
+  a new tab, styled as a button, because it goes to another site and people can then copy it or
+  long-press it. Alternative: a `<button>`, which matches SPEC's word but loses both.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -536,6 +541,33 @@ Note for T10: `@clipschannel` has a `PT4M` duration (no seconds part), as the re
 Note for T17 and T19: C4 here covers saved clips and an unknown strategy name. A strategy that
 throws or returns junk segments still needs unit tests there.
 
+### T6b (run-16)
+Goal: acceptance tests C6 and C7 (segment player, clip card), failing only because the features
+are missing. T6b was split because five specs plus a fake YouTube player is well over the size
+limit; C9–C11 are now T6c.
+Files: tests/acceptance/{c6,c7 specs,support/youtube.ts,support/clips.ts,support/app.ts,CONTRACT.md},
+TODO.md
+Tests first: the specs are the deliverable. Check them against a throwaway stub app, then
+against deliberate bugs, as T5a, T5b and T6a did.
+Size: over the limit, but the specs can't run without the fake player, so not split further.
+Choices:
+- The harness answers `https://www.youtube.com/iframe_api` with a fake player that runs in real
+  time and records what was played. Specs check that record, not which player calls the app makes.
+- Specs shorten a clip's segments to a few seconds in the database, so a full loop is quick.
+- Like the real one, the fake has no playback methods before `onReady`, buffers after a seek, and
+  won't autoplay with sound before the user has touched the page.
+Risk: tests freeze after T7, so a mistake in a spec or in the fake would block later tasks.
+How the specs were checked: against a throwaway stub app (not committted) with two player designs,
+`seekTo` with a 250ms timer and `loadVideoById` with `endSeconds`. All 6 tests passed three times in
+a row on each. Then with 25 deliberate bugs, each caught by at least one spec. One bug, autoplay with
+sound, got through at first because Playwright's `evaluate` counts as user activation. The fake now
+watches for real taps and key presses instead.
+Note for T6c and T7: the fake reports every video as 1200s long, even Shorts. A spec that needs a
+Short to reach its end must extend it. A tap inside the player's iframe doesn't count as touching
+the page, because the listener can't see it.
+Note for T28: specs count any playback before the first segment as a failure, so load the video at
+the segment's start instead of loading it and then seeking.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -556,3 +588,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-13 | T5a | PASS | - | 1 | - | T5 split; each acceptance test now runs its own server and database; A1–A5 specs written, 12 red as expected until the features exist, and checked against a throwaway stub app |
 | run-14 | T5b | PASS | - | 1 | - | A6–A10 specs written, 10 red as expected until the features exist; checked against a throwaway stub app and 13 deliberate bugs |
 | run-15 | T6a | PASS | - | 1 | - | T6 split; C1–C5 and C8 specs written, 10 red as expected until the condenser exists; checked against a throwaway stub app and 25 deliberate bugs |
+| run-16 | T6b | PASS | - | 1 | - | T6b split; fake YouTube player added, C6 and C7 specs written, 6 red as expected until the feed exists; checked against a throwaway stub app and 25 deliberate bugs |

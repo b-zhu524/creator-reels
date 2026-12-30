@@ -47,6 +47,17 @@ Read all of these at runtime. Pages that read the database must render per reque
 - Each feed item is an `<article>` that contains the creator's name. Loaded items keep
   their text in the page while off screen; only the players may be lazy.
 - Each feed item also contains its own title.
+- YouTube videos play through `new YT.Player(...)` from `https://www.youtube.com/iframe_api`.
+  Tests replace that script with a fake that has the common methods and events
+  (`support/youtube.ts`).
+- The visible item starts playing by itself, muted. Load a clip at its first segment's start,
+  so that nothing before it plays.
+- A clip's item shows "Clip · from <video title>". A Short's item doesn't.
+- A clip's item has a visible `role="progressbar"` named "Clip progress". Set `aria-valuenow`
+  and `aria-valuemax`: the first divided by the second is the share of the whole clip played.
+- A clip's item has a link "Watch full video", which opens
+  `https://www.youtube.com/watch?v=<id>&t=<s>` in a new tab. `<s>` is in whole seconds, rounded down.
+- A segment's `caption` is visible while that segment plays, and hidden otherwise.
 
 ## Database
 - Tables and columns use snake_case names. Specs read:
@@ -57,6 +68,8 @@ Read all of these at runtime. Pages that read the database must render per reque
     `{start, end}` in play order), `strategy` and `strategy_version`. A video's clips are
     inserted in the order the strategy returns them.
 - Specs also change `clips.title` and `clips.strategy_version`, to see which clips a sync replaces.
+- Specs also delete clips and change `clips.segments_json`, to get a feed with one short clip.
+  Those segments may have a `caption` and be shorter than the condenser would make them.
 
 | Video | `kind` | `duration_sec` | `condense_status` |
 |---|---|---|---|

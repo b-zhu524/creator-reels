@@ -1,6 +1,6 @@
 import type { App } from "./app";
 
-type Segment = { start: number; end: number };
+type Segment = { start: number; end: number; caption?: string };
 
 export type Clip = {
   video: string;
@@ -36,6 +36,14 @@ export function clipTimes(app: App, video: string): [title: string, start: numbe
       if (!segment || others.length > 0) throw new Error(`"${title}" should have one segment`);
       return [title, segment.start, segment.end];
     });
+}
+
+/** Deletes every clip except the one with this title, and gives that one these segments. */
+export function keepOneClip(app: App, title: string, segments: Segment[]): void {
+  app.execute(`
+    DELETE FROM clips WHERE title <> '${title}';
+    UPDATE clips SET segments_json = '${JSON.stringify(segments)}'`);
+  if (savedClips(app).length !== 1) throw new Error(`Expected one clip called "${title}"`);
 }
 
 /** How many videos have each condense status. Shorts have none and are left out. */
