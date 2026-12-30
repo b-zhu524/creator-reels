@@ -11,6 +11,7 @@ empty database and creators file (`support/app.ts`).
 | `CREATORS_FILE` | Seed list. Default `creators.yaml`. Entries are handles or channel IDs; the list may be empty |
 | `YOUTUBE_API_KEY` | Empty or unset means limited mode. In fixture mode any other value works |
 | `SOURCES_MODE=fixture` | Sources read `tests/fixtures/` and never use the network |
+| `CONDENSE_MAX_VIDEOS_PER_SYNC` | Default 20. `0` is a valid value: condense nothing, leave everything queued |
 
 Read all of these at runtime. Pages that read the database must render per request
 (`dynamic = "force-dynamic"`), or `next build` will freeze their content.
@@ -18,6 +19,12 @@ Read all of these at runtime. Pages that read the database must render per reque
 ## Behaviour
 - Seeding happens the first time a database is used, and never again for that database.
 - `POST /api/sync` answers with a 2xx status once the sync has finished.
+- `pnpm sync` does the same sync from the command line, with the same environment variables.
+  It works on a new database and while the server is running, and exits when it is done.
+- When a creator's sync fails, both still succeed. A seeded creator that can't be resolved
+  stays in the list under its `creators.yaml` entry. One that resolves gets its channel
+  name and avatar even if listing its videos then fails.
+- Syncing again updates video rows in place. It never deletes and re-inserts them.
 - Changes made in the UI are sent as non-GET requests that answer once the change is saved.
   The page then shows the change without a manual reload.
 - Remote images load straight from their own URL (`<Image unoptimized>`), so tests can stub them.
@@ -27,11 +34,25 @@ Read all of these at runtime. Pages that read the database must render per reque
 - A text box named "YouTube channel" and a button "Add creator". Errors appear in an
   element with `role="alert"` inside `<main>`.
 - Per creator: a button "Remove" (no confirmation dialog) and a switch "Muted".
+- Per creator: a text box "TikTok or Instagram URL" and a button "Add video", visible
+  without opening a menu or dialog first.
+- A creator whose last sync failed shows text containing "Sync failed" in their list item.
+- In limited mode the page shows the text "Limited mode" exactly once. Otherwise it never does.
 
 ## `/`
 - Each feed item is an `<article>` that contains the creator's name. Loaded items keep
   their text in the page while off screen; only the players may be lazy.
+- Each feed item also contains its own title.
 
 ## Database
-- Tables and columns use snake_case names. Specs read `creators`, where one column holds
-  the YouTube channel ID.
+- Tables and columns use snake_case names. Specs read:
+  - `creators`: one column holds the YouTube channel ID. `last_error` is null unless the
+    creator's last sync failed.
+  - `videos`: `title`, `duration_sec`, `kind` and `condense_status`.
+
+| Video | `kind` | `duration_sec` | `condense_status` |
+|---|---|---|---|
+| ≤ 180s | `short` | seconds | null |
+| > 180s | `long` | seconds | `queued`, then `done` or `failed` |
+| From RSS (limited mode) | `short` | null | null |
+| Pasted TikTok or Instagram URL | `embed` | not checked | not checked |

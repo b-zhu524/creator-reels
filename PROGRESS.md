@@ -148,6 +148,14 @@
   an error asking for a channel ID or an API key, and the A8 specs seed channel IDs.
   Alternative: put channel IDs in `creators.yaml`, which works in both modes.
 
+- **T5b, run-14: two UI details SPEC leaves open** (nothing is blocked; the defaults below
+  apply until you decide):
+  1. A9 doesn't say where a TikTok or Instagram URL is pasted. Default: each creator's row on
+     `/creators` has its own text box and "Add video" button, which also settles who the video
+     belongs to. Alternative: one shared form with a creator picker, which is less cluttered.
+  2. A8 doesn't say which page shows the "limited mode" badge. Default: `/creators`, so
+     nothing covers the video in the feed.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -470,6 +478,29 @@ do the same check before their specs freeze.
 Note: tsconfig.json includes `artifacts/next/types` because Next rewrites the file during
 test builds if that entry is missing.
 
+### T5b (run-14)
+Goal: acceptance tests A6–A10 (ingestion) on the T5a harness, failing only because the
+features are missing.
+Files: tests/acceptance/{a6..a10 specs,support/app.ts,CONTRACT.md}
+Tests first: the specs are the deliverable. Check them against a throwaway stub app, then
+against deliberate bugs, as T5a did.
+Size: seven files, but the specs are short and share one small harness change (`app.sync()`
+runs the real `pnpm sync`), so not split again.
+Choices:
+- Specs that need only the database are separate tests from those that need the UI, so T14
+  can turn its part of A6, A7, A8 and A10 green before the UI exists.
+- A7 sets `CONDENSE_MAX_VIDEOS_PER_SYNC=0` so long videos stay `queued`. Otherwise T19
+  would condense them in the same sync and the spec would go red again.
+- In limited mode videos are stored as `short` with no duration, because they play whole.
+- The limited-mode badge is checked on `/creators` only; SPEC doesn't say which page.
+- A9 needs a form SPEC doesn't describe: each creator's row gets a text box and a button.
+Risk: tests freeze after T7, so a mistake in a spec would block later tasks.
+How the specs were checked: against a throwaway stub app (not committed), where all 10 passed
+three times in a row, then with 13 deliberate bugs, each caught by the matching specs.
+Note for T14: until package.json has a `sync` script, plain `pnpm sync` exits 0 and does
+nothing (probably the system's own `sync` command). The harness uses `pnpm run sync`, which
+fails if the script is missing. Once the script exists, both forms run it.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -488,3 +519,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-11 | T3 | PASS | - | 1 | - | source fixtures now checked by unit tests; fixed RSS channel IDs, a reused video ID, and added a channel that resolves but fails to sync (A10) |
 | run-12 | T4 | PASS | - | 1 | - | condenser fixtures now checked by unit tests; shortened one chapter to cover the 10% lead-in and chapter-end cut; two CLIPPING.md questions logged |
 | run-13 | T5a | PASS | - | 1 | - | T5 split; each acceptance test now runs its own server and database; A1–A5 specs written, 12 red as expected until the features exist, and checked against a throwaway stub app |
+| run-14 | T5b | PASS | - | 1 | - | A6–A10 specs written, 10 red as expected until the features exist; checked against a throwaway stub app and 13 deliberate bugs |

@@ -8,7 +8,7 @@
 
 ## Phase 1: Acceptance tests (the "validation set")
 - [x] T5a (split from T5) Per-test app harness + acceptance tests A1–A5 (creators); expected to FAIL now
-- [ ] T5b (split from T5) Acceptance tests A6–A10 (ingestion), built on the T5a harness; expected to FAIL now
+- [x] T5b (split from T5) Acceptance tests A6–A10 (ingestion), built on the T5a harness; expected to FAIL now
 - [ ] T6 Write acceptance tests C1–C11 (condensed clips + feedback); expected to FAIL now
 - [ ] T7 Write acceptance tests A11–A23 (feed + quality); expected to FAIL now
 - [~] T8 DEFERRED by the human (see PROGRESS.md Decisions; moved to H0, don't stop here)

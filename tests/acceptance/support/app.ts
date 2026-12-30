@@ -1,10 +1,11 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { promisify } from "node:util";
 import { test as base } from "@playwright/test";
 import { BUILD_ENV, NEXT_BIN } from "./next";
 
@@ -16,6 +17,8 @@ export type App = {
   url: string;
   /** Stops the server and starts it again on the same database. */
   restart: () => Promise<void>;
+  /** Runs `pnpm sync` on the app's database. Rejects if the command fails. */
+  sync: () => Promise<void>;
   /** Reads the app's database. See CONTRACT.md for the names specs may use. */
   query: (sql: string) => Row[];
 };
@@ -88,6 +91,10 @@ export const test = base.extend<Options & { app: App }>({
       restart: async () => {
         await stopServer(server);
         server = await startServer(port, env);
+      },
+      sync: async () => {
+        // `run`, because plain `pnpm sync` falls back to the system's `sync` if the script is missing.
+        await promisify(execFile)("pnpm", ["run", "sync"], { env });
       },
       query: (sql) => {
         const db = new DatabaseSync(databasePath, { readOnly: true });
