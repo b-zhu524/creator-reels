@@ -132,6 +132,17 @@
   outside this session. Not marking T3 `[!]` — this is its 1st attempt, and
   the fixture content itself is correct and complete, not what's blocked.
 
+## Decisions
+_(human-made scope calls, recorded so the loop doesn't re-litigate them)_
+- **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
+  SPEC.md; was T13 `sources/oembed.ts` and part of T23) is deferred, not cancelled.
+  SPEC.md keeps A9 as-is (still part of the eventual v1 contract); TODO.md moved
+  T13 and T23 into a `## Backlog` section so the loop builds YouTube ingestion
+  first. T22b (limited-mode badge, A8) was split out of old T23 and stays in
+  Phase 4 since it's YouTube-RSS-fallback-only, not oEmbed. When T5 writes
+  acceptance tests A1–A10, the A9 test is expected to stay red until the backlog
+  items are picked back up — that's expected, not a regression to chase.
+
 ## Dependency notes
 _(one line per new runtime dependency + why)_
 

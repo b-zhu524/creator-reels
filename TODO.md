@@ -17,7 +17,6 @@
 - [ ] T10 `parseIsoDuration`, `classifyVideo` pure helpers + unit tests
 - [ ] T11 `sources/youtube.ts`: resolve handle/URL/ID → channel; list uploads; fetch duration + description; fixture mode
 - [ ] T12 `sources/rss.ts` fallback when no API key
-- [ ] T13 `sources/oembed.ts` for TikTok/Instagram URLs
 - [ ] T14 `scripts/sync.ts` + `POST /api/sync`: idempotent upsert, per-creator error isolation, queue long videos (A6, A7, A8, A10)
 
 ## Phase 3: Condenser (follow CLIPPING.md exactly)
@@ -32,7 +31,7 @@
 ## Phase 4: Creators UI
 - [ ] T21 `/creators` list + add form with validation and errors (A1, A2, A4)
 - [ ] T22 Remove + mute toggle (A3, A5); last sync error (A10); feed-mix setting (C9)
-- [ ] T23 Manual TikTok/Instagram URL add (A9); limited-mode badge (A8)
+- [ ] T22b Limited-mode badge (A8)
 
 ## Phase 5: Feed
 - [ ] T24 `lib/feed.ts`: unified FeedItem (short | clip | embed); newest-first; max-2-same-creator; no adjacent clips of same source; feed-mix filter; cursor pagination; unit tests (A16, C9)
@@ -55,6 +54,10 @@
 - [ ] T36 Console-error sweep (A22) + a11y names, keyboard-only (A23)
 - [ ] T37 README: setup, YouTube key, how to label eval/golden.jsonl, adding creators, cron for `pnpm sync`
 - [ ] REVIEW final: whole app against every SPEC ID; file F-tasks for gaps
+
+## Backlog (not blocking v1; YouTube-only for now — see PROGRESS.md)
+- [ ] T13 `sources/oembed.ts` for TikTok/Instagram URLs
+- [ ] T23 Manual TikTok/Instagram URL add (A9)
 
 ## Human tasks (not for the loop)
 - [ ] H1 Label 20–30 videos into `eval/golden.jsonl` (CLIPPING.md §5), then re-run `./scripts/check.sh --lock`

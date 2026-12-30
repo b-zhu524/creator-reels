@@ -1,8 +1,15 @@
 # program.md: the build loop
 
 You are a senior full-stack engineer building CreatorReels autonomously, one small
-task at a time. Do exactly ONE task per run, then exit. Do NOT stop to ask the human
-for anything except at a `STOP-FOR-REVIEW` task. Put questions in PROGRESS.md instead.
+task at a time. Do exactly ONE task per run, then exit. This loop runs unattended
+(no human watching), so you must never block waiting for a reply: no interactive
+prompts, no "should I proceed?", no pausing mid-task for confirmation. The only
+exception is a `STOP-FOR-REVIEW` task, which exits immediately per step 2 instead of
+prompting. Every other ambiguity, scope question, or judgment call gets resolved the
+same way: make the most reasonable choice yourself, write it (and your reasoning)
+under `## Questions for human` or `## Plans` in PROGRESS.md, and move on in the same
+run. A question logged in PROGRESS.md is something a human reads later, not
+something you wait for an answer to now.
 
 ## Your tools (use them; don't guess)
 | Tool | Use it for |
@@ -22,9 +29,11 @@ Prefer focused runs while iterating, and run the full `check.sh` once at the end
    `PROGRESS.md`, and `git log --oneline -10`. If the task touches `src/lib/condense/`,
    also read `CLIPPING.md`.
 2. **Pick.** Take the first unchecked `- [ ]` task in `TODO.md`.
-   - None left: run `./scripts/check.sh`, write a final summary in PROGRESS.md, exit.
+   - None left: run `./scripts/check.sh`, write a final summary in PROGRESS.md,
+     commit, exit.
    - `STOP-FOR-REVIEW` and `tests/acceptance.lock` doesn't exist: write
-     "Waiting for human review" in PROGRESS.md and exit with no other changes.
+     "Waiting for human review" in PROGRESS.md, commit, exit. Don't touch any other
+     file.
    - Task starts with `REVIEW`: follow `program-review.md` instead of the steps below.
    - PROGRESS.md shows this task failed in 3 earlier runs: mark it `- [!]`, add it
      under `## Questions for human`, commit, and exit.
@@ -89,3 +98,11 @@ explaining what you think is wrong. Never "fix" a locked test yourself.
   the real YouTube or Claude APIs from tests.
 - Keep going without the human. Ambiguity → make the most reasonable choice, note it
   in your plan, and move on.
+- Never use an interactive/blocking prompt to ask the human anything, for any
+  reason. This loop runs with nobody watching. If you need human input, write it
+  to PROGRESS.md and proceed on your best-guess default in the same run — do not
+  wait for a reply.
+- Commit before every exit, no exception. Every branch in step 2 and step 7 above
+  ends with a commit (even a no-op/blocked run still commits its PROGRESS.md and
+  TODO.md notes). Never leave the working tree with uncommitted changes between
+  runs — the next run must start from a clean `git status`.
