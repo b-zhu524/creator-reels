@@ -111,6 +111,34 @@
       }
     ]
   },
+  "@clipschannel": {
+    "kind": "youtube#channelListResponse",
+    "etag": "fixture-etag-channels-clipschannel",
+    "pageInfo": { "totalResults": 1, "resultsPerPage": 5 },
+    "items": [
+      {
+        "kind": "youtube#channel",
+        "etag": "fixture-etag-channel-clipschannel",
+        "id": "UCeeeeeeeeeeeeeeeeeeee05",
+        "snippet": {
+          "title": "Fixture Clips Channel",
+          "description": "Full-length videos that cover the condenser's edge cases.",
+          "customUrl": "@clipschannel",
+          "thumbnails": {
+            "default": { "url": "https://fixture.invalid/avatars/clipschannel-88.jpg", "width": 88, "height": 88 },
+            "medium": { "url": "https://fixture.invalid/avatars/clipschannel-240.jpg", "width": 240, "height": 240 },
+            "high": { "url": "https://fixture.invalid/avatars/clipschannel-800.jpg", "width": 800, "height": 800 }
+          }
+        },
+        "contentDetails": {
+          "relatedPlaylists": {
+            "likes": "",
+            "uploads": "UUeeeeeeeeeeeeeeeeeeee05"
+          }
+        }
+      }
+    ]
+  },
   "@failingchannel": {
     "kind": "youtube#channelListResponse",
     "etag": "fixture-etag-channels-failingchannel",

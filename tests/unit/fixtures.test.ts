@@ -20,6 +20,9 @@ const channels: Record<string, ChannelResponse> = channelsJson;
 const playlists: Record<string, PlaylistResponse> = playlistItemsJson;
 const videos = Object.entries(videosJson);
 
+// Not in creators.yaml. Specs seed it for condenser cases the default creators don't cover.
+const CLIPS_CHANNEL_ID = "UCeeeeeeeeeeeeeeeeeeee05";
+
 const rssDir = fileURLToPath(new URL("../fixtures/rss/", import.meta.url));
 const feeds = readdirSync(rssDir).map((file) => {
   const xml = readFileSync(`${rssDir}${file}`, "utf8");
@@ -51,8 +54,9 @@ describe("YouTube API fixtures", () => {
     expect(listed.sort()).toEqual(expected.sort());
   });
 
-  test("has 3 shorts, 2 long videos with chapters and 1 without", () => {
-    const kinds = videos.map(([id, { id: ownId, contentDetails, snippet }]) => {
+  test("the default creators have 3 shorts, 2 long videos with chapters and 1 without", () => {
+    const seeded = videos.filter(([, video]) => video.snippet.channelId !== CLIPS_CHANNEL_ID);
+    const kinds = seeded.map(([id, { id: ownId, contentDetails, snippet }]) => {
       expect(ownId).toBe(id);
       expect(id).toMatch(/^[\w-]{11}$/);
       const [, minutes, seconds] = contentDetails.duration.match(/^PT(\d+)M(\d+)S$/) ?? [];
@@ -62,6 +66,17 @@ describe("YouTube API fixtures", () => {
     expect(kinds.sort()).toEqual(
       ["chapters", "chapters", "no-chapters", "short", "short", "short"],
     );
+  });
+
+  test("the clips channel has a video with a short last chapter and one under 6 minutes", () => {
+    const clips = videos
+      .filter(([, video]) => video.snippet.channelId === CLIPS_CHANNEL_ID)
+      .map(([, { snippet, contentDetails }]) => [snippet.description, contentDetails.duration]);
+    expect(clips).toEqual([
+      [condenseSignals.vid00000009.description, "PT15M55S"],
+      [expect.not.stringMatching(/\d:\d\d/), "PT4M"],
+    ]);
+    expect(condenseSignals.vid00000009.durationSec).toBe(15 * 60 + 55);
   });
 
   test("covers an unknown handle and a channel that resolves but fails to sync", () => {

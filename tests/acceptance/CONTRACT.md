@@ -12,6 +12,7 @@ empty database and creators file (`support/app.ts`).
 | `YOUTUBE_API_KEY` | Empty or unset means limited mode. In fixture mode any other value works |
 | `SOURCES_MODE=fixture` | Sources read `tests/fixtures/` and never use the network |
 | `CONDENSE_MAX_VIDEOS_PER_SYNC` | Default 20. `0` is a valid value: condense nothing, leave everything queued |
+| `CLIP_STRATEGY` | Default `heuristic`. If no strategy has this name, each video taken from the queue is marked `failed` and the sync still succeeds |
 
 Read all of these at runtime. Pages that read the database must render per request
 (`dynamic = "force-dynamic"`), or `next build` will freeze their content.
@@ -25,6 +26,9 @@ Read all of these at runtime. Pages that read the database must render per reque
   stays in the list under its `creators.yaml` entry. One that resolves gets its channel
   name and avatar even if listing its videos then fails.
 - Syncing again updates video rows in place. It never deletes and re-inserts them.
+- A sync condenses the videos it has just queued, and any still queued from earlier syncs.
+- A sync leaves a video's clips alone if their `strategy_version` is current, and otherwise
+  replaces them. `pnpm sync --force` replaces them all.
 - Changes made in the UI are sent as non-GET requests that answer once the change is saved.
   The page then shows the change without a manual reload.
 - Remote images load straight from their own URL (`<Image unoptimized>`), so tests can stub them.
@@ -48,7 +52,11 @@ Read all of these at runtime. Pages that read the database must render per reque
 - Tables and columns use snake_case names. Specs read:
   - `creators`: one column holds the YouTube channel ID. `last_error` is null unless the
     creator's last sync failed.
-  - `videos`: `title`, `duration_sec`, `kind` and `condense_status`.
+  - `videos`: `id`, `title`, `duration_sec`, `kind` and `condense_status`.
+  - `clips`: `video_id` (a `videos.id`), `title`, `segments_json` (a JSON array of
+    `{start, end}` in play order), `strategy` and `strategy_version`. A video's clips are
+    inserted in the order the strategy returns them.
+- Specs also change `clips.title` and `clips.strategy_version`, to see which clips a sync replaces.
 
 | Video | `kind` | `duration_sec` | `condense_status` |
 |---|---|---|---|

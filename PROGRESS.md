@@ -156,6 +156,17 @@
   2. A8 doesn't say which page shows the "limited mode" badge. Default: `/creators`, so
      nothing covers the video in the feed.
 
+- **T6a, run-15: three condenser details SPEC leaves open** (nothing is blocked; the defaults
+  below apply until you decide):
+  1. C4 says a broken strategy marks videos `failed`, but the app ships only one strategy and it
+     isn't broken. Default: an unknown `CLIP_STRATEGY` name counts as a strategy that failed, which
+     lets the C4 spec check this without a test-only hook. Alternative: stop the sync with an error,
+     which makes a typo more obvious but doesn't fit "Sync still succeeds".
+  2. Nothing says whether a `failed` video is tried again by a plain `pnpm sync`. Default: the specs
+     don't check it, and `--force` retries it.
+  3. CLIPPING.md writes no-chapter titles as `part 1/2/3`. Default: the three clips are "part 1",
+     "part 2" and "part 3".
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -501,6 +512,30 @@ Note for T14: until package.json has a `sync` script, plain `pnpm sync` exits 0 
 nothing (probably the system's own `sync` command). The harness uses `pnpm run sync`, which
 fails if the script is missing. Once the script exists, both forms run it.
 
+### T6a (run-15)
+Goal: acceptance tests C1–C5 and C8 (condenser), failing only because the features are missing.
+T6 was split because eleven specs is well over the size limit; C6, C7 and C9–C11 are now T6b.
+Files: tests/acceptance/{c1..c5,c8 specs,support/clips.ts,support/app.ts,CONTRACT.md},
+tests/fixtures/youtube/*.json, tests/unit/fixtures.test.ts, TODO.md
+Tests first: the specs are the deliverable. Check them against a throwaway stub app, then
+against deliberate bugs, as T5a and T5b did.
+Size: more than 5 files, but the specs are short and share one helper, so not split again.
+Choices:
+- All six IDs are checked in the database after a sync, so T19 can turn them green before any
+  UI exists.
+- New fixture creator `@clipschannel`, not in `creators.yaml`: a video under 6 minutes (C3) and
+  one with a 40s last chapter (the 10% lead-in and the chapter-end cut in C2). No existing
+  source fixture covered these. The 3/2/1 video mix check now covers only the default creators.
+- C5 edits clip titles in the database, then checks which edits survive a sync. That shows
+  whether a clip was regenerated even when the result would be identical.
+- C3 allows starts to be rounded, since 50% and 75% of the fixture aren't whole seconds.
+Risk: tests freeze after T7, so a mistake in a spec would block later tasks.
+How the specs were checked: against a throwaway stub app (not committed), where all 10 passed
+three times in a row, then with 25 deliberate bugs, each caught by at least one spec.
+Note for T10: `@clipschannel` has a `PT4M` duration (no seconds part), as the real API returns.
+Note for T17 and T19: C4 here covers saved clips and an unknown strategy name. A strategy that
+throws or returns junk segments still needs unit tests there.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -520,3 +555,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-12 | T4 | PASS | - | 1 | - | condenser fixtures now checked by unit tests; shortened one chapter to cover the 10% lead-in and chapter-end cut; two CLIPPING.md questions logged |
 | run-13 | T5a | PASS | - | 1 | - | T5 split; each acceptance test now runs its own server and database; A1–A5 specs written, 12 red as expected until the features exist, and checked against a throwaway stub app |
 | run-14 | T5b | PASS | - | 1 | - | A6–A10 specs written, 10 red as expected until the features exist; checked against a throwaway stub app and 13 deliberate bugs |
+| run-15 | T6a | PASS | - | 1 | - | T6 split; C1–C5 and C8 specs written, 10 red as expected until the condenser exists; checked against a throwaway stub app and 25 deliberate bugs |

@@ -130,5 +130,49 @@
       "definition": "hd",
       "caption": "false"
     }
+  },
+  "vid00000051": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000051",
+    "id": "vid00000051",
+    "snippet": {
+      "publishedAt": "2026-11-15T12:00:00Z",
+      "channelId": "UCeeeeeeeeeeeeeeeeeeee05",
+      "title": "How Bridges Stay Up",
+      "description": "0:00 Intro\n0:25 Quick Note\n0:40 The Main Explanation\n15:00 A Blip\n15:15 The Conclusion",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000051-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000051-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "Fixture Clips Channel"
+    },
+    "contentDetails": {
+      "duration": "PT15M55S",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "false"
+    }
+  },
+  "vid00000052": {
+    "kind": "youtube#video",
+    "etag": "fixture-etag-video-vid00000052",
+    "id": "vid00000052",
+    "snippet": {
+      "publishedAt": "2026-11-12T12:00:00Z",
+      "channelId": "UCeeeeeeeeeeeeeeeeeeee05",
+      "title": "Four Minutes in the Workshop",
+      "description": "A quick look around the workshop while the glue dries.",
+      "thumbnails": {
+        "default": { "url": "https://fixture.invalid/thumbs/vid00000052-default.jpg", "width": 120, "height": 90 },
+        "high": { "url": "https://fixture.invalid/thumbs/vid00000052-high.jpg", "width": 480, "height": 360 }
+      },
+      "channelTitle": "Fixture Clips Channel"
+    },
+    "contentDetails": {
+      "duration": "PT4M",
+      "dimension": "2d",
+      "definition": "hd",
+      "caption": "false"
+    }
   }
 }

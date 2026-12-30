@@ -17,10 +17,12 @@ export type App = {
   url: string;
   /** Stops the server and starts it again on the same database. */
   restart: () => Promise<void>;
-  /** Runs `pnpm sync` on the app's database. Rejects if the command fails. */
-  sync: () => Promise<void>;
+  /** Runs `pnpm sync` with these arguments on the app's database. Rejects if it fails. */
+  sync: (...args: string[]) => Promise<void>;
   /** Reads the app's database. See CONTRACT.md for the names specs may use. */
   query: (sql: string) => Row[];
+  /** Changes the app's database, to set up a state the UI can't produce. */
+  execute: (sql: string) => void;
 };
 
 type Options = {
@@ -92,14 +94,22 @@ export const test = base.extend<Options & { app: App }>({
         await stopServer(server);
         server = await startServer(port, env);
       },
-      sync: async () => {
+      sync: async (...args) => {
         // `run`, because plain `pnpm sync` falls back to the system's `sync` if the script is missing.
-        await promisify(execFile)("pnpm", ["run", "sync"], { env });
+        await promisify(execFile)("pnpm", ["run", "sync", ...args], { env });
       },
       query: (sql) => {
         const db = new DatabaseSync(databasePath, { readOnly: true });
         try {
           return db.prepare(sql).all() as Row[];
+        } finally {
+          db.close();
+        }
+      },
+      execute: (sql) => {
+        const db = new DatabaseSync(databasePath);
+        try {
+          db.exec(sql);
         } finally {
           db.close();
         }
