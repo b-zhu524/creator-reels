@@ -50,10 +50,10 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T24 `lib/feed.ts`: unified FeedItem (short | clip | embed); newest-first; max-2-same-creator; no adjacent clips of same source; feed-mix filter; cursor pagination; unit tests (A16, C9)
 - [x] T25 `GET /api/feed?cursor&creator&hideWatched`
 - [x] T26 Full-screen scroll-snap Feed + VideoCard overlay (A11, A15)
-- [ ] T27 Player adapters: YouTube IFrame (whole short) + embed; IntersectionObserver play-only-visible (A13)
+- [x] T27a (split from T27) YouTube IFrame player for whole Shorts; IntersectionObserver play-only-visible (A13)
 - [ ] T28 SegmentPlayer: plays segments in array order via seekTo + 250ms watcher, pre-seek before cuts, loop, clip-time progress bar, per-segment caption overlay (C6)
 - [ ] T29 Clip badge + "Watch full video" deep link with `&t=` (C7)
-- [ ] T30 Swipe/keys/wheel exactly one step (A12); tap play/pause, persisted mute (A14)
+- [ ] T30 Swipe/keys/wheel exactly one step (A12); tap play/pause, persisted mute (A14); the A13 spec must pass then, see T27a
 - [ ] T31 Infinite scroll prefetch + caught-up (A17); empty state (A20)
 - [ ] T32 Watched marking (shorts and clips) + Hide watched (A18); creator filter chips (A19)
 - [ ] REVIEW feed: T21–T32 (creators UI, feed, segment player)
@@ -73,6 +73,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [ ] T23 Manual TikTok/Instagram URL add (A9)
 - [ ] REVIEW backlog: T13, T23 (oEmbed sources, manual add, A9), plus a full run of every acceptance spec
 - [ ] T38 Fetch a new creator's videos right after they are added on `/creators`, without making the form wait for it, so that they don't stay out of the feed until the next sync (A2, A6) (from T21)
+- [ ] T27b (split from T27) Embed player for pasted TikTok/Instagram videos that plays only while visible, as far as each platform's embed allows; needs the URLs that T13 and T23 store (A9, A13)
 
 ## Human tasks (not for the loop)
 - [ ] H0 (was T8) Review tests/acceptance + tests/fixtures and `## Questions for human`, then run `./scripts/check.sh --lock`

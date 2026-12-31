@@ -31,7 +31,12 @@ export function Feed({ items }: { items: FeedItem[] }) {
       className="h-dvh snap-y snap-mandatory overflow-y-scroll overscroll-contain [scrollbar-width:none]"
     >
       {items.map((item, index) => (
-        <VideoCard key={itemKey(item)} item={item} isCurrent={index === current} />
+        <VideoCard
+          key={itemKey(item)}
+          item={item}
+          isCurrent={index === current}
+          isNear={Math.abs(index - current) <= 1}
+        />
       ))}
     </div>
   );

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useId } from "react";
 import { Avatar } from "@/components/Avatar";
+import { YouTubePlayer } from "@/components/YouTubePlayer";
 import type { FeedItem } from "@/lib/feed-item";
 import { originalLink, posterUrl } from "@/lib/original";
 
@@ -11,10 +12,12 @@ type Props = {
   item: FeedItem;
   /** Whether this is the item on screen. The controls of the others can't be used. */
   isCurrent: boolean;
+  /** Whether this item or the one before or after it is on screen. Only then does it have a player. */
+  isNear: boolean;
 };
 
 /** One screen of the feed. */
-export function VideoCard({ item, isCurrent }: Props) {
+export function VideoCard({ item, isCurrent, isNear }: Props) {
   const titleId = useId();
   const poster = posterUrl(item);
   return (
@@ -32,6 +35,9 @@ export function VideoCard({ item, isCurrent }: Props) {
           loading={isCurrent ? "eager" : "lazy"}
           className="object-cover"
         />
+      )}
+      {item.kind === "short" && isNear && (
+        <YouTubePlayer videoId={item.videoId} isPlaying={isCurrent} />
       )}
       <Overlay item={item} titleId={titleId} />
     </article>

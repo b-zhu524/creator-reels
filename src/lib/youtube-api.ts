@@ -1,0 +1,51 @@
+// Loads the official YouTube IFrame Player API, with types for the parts of it the app uses.
+// https://developers.google.com/youtube/iframe_api_reference
+
+/** Its methods work only after `onReady`, apart from `destroy`. */
+export type Player = {
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  destroy(): void;
+};
+
+type PlayerOptions = {
+  videoId: string;
+  playerVars: Record<string, string | number>;
+  events: {
+    onReady: () => void;
+    onStateChange: (event: { data: number }) => void;
+  };
+};
+
+export type YouTubeApi = {
+  /** Puts an iframe in the place of the element. */
+  Player: new (element: HTMLElement, options: PlayerOptions) => Player;
+  PlayerState: { ENDED: number; PLAYING: number };
+};
+
+let loading: Promise<YouTubeApi> | undefined;
+
+/** The API, whose script is added to the page the first time. After a failure, the next call tries again. */
+export function loadYouTubeApi(): Promise<YouTubeApi> {
+  loading ??= addScript().catch((error: unknown) => {
+    loading = undefined;
+    throw error;
+  });
+  return loading;
+}
+
+function addScript(): Promise<YouTubeApi> {
+  const page = window as Window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
+  return new Promise((resolve, reject) => {
+    // The script calls this function by its name.
+    page.onYouTubeIframeAPIReady = () => resolve(page.YT!);
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("YouTube's player could not be loaded"));
+    };
+    document.head.append(script);
+  });
+}

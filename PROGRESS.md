@@ -1189,6 +1189,26 @@ Note for T27: `Feed` knows the item on screen and passes `isCurrent` to its card
 Note for T30: ArrowDown already moves one item in Chromium without a key handler, so A15 passing doesn't prove A12.
 Note for T31: `Feed` gets only the first page. `src/app/page.tsx` drops `nextCursor`.
 
+### T27a (run-47)
+Goal: the Short on screen plays by itself, muted, in the official YouTube player, and pauses when it leaves (A13, A11)
+Files: src/lib/youtube-api.ts, src/components/{YouTubePlayer,VideoCard,Feed}.tsx, tests/unit/youtube-api.test.ts
+Tests first: the API script is added once however many players ask, and again after it failed to load
+Risk: a player that isn't ready yet when its card comes or goes; arrow keys (T30) aren't built, and A13 presses one
+Choices:
+- T27 is split. Nothing stores the URL of a pasted video before T13 and T23, so its player is T27b, at the end of TODO.
+- Clips keep their still image until T28. Playing their whole video would break C6.
+- The items next to the one on screen have a player too, so that they start quickly and a video that was swiped away
+  is still visible, paused, while it slides out. Swiping back to it resumes it. All others have no player.
+- A Short loops, as in other apps for short videos. Otherwise YouTube would show its own suggestions at the end.
+- The player is invisible until its video starts, so a video that can't be played leaves the image and the link.
+Checked: all specs for A3, A5, A11 and A15 pass. **A13 stays red until T30**: it stops at its first ArrowDown, which does
+nothing yet, with or without players. A throwaway spec (not committed) went through the same videos with swipes only
+and got what A13 expects. It also covered five fast swipes, looping, Tab skipping the players, and a screenshot. A14, A21 and
+A22 were also run and stay red: they need tapping and the sound button (T30), a player for clips (T28) and `/stats` (T34).
+Not checked: the real YouTube player. Every check used the fake one, so please open `/` once on a phone with real videos.
+Note for T28: `YouTubePlayer` plays whole videos only. `loadYouTubeApi` and its types can be shared.
+Note for T30: A13 has to pass then. The T26 note on ArrowDown doesn't hold for a feed of only Shorts, where it does nothing.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1285,3 +1305,4 @@ Open questions this settles:
 | run-43 | T24 | PASS | - | 1 | - | `feedPage` orders the feed and cuts it into pages that survive watched items disappearing; it gives the A16 orders on the synced fixtures, but the specs for A16 and C9 were not run, since they need the feed page (T26) |
 | run-44 | T25 | PASS | - | 1 | - | `GET /api/feed` gives the feed page by page, with a creator filter and "Hide watched"; a throwaway spec got the A16 order from it on a production build, but the remaining specs for A3, A5, A16–A19 and C9 stay red until the feed page exists (T26 onwards) |
 | run-45 | T26 | PASS | - | 1 | - | `/` shows the first 10 items as full-screen cards that snap, with creator, title, date and link; all specs for A3, A5 and A15 and one of two for A11 pass, the other needs the player (T27) |
+| run-47 | T27a | PASS | - | 1 | - | T27 split; the Short on screen plays by itself, muted and looping, in the YouTube player, tested only with the fake one; all specs for A3, A5, A11 and A15 pass; A13 stays red at its first ArrowDown until T30, but the same steps pass with swipes |
