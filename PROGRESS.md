@@ -1046,6 +1046,22 @@ the stubs in the tests throw the same kinds of error. 5 of the 8 specs for A6, A
 still need `/creators` (T21, T22, T22b). Only the unit tests cover network failures.
 Note for T21: all messages from `resolveChannel` and `readFeed` can now be shown in the form, network failures too.
 
+### F5 (run-39)
+Goal: `parseChapters` also reads `▶ 1:00 Topic`, `1. 1:00 Topic`, and lists with the time at the end of every line (C2)
+Files: src/lib/condense/signals.ts, tests/unit/signals.test.ts
+Tests first: symbols, emoji and numbering before the time; lists with the time at the end; prose and opening hours that
+end in a time
+Risk: ordinary sentences often end in a time, so those lines need stricter rules than lines that start with one
+Choices:
+- Numbering is `1.`, `1)`, `(1)`, `1️⃣` or `①`. A bare `1 1:00 Topic` isn't read, since the number could mean anything.
+- Times at the end are only tried when no list with times at the start is found.
+- Such a list starts at a line ending in 0:00 and stops at the first line that doesn't end in a time, blank lines
+  included. So a list split by blank lines or headings is only read up to the first gap.
+- A line that holds a time range, such as `Open 9:00 - 17:00`, isn't a chapter with its time at the end.
+Note: a video that already has clips keeps them until its strategy version changes or `--force` is used, even if its
+chapters can be read now. A version bump would be wrong here, since the strategy itself hasn't changed.
+Checked: the specs for C1–C5 and C8 pass. Their fixtures don't use the new styles, only the unit tests do.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1135,3 +1151,4 @@ Open questions this settles:
 | run-36 | F2 | PASS | - | 1 | - | a sync that finds a new length queues a long video again and deletes the clips that no longer fit, or all of them if it is now a Short; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover a length change |
 | run-37 | F3 | PASS | - | 1 | - | the sync result lists each video that got no clips with the reason, and `pnpm sync` prints it; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover the reasons |
 | run-38 | F4 | PASS | - | 1 | - | failed connections and timeouts now give a clear message without the URL, for the API and the feed; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b); only unit tests cover network failures |
+| run-39 | F5 | PASS | - | 1 | - | chapters are also read after a symbol or number, and from lists with the time at the end of every line; all specs for C1–C5 and C8 pass, but only unit tests cover the new styles |
