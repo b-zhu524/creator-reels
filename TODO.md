@@ -90,7 +90,9 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T13 `sources/oembed.ts` for TikTok/Instagram URLs
 - [x] T23a (split from T23) Save a TikTok/Instagram video under a creator (`addPastedVideo`), and show it in the feed with its image and a link to the original (first half of A9)
 - [x] T23b (split from T23) "TikTok or Instagram URL" box and "Add video" button for each creator on `/creators`, with inline errors; `INSTAGRAM_ACCESS_TOKEN` in README.md (rest of A9)
-- [ ] REVIEW backlog: T13, T23 (oEmbed sources, manual add, A9), plus a full run of every acceptance spec
+- [x] REVIEW backlog: T13, T23 (oEmbed sources, manual add, A9), plus a full run of every acceptance spec
+- [ ] F18 List a creator's pasted videos on their card on `/creators`, each with a "Remove" button, so that one added under the wrong creator, or since deleted, can be taken out of the feed (A9) (from REVIEW backlog)
+- [ ] F19 Shorten a long title in the "Added ..." message of the add forms, since a TikTok title is the post's whole caption (A9) (from REVIEW backlog)
 - [ ] T38 Fetch a new creator's videos right after they are added on `/creators`, without making the form wait for it, so that they don't stay out of the feed until the next sync (A2, A6) (from T21)
 - [ ] T27b (split from T27) Embed player for pasted TikTok/Instagram videos that plays only while visible, as far as each platform's embed allows; needs the URLs that T13 and T23 store (A9, A13)
 - [ ] T39 Accept the short links that TikTok's "Share" button copies (`vm.tiktok.com/...`, `tiktok.com/t/...`), if TikTok's oEmbed API answers them; check its docs first (A9) (from T13)

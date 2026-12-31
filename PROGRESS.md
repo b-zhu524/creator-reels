@@ -271,6 +271,14 @@
   loop. As far as I remember, Instagram's oEmbed needs a Meta developer app and its token, perhaps after an app review, and
   since late 2025 no longer gives the author or the image. Default: without `INSTAGRAM_ACCESS_TOKEN` in `.env.local`,
   Instagram URLs give an error that says so, and TikTok works without a token. Missing details are left out.
+- **REVIEW backlog, run-87: please allow web access for the loop, or check these docs yourself** (nothing is blocked yet)
+  WebFetch and WebSearch were denied again. T39 and T27b, both still open, depend on the platforms' docs. To check:
+  1. TikTok (developers.tiktok.com/doc/embed-videos): does oEmbed answer short links, and do its image URLs expire?
+  2. Instagram (Meta's "oEmbed" page): which fields come back? If there is no title, author or image, every Instagram card is
+     black and says only "Instagram video" (see finding 2 of the review). Default: leave it, since T27b's player would show
+     the video itself. Alternative: an optional title box next to the URL.
+  Then paste one real URL per platform on `/creators`. The fixtures are made up, not recorded, so they prove nothing
+  about the real answers.
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -1892,6 +1900,12 @@ acceptance run 80 specs pass, now with both for A9. The one for A23 is still red
 Not checked: the real TikTok and Instagram APIs, so nor the message for a missing Instagram token on the page; a real phone;
 browsers other than Chromium.
 
+### REVIEW backlog (run-87)
+Goal: review T13, T23a and T23b against A9 as `program-review.md` says, run every acceptance spec, and file tasks for the gaps
+Files: TODO.md, PROGRESS.md
+Checks: `check.sh`, `loop-stats.sh`, `pnpm screens`, every acceptance spec, and a throwaway spec for suspected problems
+Risk: the platforms' real answers are unknown, so what depends on them must not be reported as a fact
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2050,6 +2064,43 @@ at 844.4px, 20 to 29 items down).
 Not checked: the real YouTube, a real phone, and browsers other than Chromium, as in every run so far. These are the
 biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 for what to try.
 
+### REVIEW backlog (run-87)
+Scope: T13, T23a and T23b (`git diff e09174b^ a82d2c0`), for A9.
+Checks: `check.sh` passes (761 unit tests). In a full acceptance run 80 specs pass, with both for A9, and 1 is red: the one for
+A23 that contradicts C10 (see T34 under Questions for human). `pnpm screens` saves all three pages. Findings 1–3 were seen in
+a throwaway spec (not committed) on a production build. For 2, the rows were put into the database by hand.
+
+Findings, most severe first:
+1. **A pasted video can't be removed or moved** (src/lib/pasted-videos.ts:25, src/components/CreatorCard.tsx). After pasting a
+   URL under the wrong creator, pasting it under the right one gives "This video was already added under Veritasium", and no
+   page offers a way out. The only fix is to remove that creator with all their videos. A post that was since deleted also
+   stays in the feed for good, because F14 rightly skips pasted videos. → F18
+2. **Instagram cards may all look the same: black, with the text "Instagram video"** (src/lib/sources/oembed.ts:56). That is the
+   card when the answer has no title and no image. T13 remembers that Instagram no longer gives the image, and I don't remember
+   its current API giving a title. The fixture has both, so no spec shows this. Unconfirmed, because the docs couldn't be
+   opened. No task: T27b may solve it, and the choice is under Questions for human.
+3. **A tap on a pasted video shows a play icon, though nothing can play** (src/components/VideoCard.tsx:113). A second tap only
+   hides it again. T23a noted this for T27b. No task of its own, but if T27b can't give a platform a player, it should hide
+   the icon there.
+4. **"Added ..." repeats the whole title** (src/components/AddForm.tsx:86). A TikTok title is the post's caption, which can be
+   very long and would push the other creators off the screen. The feed's card cuts it after three lines, which looks right.
+   From the code only, because the fixtures have short titles. → F19
+
+Rubric:
+- Spec fit: A9 is met on fixtures: stored with its details, in the feed under its creator, and untouched by a later sync.
+  Findings 1 and 2 are beyond what the specs check.
+- Test honesty: ok. No special cases in `src`. The Instagram fixture may be richer than real answers (finding 2).
+- Design: ok. `AddForm` is shared by both forms. `CreatorCard` has grown to about 100 lines, mostly markup, so F18 should put
+  its list in a component of its own. `readPost` returns an author that nothing saves or shows.
+- Robustness: ok apart from finding 1. Timeouts, bad answers, a creator removed meanwhile and pasting twice are handled.
+- Security/ToS: ok. Requests go only to two fixed addresses, with a URL rebuilt from its checked parts. No error includes the
+  token. Nothing is scraped or downloaded.
+- UI: ok at 390x844. The new box and button are 44px high, and the errors are readable.
+- Loop health: 71 of 78 runs passed, 70 at the first attempt. `env-tooling` is still the only category. Missing web access is
+  the same kind of problem: it made T13 rely on memory, and will do the same to T39 and T27b.
+
+Not checked: the real TikTok and Instagram APIs, a real phone, and browsers other than Chromium.
+
 ## Log
 | Run | Task | Result | Category | Attempts | Commit | Note |
 |-----|------|--------|----------|----------|--------|------|
@@ -2131,3 +2182,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-84 | T13 | PASS | - | 1 | - | `readPost` reads a TikTok or Instagram video's title, author and image through the official oEmbed APIs; only fixtures and a stubbed `fetch` covered this, and the APIs' details are from memory, since web access wasn't allowed; Instagram needs a token; both specs for A9 stay red until T23 adds the form |
 | run-85 | T23a | PASS | - | 1 | - | T23 split; `addPastedVideo` saves a TikTok or Instagram video under a creator, and its feed card has its image, the date it was added and a link to the original; only unit tests and a throwaway spec on fixtures covered this, in Chromium; both specs for A9 stay red until T23b adds the form, and one for A23 as before |
 | run-86 | T23b | PASS | - | 1 | - | each creator on `/creators` has a "TikTok or Instagram URL" box and an "Add video" button with inline errors, which share a component with the "Add creator" form; both specs for A9 pass, so only the one for A23 that contradicts C10 is still red; tested only on fixtures, in Chromium, never with the real APIs |
+| run-87 | REVIEW backlog | PASS | - | 1 | - | 4 findings, 2 filed as F18 and F19; the worst is that a video pasted under the wrong creator can't be removed or moved; 80 specs pass, and the red one for A23 is known; web access was denied, so the real TikTok and Instagram APIs are still unchecked |
