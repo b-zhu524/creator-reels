@@ -6,20 +6,44 @@ const FAST_SKIP_MS = 2000;
 /** One stretch of time that a clip is the item on screen. */
 export type ClipViewing = {
   clipId: number;
-  /** Ends the viewing with a move to another item. Leaving the page is no judgement on the clip. */
+  /** Adds seconds of the clip that have just been played, and whether the clip has reached its end with them. */
+  addProgress: (seconds: number, isRoundOver: boolean) => void;
+  /** Ends the viewing with a move to another item. */
   swipeAway: () => void;
+  /** Ends the viewing in any other way, which is no judgement on the clip. */
+  leave: () => void;
 };
 
 /** Starts a viewing, whose events go to `record`. See CLIPPING.md §4. */
 export function startViewing(clipId: number, record: (event: ClipEvent) => void): ClipViewing {
   const startedAt = Date.now();
-  const add = (event: ClipEvent["event"]) =>
-    record({ clipId, event, valueSec: null, at: Date.now() });
+  let played = 0;
+  let isComplete = false;
+  /** Whether the clip has reached its end and hasn't played again since. */
+  let isAtEnd = false;
+  const add = (event: ClipEvent["event"], valueSec: number | null = null) =>
+    record({ clipId, event, valueSec, at: Date.now() });
+  // A player can start slightly before the time it was sent to, so the sum can be just below 0.
+  const leave = () => add("watch", Math.max(played, 0));
+
   add("impression");
   return {
     clipId,
+    addProgress: (seconds, isRoundOver) => {
+      played += seconds;
+      if (isAtEnd && seconds > 0) {
+        add("loop");
+        isAtEnd = false;
+      }
+      if (!isRoundOver) return;
+      if (!isComplete) add("complete");
+      isComplete = true;
+      isAtEnd = true;
+    },
     swipeAway: () => {
+      leave();
       if (Date.now() - startedAt < FAST_SKIP_MS) add("skip_fast");
     },
+    leave,
   };
 }

@@ -7,28 +7,64 @@ const START = 1_700_000_000_000;
 beforeEach(() => void vi.useFakeTimers({ now: START }));
 afterEach(() => void vi.useRealTimers());
 
-/** The events of a viewing of clip 7 that ends with a swipe after this long. */
-function swipeAfter(ms: number): ClipEvent[] {
+/** A viewing of clip 7, and the events it has recorded so far. */
+function view() {
   const events: ClipEvent[] = [];
-  const viewing = startViewing(7, (event) => events.push(event));
-  vi.advanceTimersByTime(ms);
-  viewing.swipeAway();
-  return events;
+  return { events, viewing: startViewing(7, (event) => events.push(event)) };
 }
 
+const names = (events: ClipEvent[]) => events.map(({ event }) => event);
+
 test("a viewing starts with an impression", () => {
-  const events: ClipEvent[] = [];
-  startViewing(7, (event) => events.push(event));
-  expect(events).toEqual([{ clipId: 7, event: "impression", valueSec: null, at: START }]);
+  expect(view().events).toEqual([{ clipId: 7, event: "impression", valueSec: null, at: START }]);
 });
 
 test("swiping away within 2 seconds is a fast skip", () => {
-  expect(swipeAfter(1999)).toEqual([
+  const { events, viewing } = view();
+  vi.advanceTimersByTime(1999);
+  viewing.swipeAway();
+  expect(events).toEqual([
     { clipId: 7, event: "impression", valueSec: null, at: START },
+    { clipId: 7, event: "watch", valueSec: 0, at: START + 1999 },
     { clipId: 7, event: "skip_fast", valueSec: null, at: START + 1999 },
   ]);
 });
 
 test("swiping away later isn't", () => {
-  expect(swipeAfter(2000).map(({ event }) => event)).toEqual(["impression"]);
+  const { events, viewing } = view();
+  vi.advanceTimersByTime(2000);
+  viewing.swipeAway();
+  expect(names(events)).toEqual(["impression", "watch"]);
+});
+
+test("leaving is no fast skip, but saves the seconds played", () => {
+  const { events, viewing } = view();
+  viewing.addProgress(0.25, false);
+  viewing.addProgress(0.5, false);
+  viewing.leave();
+  expect(names(events)).toEqual(["impression", "watch"]);
+  expect(events[1]?.valueSec).toBe(0.75);
+});
+
+test("the seconds played are never negative, because the server would refuse them", () => {
+  const { events, viewing } = view();
+  viewing.addProgress(-0.1, false);
+  viewing.leave();
+  expect(events[1]?.valueSec).toBe(0);
+});
+
+test("a clip is complete once, and loops each time it plays again after its end", () => {
+  const { events, viewing } = view();
+  viewing.addProgress(3, true);
+  // The player is still jumping back to the start.
+  viewing.addProgress(0, false);
+  expect(names(events)).toEqual(["impression", "complete"]);
+  viewing.addProgress(0.25, false);
+  viewing.addProgress(0.25, false);
+  expect(names(events)).toEqual(["impression", "complete", "loop"]);
+  viewing.addProgress(2.5, true);
+  viewing.addProgress(0.5, false);
+  viewing.leave();
+  expect(names(events)).toEqual(["impression", "complete", "loop", "loop", "watch"]);
+  expect(events[4]?.valueSec).toBe(6.5);
 });

@@ -24,6 +24,8 @@ type Props = {
   onTap: () => void;
   /** Called when the browser doesn't let this item play. It should stay the same function. */
   onBlocked: () => void;
+  /** Called while a clip plays, as described in `SegmentPlayer`. It should stay the same function. */
+  onProgress: (seconds: number, isRoundOver: boolean) => void;
 };
 
 /** One screen of the feed. */
@@ -35,6 +37,7 @@ export function VideoCard({
   isPageVisible,
   onTap,
   onBlocked,
+  onProgress,
 }: Props) {
   const titleId = useId();
   /** False once YouTube has reported that it can't play the video. */
@@ -76,6 +79,7 @@ export function VideoCard({
           isPlaying={isPlaying}
           onBlocked={onBlocked}
           onPlayable={setIsPlayable}
+          onProgress={onProgress}
         />
       )}
       {isPaused && isPlayable && <PausedIcon />}

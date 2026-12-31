@@ -22,12 +22,15 @@ export type Position = {
 /** The player is told to load the first segment, but isn't there yet. */
 export const CLIP_START: Position = { index: 0, hasArrived: false, waits: 0 };
 
-/** Where the clip is now that the player reports this time in the video, and the time to jump to, if any. */
+/**
+ * Where the clip is now that the player reports this time in the video, and the time to jump to, if any.
+ * `isRoundOver` is true once each time the clip reaches its end.
+ */
 export function followClip(
   segments: Segment[],
   position: Position,
   time: number,
-): { position: Position; seekTo?: number } {
+): { position: Position; seekTo?: number; isRoundOver?: boolean } {
   const { index, hasArrived, waits } = position;
   const segment = segments[index];
   if (!segment) return { position };
@@ -41,6 +44,7 @@ export function followClip(
   return {
     position: { index: target, hasArrived: false, waits: 0 },
     seekTo: segments[target]?.start,
+    isRoundOver: hasArrived && target === 0,
   };
 }
 

@@ -1551,6 +1551,32 @@ Note for T33d: `leave` in `useClipViewing` is where a viewing ends without a swi
 last batch goes out. The notes under T6c and T28 still apply. The first play of a clip starts at a whole second, rounded
 up, so count from there and not from the segment's start.
 
+### T33d (run-65)
+Goal: each viewing records how long the clip was played (`watch`), reaching its end (`complete`) and each replay (`loop`)
+(part of C10)
+Files: src/lib/{clip-playback,clip-viewing}.ts, src/components/{SegmentPlayer.tsx,VideoCard.tsx,Feed.tsx,useClipViewing.ts},
+tests/unit/{clip-playback,clip-viewing}.test.ts
+Tests first: a round is over only at a real end, not at a repeated jump; one `complete` per viewing; a `loop` only once the
+clip plays again; `watch` after a swipe and after leaving, also when nothing was played
+Risk: old times reported after a jump must not count, and a negative `watch` would make the server refuse the whole batch
+Choices:
+- `watch` counts clip time, like the progress bar. The up to 0.3s that the player leaves out at the end of a segment count
+  as played, so a clip watched to the end once has a watch fraction of about 100%. The last check is up to 0.25s before
+  the end of a viewing, and that rest is lost.
+- `loop` is recorded when the clip plays again, not when it ends, so leaving during the jump back gives only `complete`.
+- A viewing that starts in the middle of a clip, after swiping back, can still be `complete`, because CONTRACT.md asks only
+  for reaching the end.
+Size: about 65 new lines plus 60 of tests, in 8 files. Three of them only pass a function on.
+Checked: seven unit tests failed before the change. The three specs for C10 without buttons pass, three times in a row. A
+throwaway spec (not committed, written after the code) covered a pause, a clip that starts at a fraction of a second, a
+filter, a link to `/creators`, and swiping back. In a full acceptance run 73 specs pass and 8 are red: A9 (T13, T23), the
+buttons for C10 (T33c), C11 (T34), one for A22 and two for A23 (T33c, T34). `pnpm screens` was not run, since nothing looks
+different.
+Not checked: the real YouTube player, a real phone, and browsers other than Chromium.
+Note for later runs: `pnpm exec playwright test --project=mobile --fully-parallel --workers=8` ran everything in 1.3
+minutes. Each test has its own server and database, so they don't disturb each other.
+Note for T33c: the buttons and the link need `record` of the current viewing, which `useClipViewing` keeps to itself so far.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1717,3 +1743,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-62 | F11 | PASS | - | 1 | - | an empty feed says if every creator is muted or nothing has been synced yet, also for a chosen creator; unit tests cover the reasons, but only a throwaway spec covered the text on screen; the full acceptance run has the same 11 red specs as before |
 | run-63 | T33a | PASS | - | 1 | - | T33 split; `POST /api/clip-events` saves a batch of events with strategy, version and length from the clip, tested only with unit tests; all four specs for C10 stay red until the feed sends events (T33b, T33c) |
 | run-64 | T33b | PASS | - | 1 | - | T33b split; the feed sends events in batches, with `impression` and `skip_fast` so far, checked in Chromium with a throwaway spec; all four specs for C10 stay red until `watch`, `complete` and `loop` (T33d) and the buttons (T33c) exist |
+| run-65 | T33d | PASS | - | 1 | - | each viewing records the seconds of the clip played, reaching its end, and each replay, tested only in Chromium with the fake player; three of four specs for C10 pass, the other needs the thumb buttons (T33c); 8 specs are still red in the full acceptance run, down from 11 |

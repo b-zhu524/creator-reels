@@ -18,12 +18,19 @@ type Props = {
   onBlocked: () => void;
   /** Called with false when YouTube can't play the video, and with true when it plays. It should stay the same function. */
   onPlayable: (isPlayable: boolean) => void;
+  /**
+   * Called while the clip plays, with the seconds of it played since the last call and whether it has
+   * reached its end with them. It should stay the same function.
+   */
+  onProgress: (seconds: number, isRoundOver: boolean) => void;
 };
 
 /** Plays a clip's segments one after the other in a loop, with their captions and a progress bar. */
-export function SegmentPlayer({ videoId, segments, isPlaying, onBlocked, onPlayable }: Props) {
+export function SegmentPlayer(props: Props) {
+  const { videoId, segments, isPlaying, onBlocked, onPlayable, onProgress } = props;
+  const clipStart = segments[0]?.start ?? 0;
   // Rounded up, so that nothing before the clip plays.
-  const start = Math.ceil(segments[0]?.start ?? 0);
+  const start = Math.ceil(clipStart);
   const { frame, player, hasStarted } = useYouTubePlayer({
     videoId,
     start,
@@ -32,6 +39,8 @@ export function SegmentPlayer({ videoId, segments, isPlaying, onBlocked, onPlaya
     onPlayable,
   });
   const position = useRef(CLIP_START);
+  /** How far into the clip the last check was. What the rounding skips doesn't count as played. */
+  const lastSeconds = useRef(start - clipStart);
   const [shown, setShown] = useState({ index: 0, seconds: 0 });
 
   useEffect(() => {
@@ -45,11 +54,19 @@ export function SegmentPlayer({ videoId, segments, isPlaying, onBlocked, onPlaya
       const next = followClip(segments, position.current, time);
       position.current = next.position;
       if (next.seekTo !== undefined) player.seekTo(next.seekTo, true);
-      setShown({ index: next.position.index, seconds: clipTime(segments, next.position, time) });
+      // Still on the way to a segment, so nothing has been played.
+      if (!next.position.hasArrived && next.seekTo === undefined) return;
+      const seconds = clipTime(segments, next.position, time);
+      const isRoundOver = next.isRoundOver ?? false;
+      // At the end of a round, the clip time starts again from 0.
+      const roundSeconds = isRoundOver ? clipLength(segments) : 0;
+      onProgress(roundSeconds + seconds - lastSeconds.current, isRoundOver);
+      lastSeconds.current = seconds;
+      setShown({ index: next.position.index, seconds });
     };
     const timer = setInterval(check, CHECK_MS);
     return () => clearInterval(timer);
-  }, [player, isPlaying, segments]);
+  }, [player, isPlaying, segments, onProgress]);
 
   return (
     <>

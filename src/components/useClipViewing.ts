@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { ClipEventQueue } from "@/lib/clip-event-queue";
 import { type ClipViewing, startViewing } from "@/lib/clip-viewing";
 import type { FeedItem } from "@/lib/feed-item";
@@ -8,7 +8,10 @@ import type { FeedItem } from "@/lib/feed-item";
 /** Outlives the feed, so that events still go out after a move to another page of the app. */
 const queue = new ClipEventQueue();
 
-/** Records how the user views the clips that come on screen. `item` is the one on screen now. */
+/**
+ * Records how the user views the clips that come on screen. `item` is the one on screen now.
+ * Returns the function to call when that clip has played on. It always stays the same.
+ */
 export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolean) {
   /** Null while no clip is on screen. */
   const viewing = useRef<ClipViewing | null>(null);
@@ -30,6 +33,7 @@ export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolea
 
   useEffect(() => {
     const leave = () => {
+      viewing.current?.leave();
       viewing.current = null;
     };
     const onPageHide = () => {
@@ -42,5 +46,9 @@ export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolea
       // A filter or a link inside the app has removed the feed.
       leave();
     };
+  }, []);
+
+  return useCallback<ClipViewing["addProgress"]>((seconds, isRoundOver) => {
+    viewing.current?.addProgress(seconds, isRoundOver);
   }, []);
 }

@@ -7,16 +7,18 @@ const SEGMENTS = [
   { start: 200, end: 206 },
 ];
 
-/** Reports these times to `followClip` one after the other. Returns every jump and the last position. */
+/** Reports these times to `followClip` one after the other. Returns every jump, the last position, and the rounds ended. */
 function follow(times: number[], segments = SEGMENTS) {
   const jumps: number[] = [];
+  let rounds = 0;
   let position: Position = CLIP_START;
   for (const time of times) {
     const next = followClip(segments, position, time);
     position = next.position;
     if (next.seekTo !== undefined) jumps.push(next.seekTo);
+    if (next.isRoundOver) rounds += 1;
   }
-  return { jumps, position };
+  return { jumps, position, rounds };
 }
 
 describe("followClip", () => {
@@ -50,6 +52,19 @@ describe("followClip", () => {
 
   test("moves on when the video ends before the segment does", () => {
     expect(follow([300, 305, Infinity]).jumps).toEqual([100]);
+  });
+
+  test("a round is over at the end of the last segment, not of the others", () => {
+    expect(follow([300, 309.8, 100, 104.8, 200, 205]).rounds).toBe(0);
+    expect(follow([300, 309.8, 100, 104.8, 200, 205.8]).rounds).toBe(1);
+    expect(follow([300, 309.8, 300, 309.8], [{ start: 300, end: 310 }]).rounds).toBe(2);
+  });
+
+  test("repeating a lost jump to the first segment doesn't end another round", () => {
+    const times = [300, ...Array<number>(10).fill(309.8)];
+    const { jumps, rounds } = follow(times, [{ start: 300, end: 310 }]);
+    expect(jumps).toEqual([300, 300]);
+    expect(rounds).toBe(1);
   });
 });
 
