@@ -1062,6 +1062,29 @@ Note: a video that already has clips keeps them until its strategy version chang
 chapters can be read now. A version bump would be wrong here, since the strategy itself hasn't changed.
 Checked: the specs for C1–C5 and C8 pass. Their fixtures don't use the new styles, only the unit tests do.
 
+### T21 (run-40)
+Goal: `/creators` lists the creators with name and avatar, and has a form that adds one by handle, URL or channel ID,
+with inline errors (A1, A2, A4)
+Files: src/lib/creators.ts, src/app/creators/{page.tsx,actions.ts}, src/components/AddCreatorForm.tsx,
+tests/unit/creators.test.ts
+Tests first: every input form in A2; bad input saves nothing; a creator already in the list, before and after their first
+sync; limited mode
+Risk: a seeded creator has no channel ID until the first sync, so the same channel could be added twice
+Choices:
+- The form uses a Server Action instead of an `/api/creators` route. It is the non-GET request CONTRACT.md asks for,
+  and its answer already holds the updated list.
+- Adding a creator who is already in the list is an error that names them.
+- Adding saves the creator only. Their videos come with the next sync, and until then the row says "Not synced yet".
+  Filed T38 to fetch them right away.
+Size: about 250 lines, over the limit. A third of it is tests, and the form is no use without the list.
+Known gap: adding a channel by ID while its handle from `creators.yaml` hasn't been synced yet isn't caught, because
+nothing links the two. The next sync then reports "already in the list" on the `creators.yaml` entry.
+Checked: the specs for A2 and A4 and the first one for A1 pass. The other A1 spec needs the "Remove" button (T22).
+A throwaway spec (not committed) also covered adding by keyboard, keeping the input after an error, an empty list and
+limited mode, with screenshots. `pnpm screens` still fails on `/stats`, which is a 404 until T34.
+Note for T22: rows are in `src/app/creators/page.tsx`. Failed syncs aren't shown yet.
+Note for T26: `/creators` has no link to the feed yet.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1152,3 +1175,4 @@ Open questions this settles:
 | run-37 | F3 | PASS | - | 1 | - | the sync result lists each video that got no clips with the reason, and `pnpm sync` prints it; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover the reasons |
 | run-38 | F4 | PASS | - | 1 | - | failed connections and timeouts now give a clear message without the URL, for the API and the feed; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b); only unit tests cover network failures |
 | run-39 | F5 | PASS | - | 1 | - | chapters are also read after a symbol or number, and from lists with the time at the end of every line; all specs for C1–C5 and C8 pass, but only unit tests cover the new styles |
+| run-40 | T21 | PASS | - | 1 | - | `/creators` lists the creators, and its form adds one by handle, URL or ID with inline errors; all specs for A2 and A4 and one of two for A1 pass, the other needs the "Remove" button (T22) |

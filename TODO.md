@@ -42,7 +42,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] F5 `parseChapters` also reads lines that start with a symbol or a number (`▶ 1:00 Topic`, `1. 1:00 Topic`), and lists with the time at the end of every line (`Topic 1:00`), without taking other lines for chapters (C2) (from REVIEW backend)
 
 ## Phase 4: Creators UI
-- [ ] T21 `/creators` list + add form with validation and errors (A1, A2, A4)
+- [x] T21 `/creators` list + add form with validation and errors (A1, A2, A4)
 - [ ] T22 Remove + mute toggle (A3, A5); last sync error (A10); feed-mix setting (C9)
 - [ ] T22b Limited-mode badge (A8)
 
@@ -72,6 +72,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [ ] T13 `sources/oembed.ts` for TikTok/Instagram URLs
 - [ ] T23 Manual TikTok/Instagram URL add (A9)
 - [ ] REVIEW backlog: T13, T23 (oEmbed sources, manual add, A9), plus a full run of every acceptance spec
+- [ ] T38 Fetch a new creator's videos right after they are added on `/creators`, without making the form wait for it, so that they don't stay out of the feed until the next sync (A2, A6) (from T21)
 
 ## Human tasks (not for the loop)
 - [ ] H0 (was T8) Review tests/acceptance + tests/fixtures and `## Questions for human`, then run `./scripts/check.sh --lock`
