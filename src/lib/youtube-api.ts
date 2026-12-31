@@ -24,6 +24,8 @@ type PlayerOptions = {
     onStateChange: (event: { data: number }) => void;
     /** The browser refused to start the video, whether by itself or with `playVideo`. */
     onAutoplayBlocked: () => void;
+    /** The video can't be played, for example because it was deleted or may not be shown on other sites. */
+    onError: () => void;
   };
 };
 

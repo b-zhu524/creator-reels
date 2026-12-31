@@ -24,12 +24,15 @@ type Options = {
   isPlaying: boolean;
   /** Called when the browser doesn't let the video play. It should stay the same function. */
   onBlocked: () => void;
+  /** Called with false when YouTube can't play the video, and with true when it plays. It should stay the same function. */
+  onPlayable: (isPlayable: boolean) => void;
   /** Called at the end of the video. A new function makes a new player, so define it outside the component. */
   onEnded?: (player: Player) => void;
 };
 
 /** Puts a YouTube player into the element that gets the `frame` ref. */
-export function useYouTubePlayer({ videoId, start, isPlaying, onBlocked, onEnded }: Options) {
+export function useYouTubePlayer(options: Options) {
+  const { videoId, start, isPlaying, onBlocked, onPlayable, onEnded } = options;
   const frame = useRef<HTMLDivElement>(null);
   /** Whether the video was told to play, and not to pause since. */
   const shouldPlay = useRef(false);
@@ -60,6 +63,10 @@ export function useYouTubePlayer({ videoId, start, isPlaying, onBlocked, onEnded
     if (!parent) return;
     let isGone = false;
     let created: Player | undefined;
+    const showPlayer = (isPlayable: boolean) => {
+      setHasStarted(isPlayable);
+      onPlayable(isPlayable);
+    };
     loadYouTubeApi().then(
       ({ Player }) => {
         if (isGone) return;
@@ -74,13 +81,15 @@ export function useYouTubePlayer({ videoId, start, isPlaying, onBlocked, onEnded
               if (!isGone) setPlayer(player);
             },
             onStateChange: ({ data }) => {
-              if (data === PLAYER_STATE.PLAYING) setHasStarted(true);
+              if (data === PLAYER_STATE.PLAYING) showPlayer(true);
               if (data === PLAYER_STATE.ENDED) onEnded?.(player);
             },
             onAutoplayBlocked: () => {
               // The report can come late, when another video is already on screen.
               if (shouldPlay.current) onBlocked();
             },
+            // Hides YouTube's own error screen, which the card's overlay would partly cover.
+            onError: () => showPlayer(false),
           },
         });
         created = player;
@@ -93,7 +102,7 @@ export function useYouTubePlayer({ videoId, start, isPlaying, onBlocked, onEnded
       created?.destroy();
       parent.replaceChildren();
     };
-  }, [videoId, start, onBlocked, onEnded]);
+  }, [videoId, start, onBlocked, onPlayable, onEnded]);
 
   return { frame, player, hasStarted };
 }

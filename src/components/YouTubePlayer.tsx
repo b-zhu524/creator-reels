@@ -11,23 +11,26 @@ type Props = {
   isPlaying: boolean;
   /** Called when the browser doesn't let the video play. It should stay the same function. */
   onBlocked: () => void;
+  /** Called with false when YouTube can't play the video, and with true when it plays. It should stay the same function. */
+  onPlayable: (isPlayable: boolean) => void;
 };
 
 const playAgain = (player: Player) => player.seekTo(0, true);
 
 /** Plays a whole YouTube video in a loop. */
-export function YouTubePlayer({ videoId, isPlaying, onBlocked }: Props) {
+export function YouTubePlayer({ videoId, isPlaying, onBlocked, onPlayable }: Props) {
   const { frame, hasStarted } = useYouTubePlayer({
     videoId,
     start: 0,
     isPlaying,
     onBlocked,
+    onPlayable,
     onEnded: playAgain,
   });
   return <PlayerFrame ref={frame} hasStarted={hasStarted} />;
 }
 
-/** Holds the player's iframe. It is invisible until the video starts, or if it never does. */
+/** Holds the player's iframe. It is invisible until the video starts, and if it can't be played. */
 export function PlayerFrame({ ref, hasStarted }: { ref: Ref<HTMLDivElement>; hasStarted: boolean }) {
   // `inert` keeps the focus out of the iframe, where the page can't see any keys, and lets swipes through.
   return (

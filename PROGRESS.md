@@ -1451,6 +1451,24 @@ access to YouTube's API reference. If the event doesn't come, everything is as b
 start that comes from the page and not from a tap inside YouTube's iframe. The icon would then keep coming back (see
 Questions for human).
 
+### F9 (run-60)
+Goal: a card whose video YouTube can't play says so, right above the link to YouTube (A15)
+Files: src/lib/youtube-api.ts, src/components/{useYouTubePlayer.ts,YouTubePlayer.tsx,SegmentPlayer.tsx,VideoCard.tsx}
+Tests first: a throwaway spec (not committed, since the specs are frozen since T7c) with a player that reports an error, for
+a clip, a Short, and a video that plays after all; it must fail before the fix
+Risk: the error of one card must not show on its neighbour
+Choices:
+- One message for every error code. The link next to it is the way out in each case.
+- The play icon doesn't show on such a card. If the video plays after all, the message goes.
+- The player is hidden again after an error, so that YouTube's own error screen isn't half covered by the overlay.
+Checked: in the throwaway spec, two of three tests failed before the fix (a video that plays never had a message) and all
+pass after it. In a full acceptance run 70 specs pass. The 11 red ones are those REVIEW feed listed, for A9, A22, A23, C10
+and C11, which need T13, T23, T33 and T34. Screenshots of a clip and a Short that can't be played look right, and so does
+`/`. `pnpm screens` still fails on `/stats` (T34).
+Not checked: the real YouTube player, and an error in the middle of a video. The name and meaning of `onError` are from
+memory, because this run had no access to YouTube's API reference. If the event doesn't come, everything is as before the
+fix. If YouTube's script itself can't be loaded, the card still says nothing, since that isn't a report about the video.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1612,3 +1630,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-57 | F6 | PASS | - | 1 | - | the add form shows an inline error and keeps the input when the server can't be reached or saving fails; all specs for A1–A5, A8 and A10 pass, but only a throwaway spec covered the failures |
 | run-58 | F7 | PASS | - | 1 | - | the video pauses while the page is in the background and resumes on return, unless the user had paused it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked background covered the change |
 | run-59 | F8 | PASS | - | 1 | - | a video the browser blocks shows the play icon, and one tap or Space starts it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked block covered the change, and YouTube's event for it is used from memory |
+| run-60 | F9 | PASS | - | 1 | - | a card whose video YouTube can't play says so above its link; the full acceptance run has the same 11 red specs as before, but only a throwaway spec with a faked error covered the change, and YouTube's event for it is used from memory |

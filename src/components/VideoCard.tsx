@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { SegmentPlayer } from "@/components/SegmentPlayer";
 import { isOnControl } from "@/components/usePauseKey";
@@ -37,6 +37,8 @@ export function VideoCard({
   onBlocked,
 }: Props) {
   const titleId = useId();
+  /** False once YouTube has reported that it can't play the video. */
+  const [isPlayable, setIsPlayable] = useState(true);
   const poster = posterUrl(item);
   const isPlaying = isCurrent && !isPaused && isPageVisible;
   return (
@@ -60,7 +62,12 @@ export function VideoCard({
         />
       )}
       {item.kind === "short" && isNear && (
-        <YouTubePlayer videoId={item.videoId} isPlaying={isPlaying} onBlocked={onBlocked} />
+        <YouTubePlayer
+          videoId={item.videoId}
+          isPlaying={isPlaying}
+          onBlocked={onBlocked}
+          onPlayable={setIsPlayable}
+        />
       )}
       {item.kind === "clip" && isNear && (
         <SegmentPlayer
@@ -68,10 +75,11 @@ export function VideoCard({
           segments={item.segments}
           isPlaying={isPlaying}
           onBlocked={onBlocked}
+          onPlayable={setIsPlayable}
         />
       )}
-      {isPaused && <PausedIcon />}
-      <Overlay item={item} titleId={titleId} />
+      {isPaused && isPlayable && <PausedIcon />}
+      <Overlay item={item} titleId={titleId} isPlayable={isPlayable} />
     </article>
   );
 }
@@ -89,7 +97,9 @@ function PausedIcon() {
   );
 }
 
-function Overlay({ item, titleId }: { item: FeedItem; titleId: string }) {
+type OverlayProps = { item: FeedItem; titleId: string; isPlayable: boolean };
+
+function Overlay({ item, titleId, isPlayable }: OverlayProps) {
   const { creator, publishedAt } = item;
   const link = originalLink(item);
   const posted = new Date(publishedAt);
@@ -115,6 +125,11 @@ function Overlay({ item, titleId }: { item: FeedItem; titleId: string }) {
       <h2 id={titleId} className="line-clamp-3 max-w-full text-lg leading-snug font-medium break-words">
         {item.kind === "clip" ? item.title : item.videoTitle}
       </h2>
+      {!isPlayable && (
+        <p role="alert" className="text-sm font-medium text-red-400">
+          This video can’t be played here.
+        </p>
+      )}
       {link && (
         <a
           href={link.href}
