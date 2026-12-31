@@ -1,7 +1,12 @@
 // `pnpm sync`: the same sync as POST /api/sync, from the command line.
+// `pnpm sync --force` also makes new clips for videos that already have current ones.
+import { parseArgs } from "node:util";
 import { getDb } from "../src/lib/db/index.ts";
-import { syncCreators } from "../src/lib/sync.ts";
+import { sync } from "../src/lib/sync.ts";
 
-const { synced, failed } = await syncCreators(getDb());
-console.log(`Synced ${synced} of ${synced + failed.length} creators`);
-for (const { name, error } of failed) console.error(`Sync failed for ${name}: ${error}`);
+const { force } = parseArgs({ options: { force: { type: "boolean" } } }).values;
+const { creators, clips } = await sync(getDb(), { force });
+console.log(`Synced ${creators.synced} of ${creators.synced + creators.failed.length} creators`);
+for (const { name, error } of creators.failed) console.error(`Sync failed for ${name}: ${error}`);
+console.log(`Made clips from ${clips.condensed} videos`);
+if (clips.failed > 0) console.error(`Couldn't make clips from ${clips.failed} videos`);

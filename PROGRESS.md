@@ -899,6 +899,28 @@ Checked: on the YouTube fixtures, the clips have the titles and times that the C
 themselves can't pass before sync uses the strategy (T19).
 Note for T29: `&t=` needs whole seconds, so round the first segment's start down there.
 
+### T19 (run-31)
+Goal: a strategy registry (`CLIP_STRATEGY`), and a sync that condenses the queue (C1, C4, C5, C8)
+Files: src/lib/condense/strategies/index.ts, src/lib/condense/queue.ts, src/lib/sync.ts, scripts/sync.ts,
+src/app/api/sync/route.ts, tests/unit/condense-queue.test.ts
+Tests first: saved clips; current clips left alone; outdated ones replaced; `--force`; the cap, including 0;
+a strategy that throws or returns junk; an unknown name; a video removed while it is being condensed
+Risk: a failed regeneration must not lose the clips a video already has
+Choices:
+- `--force` and outdated clips only put videos back in the queue. The cap then applies to them too (C8), and
+  the next plain sync goes on with the rest. Until its turn comes, a video keeps its old clips.
+- The newest videos go first.
+- If condensing fails, the video is marked `failed`, but clips it already had stay.
+- With an unknown `CLIP_STRATEGY`, only videos that are already queued fail. Nothing is put back in the queue,
+  not even by `--force`, so a typo can't affect videos that are done.
+- Clips are saved under the strategy's registered name and version, not what the reel says. Otherwise a
+  mislabelled reel would be generated again on every sync.
+- A cap that isn't a whole number counts as unset (20).
+- `POST /api/sync` now answers `{creators: {synced, failed}, clips: {condensed, failed}}`.
+Size: about 360 lines, over the limit. Two thirds of it is tests, so not split.
+Checked: every spec for C1, C2, C3, C4, C5 and C8 passes, and so do those for A6 and A7.
+Note for T32: replacing a video's clips resets their "watched", since the new ones are new rows.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -934,3 +956,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-28 | T16 | PASS | - | 1 | - | `parseChapters` reads the chapter list in a description, tested on the condenser fixtures and made-up lines; no acceptance spec run, since C2 and C3 need the strategy (T18) and sync (T19) |
 | run-29 | T17 | PASS | - | 1 | - | `validateReels` turns any strategy output into reels that meet C4, tested on made-up reels and a throwaway run of 100,000 random ones; no acceptance spec run, since C4 needs the strategy (T18) and sync (T19) |
 | run-30 | T18 | PASS | - | 1 | - | `heuristic` v1 clips the 3 longest usable chapters, or fixed positions without them; its output on the YouTube fixtures matches the C2 and C3 specs, which were not run, since they need sync (T19) |
+| run-31 | T19 | PASS | - | 1 | - | sync now condenses the queue with the strategy `CLIP_STRATEGY` names, up to the cap, and `--force` works; all specs for C1–C5, C8, A6 and A7 pass; 3 specs for A8 and A10 stay red until `/creators` exists (T21, T22, T22b) |

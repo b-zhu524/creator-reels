@@ -1,5 +1,6 @@
 import { and, eq, ne, sql } from "drizzle-orm";
 // Node runs this file without a build step in `pnpm sync`, so local imports need their full path.
+import { type CondenseOptions, type CondenseResult, condenseQueue } from "./condense/queue.ts";
 import type { Db } from "./db/index.ts";
 import { creators, videos } from "./db/schema.ts";
 import { type Feed, readFeed } from "./sources/rss.ts";
@@ -13,7 +14,18 @@ export type SyncResult = {
   failed: { name: string; error: string }[];
 };
 
-/** Fetches every creator's latest videos. A creator that fails gets a `lastError`; the rest go on. */
+/** A whole sync: fetches every creator's latest videos, then makes clips from the queued ones. */
+export async function sync(
+  db: Db,
+  options?: CondenseOptions,
+): Promise<{ creators: SyncResult; clips: CondenseResult }> {
+  return { creators: await syncCreators(db), clips: await condenseQueue(db, options) };
+}
+
+/**
+ * Fetches every creator's latest videos, and queues the long ones for the condenser. A creator that
+ * fails gets a `lastError`; the rest go on.
+ */
 export async function syncCreators(db: Db): Promise<SyncResult> {
   const result: SyncResult = { synced: 0, failed: [] };
   for (const creator of db.select().from(creators).orderBy(creators.id).all()) {
