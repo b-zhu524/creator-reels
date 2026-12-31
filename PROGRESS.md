@@ -1469,6 +1469,25 @@ Not checked: the real YouTube player, and an error in the middle of a video. The
 memory, because this run had no access to YouTube's API reference. If the event doesn't come, everything is as before the
 fix. If YouTube's script itself can't be loaded, the card still says nothing, since that isn't a report about the video.
 
+### F10 (run-61)
+Goal: an arrow key or the wheel always moves from the item on screen, also after a press that moved nothing (A12)
+Files: src/lib/feed-steps.ts, src/components/useFeedSteps.ts, tests/unit/feed-steps.test.ts
+Tests first: when a movement is over; a throwaway spec (not committed, since the specs are frozen since T7c) with a press at
+either end and then a jump, by key and by wheel; it must fail before the fix
+Risk: a quick second press must still count from where the first one leads
+Choices:
+- A press that leaves the feed where it is has no target to remember, so nothing is left over for the next press.
+- The target is now also forgotten when the feed comes to rest on another item than the target. Tab during a glide can cause
+  that, because it moves the focus back to the item before. ArrowUp then stayed on the same item. REVIEW feed didn't list this.
+Checked: in the throwaway spec, both ends failed before the fix, by key and by wheel, and pass after it, and so do End, Home,
+PageDown and Tab during a glide. In a full acceptance run 70 specs pass, and the 11 red ones are the same as in F9 (T13, T23,
+T33, T34). The `hasArrived` unit tests were written after the function, so they were never seen failing.
+Known: opposite arrow keys within about 5ms of each other can end one item off, or 2px off an item. A throwaway spec with 28
+key sequences per run hit this in 1 of 16 runs with the old code, and in 3 of 24 with the new. That is too few to tell the
+two apart. No task, since nobody presses keys that fast.
+Not checked: a real mouse or trackpad, and browsers other than Chromium. `pnpm screens` was not run, since nothing looks
+different.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1631,3 +1650,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-58 | F7 | PASS | - | 1 | - | the video pauses while the page is in the background and resumes on return, unless the user had paused it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked background covered the change |
 | run-59 | F8 | PASS | - | 1 | - | a video the browser blocks shows the play icon, and one tap or Space starts it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked block covered the change, and YouTube's event for it is used from memory |
 | run-60 | F9 | PASS | - | 1 | - | a card whose video YouTube can't play says so above its link; the full acceptance run has the same 11 red specs as before, but only a throwaway spec with a faked error covered the change, and YouTube's event for it is used from memory |
+| run-61 | F10 | PASS | - | 1 | - | arrow keys and the wheel move from the item on screen, also after a press at either end or Tab during a glide; the full acceptance run has the same 11 red specs as before, but only a throwaway spec covered the change, in Chromium |

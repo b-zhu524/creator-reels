@@ -44,3 +44,7 @@ export function nextIndex({ position, target, step, count }: Place): number {
   const from = target ?? Math.round(position);
   return Math.min(Math.max(from + step, 0), count - 1);
 }
+
+/** Whether the feed is at this item. Browsers can round the scroll position, so it may be a fraction off. */
+export const hasArrived = (position: number, target: number): boolean =>
+  Math.abs(position - target) < 0.01;

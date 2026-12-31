@@ -1,7 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect } from "react";
-import { keyStep, nextIndex, type Step, wheelStep } from "@/lib/feed-steps";
+import { hasArrived, keyStep, nextIndex, type Step, wheelStep } from "@/lib/feed-steps";
 
 /**
  * Makes an arrow key press or a turn of the mouse wheel move the feed by exactly one item.
@@ -22,6 +22,8 @@ export function useFeedSteps(scroller: RefObject<HTMLElement | null>) {
       target = nextIndex({ position: position(), target, step, count: root.children.length });
       const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       root.scrollTo({ top: target * root.clientHeight, behavior: isCalm ? "instant" : "smooth" });
+      // At either end of the feed nothing moves, so no `scrollend` would follow.
+      if (hasArrived(position(), target)) target = null;
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -41,9 +43,10 @@ export function useFeedSteps(scroller: RefObject<HTMLElement | null>) {
       lastWheelAt = event.timeStamp;
     };
 
-    // Also fires when a second press replaces the first one's movement, which then isn't over.
+    // Also fires when a second press replaces the first one's movement, which then isn't over. Once the feed
+    // rests on an item, it is over, even if something else, like the Tab key, moved the feed elsewhere.
     const onScrollEnd = () => {
-      if (target !== null && Math.abs(position() - target) < 0.01) target = null;
+      if (hasArrived(position(), Math.round(position()))) target = null;
     };
     // A finger on the screen takes over from there.
     const onTouchStart = () => {

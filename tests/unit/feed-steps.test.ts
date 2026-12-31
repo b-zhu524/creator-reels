@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isPauseKey, keyStep, nextIndex, wheelStep } from "@/lib/feed-steps";
+import { hasArrived, isPauseKey, keyStep, nextIndex, wheelStep } from "@/lib/feed-steps";
 
 const key = (name: string, changes = {}) => ({
   key: name,
@@ -83,5 +83,19 @@ describe("nextIndex", () => {
   test("stops at the first and the last item", () => {
     expect(nextIndex({ position: 0, target: null, step: -1, count: 10 })).toBe(0);
     expect(nextIndex({ position: 9, target: null, step: 1, count: 10 })).toBe(9);
+  });
+});
+
+describe("hasArrived", () => {
+  test("the feed is at the item, give or take a fraction", () => {
+    expect(hasArrived(4, 4)).toBe(true);
+    expect(hasArrived(3.999, 4)).toBe(true);
+    expect(hasArrived(4.001, 4)).toBe(true);
+  });
+
+  test("the feed is still on its way", () => {
+    expect(hasArrived(3, 4)).toBe(false);
+    expect(hasArrived(3.95, 4)).toBe(false);
+    expect(hasArrived(4.05, 4)).toBe(false);
   });
 });
