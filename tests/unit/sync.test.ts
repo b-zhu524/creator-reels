@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { Segment } from "@/lib/condense/types";
 import { type Db, openDatabase } from "@/lib/db";
-import { creators, videos } from "@/lib/db/schema";
+import { clips, creators, videos } from "@/lib/db/schema";
 import { syncCreators } from "@/lib/sync";
 
 const VERITASIUM = "UCaaaaaaaaaaaaaaaaaaaa01";
@@ -80,6 +81,70 @@ describe("with an API key", () => {
     await syncCreators(db);
     db.update(creators).set({ source: UNKNOWN }).run();
     expect(await syncCreators(db)).toEqual({ synced: 1, failed: [] });
+  });
+});
+
+describe("a saved video whose length has changed", () => {
+  const SHORT = "vid00000001"; // 98s
+  const LONG = "vid00000004"; // 1122s
+
+  beforeEach(async () => {
+    addCreators("@veritasium");
+    await syncCreators(db);
+  });
+
+  /** Makes a video look as it did before its length changed. */
+  function setOld(id: string, old: Partial<typeof videos.$inferInsert>) {
+    db.update(videos).set(old).where(eq(videos.id, id)).run();
+  }
+
+  function addClip(videoId: string, ...segmentsJson: Segment[]) {
+    const strategy = { strategy: "heuristic", strategyVersion: 1 };
+    db.insert(clips).values({ videoId, title: "Clip", segmentsJson, ...strategy }).run();
+  }
+
+  const clipSegments = () =>
+    db.select().from(clips).orderBy(clips.id).all().map((clip) => clip.segmentsJson);
+
+  test("is queued again, without the clips that end after it does", async () => {
+    setOld(LONG, { durationSec: 2000, condenseStatus: "done" });
+    addClip(LONG, { start: 1077, end: 1122 });
+    addClip(LONG, { start: 1077.5, end: 1122.5 });
+    addClip(LONG, { start: 1500, end: 1545 });
+    // Segments play in array order, so the last one isn't always the latest.
+    addClip(LONG, { start: 1110, end: 1130 }, { start: 100, end: 130 });
+
+    await syncCreators(db);
+    expect(videoRow(LONG)).toMatchObject({ durationSec: 1122, kind: "long", condenseStatus: "queued" });
+    expect(clipSegments()).toEqual([[{ start: 1077, end: 1122 }]]);
+  });
+
+  test.each(["done", "failed"] as const)("is queued again if it is longer and was %s", async (old) => {
+    setOld(LONG, { durationSec: 600, condenseStatus: old });
+    addClip(LONG, { start: 100, end: 145 });
+
+    await syncCreators(db);
+    expect(videoRow(LONG)).toMatchObject({ durationSec: 1122, condenseStatus: "queued" });
+    expect(clipSegments()).toEqual([[{ start: 100, end: 145 }]]);
+  });
+
+  test("loses all its clips if it is now a Short, and other videos keep theirs", async () => {
+    setOld(SHORT, { durationSec: 500, kind: "long", condenseStatus: "done" });
+    addClip(SHORT, { start: 10, end: 55 });
+    addClip(SHORT, { start: 250, end: 295 });
+    setOld(LONG, { condenseStatus: "done" });
+    addClip(LONG, { start: 200, end: 245 });
+
+    await syncCreators(db);
+    expect(videoRow(SHORT)).toMatchObject({ durationSec: 98, kind: "short", condenseStatus: null });
+    expect(videoRow(LONG)?.condenseStatus).toBe("done");
+    expect(clipSegments()).toEqual([[{ start: 200, end: 245 }]]);
+  });
+
+  test("is queued if it was a Short and is now long", async () => {
+    setOld(LONG, { durationSec: 90, kind: "short", condenseStatus: null });
+    await syncCreators(db);
+    expect(videoRow(LONG)).toMatchObject({ durationSec: 1122, kind: "long", condenseStatus: "queued" });
   });
 });
 

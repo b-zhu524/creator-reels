@@ -2,7 +2,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 // Node runs this file without a build step in `pnpm sync`, so local imports need their full path.
 import { type CondenseOptions, type CondenseResult, condenseQueue } from "./condense/queue.ts";
 import type { Db } from "./db/index.ts";
-import { creators, videos } from "./db/schema.ts";
+import { clips, creators, videos } from "./db/schema.ts";
 import { type Feed, readFeed } from "./sources/rss.ts";
 import { listVideos, resolveChannel, type SourceVideo } from "./sources/youtube.ts";
 
@@ -89,6 +89,7 @@ function saveVideos(db: Db, creatorId: number, found: SourceVideo[]): void {
         // Updates the row in place, which keeps "watched".
         .onConflictDoUpdate({ target: videos.id, set: { ...text, ...lengthUpdate(video) } })
         .run();
+      deleteMisfitClips(tx, video);
     }
   });
 }
@@ -96,7 +97,18 @@ function saveVideos(db: Db, creatorId: number, found: SourceVideo[]): void {
 /** What to change about a saved video's length. In limited mode it is unknown, so nothing changes. */
 function lengthUpdate({ durationSec, kind }: SourceVideo) {
   if (durationSec === null) return {};
-  // Only queues a long video that has no status yet, not one that is already done or failed.
-  const condenseStatus = kind === "long" ? sql`coalesce(${videos.condenseStatus}, 'queued')` : null;
-  return { durationSec, kind, condenseStatus };
+  // A long video that is done or failed is only queued again if its length has changed.
+  const status = sql`case when ${videos.durationSec} = ${durationSec}
+    then coalesce(${videos.condenseStatus}, 'queued') else 'queued' end`;
+  return { durationSec, kind, condenseStatus: kind === "long" ? status : null };
+}
+
+/** Deletes the clips that end after their video does, or all of them if the video is a Short. */
+function deleteMisfitClips(db: Pick<Db, "delete">, { id, durationSec, kind }: SourceVideo): void {
+  if (durationSec === null) return;
+  const endsTooLate = sql`exists (
+    select 1 from json_each(${clips.segmentsJson}) where value ->> 'end' > ${durationSec})`;
+  db.delete(clips)
+    .where(and(eq(clips.videoId, id), kind === "long" ? endsTooLate : undefined))
+    .run();
 }

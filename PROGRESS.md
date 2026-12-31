@@ -999,6 +999,23 @@ Checked: the specs for C1–C5, C8, A6 and A7 pass. A throwaway script (not comm
 first migration and a failed video; `pnpm sync` upgraded it and made the video's clips.
 Note for F3: `condense` in `queue.ts` now builds the whole failure in one place, so a reason can go there.
 
+### F2 (run-36)
+Goal: when a sync finds a new length for a saved video, its clips and queue status follow it (A7, C4)
+Files: src/lib/sync.ts, tests/unit/sync.test.ts
+Tests first: a trimmed long video; a longer one; a failed one; a long video that is now a Short, and the reverse;
+other videos' clips left alone
+Risk: a sync that finds nothing new must not touch clips or the queue, because new clips lose their "watched" (C5)
+Choices:
+- Clips that end after the video does are deleted together with saving the new length. Waiting for the condenser
+  isn't enough, since the cap can leave the video queued for several syncs.
+- The other clips stay until the video gets new ones, as outdated clips do (T19).
+- A `failed` video is queued again too, because the strategy may be able to use the new length.
+- Any difference in length counts, even 1 second.
+Known gap: if condensing fails right after a length change, the video can keep some of its old clips. Going back to
+the strategy that made them then marks it `done` (F1) without new clips. They still fit the video, but there may be
+fewer than the new length would give. `--force` fixes it. It needs a failing strategy and a switch, so no task.
+Checked: the specs for C1–C5, C8, A6 and A7 pass. No spec covers a length change, only the unit tests do.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1085,3 +1102,4 @@ Open questions this settles:
 | run-33 | T20b | PASS | - | 1 | - | `pnpm eval:clips --strategy <name>` prints the scores and adds a row to `eval/results.tsv`; tested on the sample file, since the real golden set doesn't exist yet (H1); no spec covers the eval, but C1 still passes |
 | run-34 | REVIEW backend | PASS | - | 1 | - | 7 findings, 5 filed as F1–F5; the worst is that a failed video stays failed after its cause is fixed; 15 of the 18 specs in scope pass, the other 3 need `/creators` (T21, T22, T22b) |
 | run-35 | F1 | PASS | - | 1 | - | a plain sync retries failed videos once the strategy or its version has changed; the failing strategy is saved in two new `videos` columns; all specs for C1–C5, C8, A6 and A7 pass, and a database from before the change upgrades |
+| run-36 | F2 | PASS | - | 1 | - | a sync that finds a new length queues a long video again and deletes the clips that no longer fit, or all of them if it is now a Short; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover a length change |
