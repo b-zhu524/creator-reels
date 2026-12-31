@@ -47,7 +47,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T22b Limited-mode badge (A8)
 
 ## Phase 5: Feed
-- [ ] T24 `lib/feed.ts`: unified FeedItem (short | clip | embed); newest-first; max-2-same-creator; no adjacent clips of same source; feed-mix filter; cursor pagination; unit tests (A16, C9)
+- [x] T24 `lib/feed.ts`: unified FeedItem (short | clip | embed); newest-first; max-2-same-creator; no adjacent clips of same source; feed-mix filter; cursor pagination; unit tests (A16, C9)
 - [ ] T25 `GET /api/feed?cursor&creator&hideWatched`
 - [ ] T26 Full-screen scroll-snap Feed + VideoCard overlay (A11, A15)
 - [ ] T27 Player adapters: YouTube IFrame (whole short) + embed; IntersectionObserver play-only-visible (A13)

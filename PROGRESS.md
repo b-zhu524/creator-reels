@@ -1120,6 +1120,29 @@ Checked: all three A8 specs pass, as do all those for A1, A2, A4, A6, A7 and A10
 needs the feed (T24–T26). A throwaway spec (not committed) covered the badge next to a failed handle, with a screenshot.
 `pnpm screens` still fails on `/stats`, which is a 404 until T34.
 
+### T24 (run-43)
+Goal: the pure feed logic: one item type, the order, the feed mix and pages (A16, C9)
+Files: src/lib/feed.ts, tests/unit/feed.test.ts
+Tests first: newest first; two in a row at most; clips of one video apart; both fallbacks; ties; feed mix; pages join up
+to the same order, also when watched items disappear or new videos arrive in between; a damaged cursor
+Risk: an offset skips items when "Hide watched" shortens the list between two pages (see T7b), and the order of a page
+depends on the two items before it
+Size: about 160 lines plus their tests, over the limit, but it is one piece of logic, so not split.
+Choices:
+- The cursor says what has been shown instead of counting it: for each creator the oldest position shown, the few items
+  passed over on the way there, and the last two items. A creator's own items are only passed over to keep two clips of
+  one video apart, so it stays short however far the user scrolls.
+- If a sync finds a new video while the user scrolls, it waits for the next load of the feed when its creator has
+  already been shown. It never moves or repeats items.
+- Videos of the same age are ordered by video ID, and clips of one video by clip ID, which is their saved order.
+- Pasted videos fit every feed mix, as T6c's default says.
+Checked: a throwaway test (not committed) put the synced fixtures through `feedPage` and got the orders that all three
+A16 specs expect. The specs for A16 and C9 themselves need the feed page (T26), so they were not run.
+Note for T25: `feedPage` takes everything that may be shown. Leave out muted creators, long videos without clips, items
+that don't pass `fitsFeedMix` and, if asked, other creators and watched items. `parseCursor` gives null for a damaged
+cursor, which should be a 400. `FeedItem` has a creator without `muted` or `feedMix`, so don't send those along.
+Note for T25: a clip that a sync replaces while the user scrolls is a new item with a new ID, so it can be shown again.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1213,3 +1236,4 @@ Open questions this settles:
 | run-40 | T21 | PASS | - | 1 | - | `/creators` lists the creators, and its form adds one by handle, URL or ID with inline errors; all specs for A2 and A4 and one of two for A1 pass, the other needs the "Remove" button (T22) |
 | run-41 | T22 | PASS | - | 1 | - | creators can be removed or muted and have a feed mix, and a failed sync shows its error; all specs for A1, A2, A4 and A10 and one of two each for A3, A5 and C9 pass, the others need the feed (T24–T26) |
 | run-42 | T22b | PASS | - | 1 | - | `/creators` shows a "Limited mode" badge without an API key, and the error for a handle no longer repeats those words; all specs for A8 pass |
+| run-43 | T24 | PASS | - | 1 | - | `feedPage` orders the feed and cuts it into pages that survive watched items disappearing; it gives the A16 orders on the synced fixtures, but the specs for A16 and C9 were not run, since they need the feed page (T26) |
