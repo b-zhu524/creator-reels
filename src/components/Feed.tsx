@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FeedEnd } from "@/components/FeedEnd";
+import { FeedFilters, type FilterCreator } from "@/components/FeedFilters";
 import { SoundButton, SoundContext, useSound } from "@/components/Sound";
 import { useFeedPages } from "@/components/useFeedPages";
 import { useFeedSteps } from "@/components/useFeedSteps";
@@ -9,14 +10,57 @@ import { usePauseKey } from "@/components/usePauseKey";
 import { useWatched } from "@/components/useWatched";
 import { VideoCard } from "@/components/VideoCard";
 import { itemKey } from "@/lib/feed-item";
-import type { FeedResponse } from "@/lib/feed-query";
+import type { FeedFilter, FeedResponse } from "@/lib/feed-query";
 
-/** The feed, one full-screen item at a time. */
-export function Feed({ firstPage }: { firstPage: FeedResponse }) {
+type FeedProps = {
+  /** The first items without any filter. */
+  firstPage: FeedResponse;
+  /** The creators to filter by. */
+  creators: FilterCreator[];
+};
+
+/** The feed with its filters and the sound button. */
+export function Feed({ firstPage, creators }: FeedProps) {
+  /** `round` counts how often a filter was used. Each time, the feed starts over. */
+  const [{ filter, round }, setView] = useState<{ filter: FeedFilter; round: number }>({
+    filter: { creatorId: null, hideWatched: false },
+    round: 0,
+  });
+  const { isOn: hasSound, toggle: toggleSound, restore: restoreSound } = useSound();
+
+  const changeFilter = (changed: FeedFilter) => {
+    setView({ filter: changed, round: round + 1 });
+    restoreSound();
+  };
+
+  return (
+    <SoundContext value={hasSound}>
+      <SoundButton isOn={hasSound} onToggle={toggleSound} />
+      <FeedFilters creators={creators} filter={filter} onChange={changeFilter} />
+      <FeedItems
+        key={round}
+        firstPage={round === 0 ? firstPage : null}
+        filter={filter}
+        onMove={restoreSound}
+      />
+    </SoundContext>
+  );
+}
+
+type FeedItemsProps = {
+  /** Null to load it here. */
+  firstPage: FeedResponse | null;
+  filter: FeedFilter;
+  /** Called when another item comes on screen. It should stay the same function. */
+  onMove: () => void;
+};
+
+/** One full-screen item at a time, starting from the first. */
+function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
   const scroller = useRef<HTMLDivElement>(null);
   /** The item on screen, and whether the user paused it. The screen after the last item counts as one. */
   const [current, setCurrent] = useState({ index: 0, isPaused: false });
-  const { items, end, loadMore } = useFeedPages(firstPage, current.index);
+  const { items, end, loadMore } = useFeedPages(firstPage, filter, current.index);
   /** The same index, for the observer. */
   const lastIndex = useRef(0);
   const togglePause = useCallback(
@@ -25,7 +69,6 @@ export function Feed({ firstPage }: { firstPage: FeedResponse }) {
       setCurrent(({ index, isPaused }) => ({ index, isPaused: index < items.length && !isPaused })),
     [items.length],
   );
-  const { isOn: hasSound, toggle: toggleSound, restore: restoreSound } = useSound();
   useFeedSteps(scroller);
   usePauseKey(togglePause);
   useWatched(items[current.index]);
@@ -44,39 +87,36 @@ export function Feed({ firstPage }: { firstPage: FeedResponse }) {
         lastIndex.current = index;
         // Another item plays, even if the last one was paused.
         setCurrent({ index, isPaused: false });
-        restoreSound();
+        onMove();
       },
       { root, rootMargin: "-50% 0px" },
     );
     for (const card of cards) observer.observe(card);
     return () => observer.disconnect();
-  }, [items, restoreSound]);
+  }, [items, onMove]);
 
   return (
-    <SoundContext value={hasSound}>
-      <SoundButton isOn={hasSound} onToggle={toggleSound} />
-      <div
-        ref={scroller}
-        className="h-dvh snap-y snap-mandatory overflow-y-scroll overscroll-contain [scrollbar-width:none]"
-      >
-        {items.map((item, index) => (
-          <VideoCard
-            key={itemKey(item)}
-            item={item}
-            isCurrent={index === current.index}
-            isNear={Math.abs(index - current.index) <= 1}
-            isPaused={index === current.index && current.isPaused}
-            onTap={togglePause}
-          />
-        ))}
-        {/* A new one for each page. The browser would keep the old one on screen and so skip the new items. */}
-        <FeedEnd
-          key={items.length}
-          state={end}
-          isCurrent={current.index === items.length}
-          onRetry={loadMore}
+    <div
+      ref={scroller}
+      className="h-dvh snap-y snap-mandatory overflow-y-scroll overscroll-contain [scrollbar-width:none]"
+    >
+      {items.map((item, index) => (
+        <VideoCard
+          key={itemKey(item)}
+          item={item}
+          isCurrent={index === current.index}
+          isNear={Math.abs(index - current.index) <= 1}
+          isPaused={index === current.index && current.isPaused}
+          onTap={togglePause}
         />
-      </div>
-    </SoundContext>
+      ))}
+      {/* A new one for each page. The browser would keep the old one on screen and so skip the new items. */}
+      <FeedEnd
+        key={items.length}
+        state={end}
+        isCurrent={current.index === items.length}
+        onRetry={loadMore}
+      />
+    </div>
   );
 }

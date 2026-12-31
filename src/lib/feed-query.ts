@@ -4,12 +4,16 @@ import { clips, creators, videos } from "./db/schema.ts";
 import { encodeCursor, type FeedCursor, feedPage, fitsFeedMix, parseCursor } from "./feed.ts";
 import type { FeedItem } from "./feed-item.ts";
 
-export type FeedQuery = {
-  /** Null for the first page. */
-  cursor: FeedCursor | null;
+/** Which items the feed holds. */
+export type FeedFilter = {
   /** Null for every creator. */
   creatorId: number | null;
   hideWatched: boolean;
+};
+
+export type FeedQuery = FeedFilter & {
+  /** Null for the first page. */
+  cursor: FeedCursor | null;
 };
 
 /** What `GET /api/feed` answers. */

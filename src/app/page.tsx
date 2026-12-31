@@ -9,8 +9,11 @@ export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   const db = getDb();
-  if (listCreators(db).length === 0) return <NoCreators />;
+  const creators = listCreators(db);
+  if (creators.length === 0) return <NoCreators />;
   const firstPage = loadFeed(db, { cursor: null, creatorId: null, hideWatched: false });
+  // The feed never shows muted creators.
+  const shown = creators.filter(({ muted }) => !muted).map(({ id, name }) => ({ id, name }));
   return (
     <main className="relative">
       <h1 className="sr-only">CreatorReels</h1>
@@ -20,7 +23,7 @@ export default function HomePage() {
       >
         Creators
       </Link>
-      <Feed firstPage={firstPage} />
+      <Feed firstPage={firstPage} creators={shown} />
     </main>
   );
 }

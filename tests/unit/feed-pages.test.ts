@@ -23,19 +23,32 @@ describe("isPageDue", () => {
 });
 
 describe("fetchPage", () => {
-  test("asks for the page after the cursor", async () => {
+  const everything = { creatorId: null, hideWatched: false };
+
+  test.each([
+    { name: "the first page", cursor: null, filter: {}, query: "" },
+    { name: "the page after a cursor", cursor: "a+b&c", filter: {}, query: "cursor=a%2Bb%26c" },
+    { name: "one creator", cursor: null, filter: { creatorId: 3 }, query: "creator=3" },
+    { name: "unwatched items", cursor: null, filter: { hideWatched: true }, query: "hideWatched=1" },
+    {
+      name: "a later page of one creator's unwatched items",
+      cursor: "abc",
+      filter: { creatorId: 3, hideWatched: true },
+      query: "cursor=abc&creator=3&hideWatched=1",
+    },
+  ])("asks for $name", async ({ cursor, filter, query }) => {
     const page = { items: [], nextCursor: null };
     const requested: string[] = [];
     vi.stubGlobal("fetch", async (url: string) => {
       requested.push(url);
       return Response.json(page);
     });
-    expect(await fetchPage("a+b&c")).toEqual(page);
-    expect(requested).toEqual(["/api/feed?cursor=a%2Bb%26c"]);
+    expect(await fetchPage(cursor, { ...everything, ...filter })).toEqual(page);
+    expect(requested).toEqual([`/api/feed?${query}`]);
   });
 
   test("an error status is an error, not a page", async () => {
     vi.stubGlobal("fetch", async () => Response.json({ error: "no" }, { status: 500 }));
-    await expect(fetchPage("abc")).rejects.toThrow("500");
+    await expect(fetchPage("abc", everything)).rejects.toThrow("500");
   });
 });

@@ -1,8 +1,8 @@
 import type { FeedEndState } from "@/components/useFeedPages";
 
 const TEXTS: Record<FeedEndState, { title: string; hint?: string }> = {
-  loading: { title: "Loading more videos…" },
-  failed: { title: "Couldn't load more videos", hint: "Check your connection and try again." },
+  loading: { title: "Loading videos…" },
+  failed: { title: "Couldn't load videos",hint: "Check your connection and try again." },
   "caught-up": {
     title: "You're all caught up",
     hint: "New videos from your creators show up here after the next sync.",
@@ -16,7 +16,7 @@ type Props = {
   onRetry: () => void;
 };
 
-/** The screen after the last loaded item. */
+/** The screen after the last loaded item. It is the only one until the first items are there. */
 export function FeedEnd({ state, isCurrent, onRetry }: Props) {
   const { title, hint } = TEXTS[state];
   return (

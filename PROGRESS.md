@@ -1354,6 +1354,30 @@ Not checked: browsers other than Chromium, and a failed save.
 Note for T32b: `useWatched` starts its timer again whenever the item object on screen changes, so also after a filter
 loads the feed again. The note for T32 under T31 still applies.
 
+### T32b (run-55)
+Goal: a "Hide watched" switch and one filter chip per creator, which work together (rest of A18, A19)
+Files: src/lib/{feed-query.ts,feed-pages.ts}, src/components/{FeedFilters.tsx,Feed.tsx,useFeedPages.ts,FeedEnd.tsx},
+src/app/page.tsx, tests/unit/feed-pages.test.ts
+Tests first: the request for the first page, for one creator, without watched items, and with everything at once
+Risk: a slow answer for the previous filter must not end up in the new feed; the old video has to stop; the sound has to
+stay as it was
+Choices:
+- Each use of a filter replaces the whole list with a new one that loads its own first page. Until then the "Loading" screen
+  shows, and "Try again" if that fails. Its texts no longer say "more", since they also stand for the first page now.
+- Tapping the chosen chip again loads that feed from the start, which also brings in what a sync has added.
+- The filters aren't remembered after a reload (question 2 under T7b).
+- The switch is between the sound button and "Creators", the chips are in a row below. Long names are cut off.
+Size: about 190 new lines in 8 files, 20 of them tests and about 30 only indented differently. That is slightly over both
+limits, but three of the files change by 10 lines or fewer.
+Checked: a full acceptance run, in which all specs for A18 and A19 pass and 11 others are red: A9 (T13, T23), C10 (T33),
+C11 (T34), one for A22 and one for A23 (`/stats`, T34) and one for A23 (thumb buttons, T33). After a last change to the
+styles, only A14, A18, A19 and A23 were run again. A throwaway spec (not committed) covered a late answer for the previous
+filter, sound that stays on, a failed first page with "Try again", and took screenshots on a pale background, with a long
+name, and at 320px, where the switch first overlapped "Creators". `pnpm screens` still fails on `/stats` until T34.
+Not checked: browsers other than Chromium, and dragging the chips sideways with a real finger.
+Note for T33: a filter change removes the clip on screen without a move to another item, so the viewing has to end when
+`FeedItems` is unmounted as well.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1458,3 +1482,4 @@ Open questions this settles:
 | run-52 | T30c | PASS | - | 1 | - | one button turns the sound of every video on or off, and the choice survives a reload, where the first video still starts muted; all specs for A14 pass, tested only in Chromium with the fake player |
 | run-53 | T31 | PASS | - | 1 | - | the next 10 items load ahead of time, a last screen says "You're all caught up" or offers to try again, and `/` without creators links to `/creators`; all specs for A16, A17 and A20 pass, tested only in Chromium |
 | run-54 | T32a | PASS | - | 1 | - | T32 split; an item on screen for 2 seconds in a row is saved as watched and has a "Watched" mark from the next load on; one of four specs for A18 passes, the others need the "Hide watched" switch, which is now T32b |
+| run-55 | T32b | PASS | - | 1 | - | a "Hide watched" switch and a chip per creator start the feed over with only those items; all specs for A18 and A19 pass, and two of four for A23, the others need thumb buttons (T33) and `/stats` (T34); tested only in Chromium |

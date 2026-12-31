@@ -58,7 +58,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T30c (split from T30b) One sound button for every video, with the choice remembered (A14)
 - [x] T31 Infinite scroll prefetch + caught-up (A17); empty state (A20)
 - [x] T32a (split from T32) Watched marking: an item on screen for 2 seconds is saved as watched and shows "Watched" (first half of A18)
-- [ ] T32b (split from T32) "Hide watched" switch (A18) and creator filter chips (A19)
+- [x] T32b (split from T32) "Hide watched" switch (A18) and creator filter chips (A19)
 - [ ] REVIEW feed: T21–T32 (creators UI, feed, segment player)
 
 ## Phase 5b: Feedback
