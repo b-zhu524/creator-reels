@@ -32,7 +32,8 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T17 `condense/validate.ts`: clamp, merge overlaps, drop <5s, total 20–90s, preserve array order; never throws; unit tests (C4)
 - [x] T18 `strategies/heuristic.ts` v1: chapter path + no-chapter path; unit tests for every rule in CLIPPING.md §2 (C2, C3)
 - [x] T19 Strategy registry (`CLIP_STRATEGY`, default `heuristic`) + wire into sync: version-skip, `--force`, per-sync cap, failed status (C1, C5, C8)
-- [ ] T20 `eval/` harness: `pnpm eval:clips --strategy <name>` computes hit rate, coverage, boundary error, score (CLIPPING.md §5); appends to `eval/results.tsv`; ships with a 3-video SAMPLE golden file for its own tests (real golden set is human-made)
+- [x] T20a (split from T20) Eval scoring: read a golden file, run a strategy over it, compute hit rate, coverage, boundary error and score (CLIPPING.md §5); ships with a 3-video SAMPLE golden file for its own tests (real golden set is human-made)
+- [ ] T20b (split from T20) `pnpm eval:clips --strategy <name>`: prints the T20a numbers for `eval/golden.jsonl` and appends strategy, version, score and commit to `eval/results.tsv`; clear errors for an unknown strategy and for a golden set that doesn't exist yet
 - [ ] REVIEW backend: T9–T20 (sources, sync, condenser), see program-review.md
 
 ## Phase 4: Creators UI

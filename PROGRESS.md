@@ -217,6 +217,15 @@
   4. A21 is "Lighthouse-style", but the spec doesn't slow down the network or the processor as
      Lighthouse does, and the player is a fake. It catches a slow app, not a slow YouTube.
 
+- **T20a, run-32: three eval details CLIPPING.md §5 leaves open** (nothing is blocked; the defaults below
+  apply until you decide). Decide before the first real results, since a change makes older scores useless:
+  1. "Overlap by at least 50%" doesn't say 50% of what. Default: of the reel or the moment, whichever is
+     shorter. Alternative: always of the reel, but then a 45s clip can never hit a 20s moment.
+  2. "Normalized boundary error" has no scale. Default: a segment counts as at most 60s off, and the mean
+     is divided by 60. Without that limit, one reel far from any moment would decide the whole number.
+  3. The golden format has no title or description. Default: both are optional. Consider filling them in
+     when you label videos (H1), because L2 (`llm-metadata`) will read them.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -921,6 +930,25 @@ Size: about 360 lines, over the limit. Two thirds of it is tests, so not split.
 Checked: every spec for C1, C2, C3, C4, C5 and C8 passes, and so do those for A6 and A7.
 Note for T32: replacing a video's clips resets their "watched", since the new ones are new rows.
 
+### T20a (run-32)
+Goal: score a strategy against a golden set: hit rate, coverage, boundary error and score (CLIPPING.md §5)
+Files: src/lib/condense/eval.ts, src/lib/condense/queue.ts, eval/golden.sample.jsonl, tests/unit/eval.test.ts
+Tests first: the sample file, scored by hand; the 50% limit at its edge; one moment hit twice; no reels at all;
+strategy output that needs validating; golden lines with mistakes
+Risk: §5 leaves "overlap by 50%" and "normalized" open, and a later change to either makes old scores useless
+Split: all of T20 needs about 7 files and 300 lines, so the command and `results.tsv` are now T20b.
+Choices:
+- The three defaults under Questions (T20a, run-32).
+- The eval scores what sync would save: `generateReels` in `queue.ts` now takes signals and is shared.
+- Each segment is compared with the closest moment, also if it misses. No reels at all counts as 60s off.
+- Shares are over all reels and all moments, not per video, so videos with more moments weigh more.
+- A strategy that throws makes the eval throw too, so the bug is visible.
+- The sample is `eval/golden.sample.jsonl`. `eval/golden.jsonl` is left for the human to make (H1).
+Size: about 260 lines even after the split, over the limit. Half of it is tests, so not split again.
+Checked: the C1 and C4 specs still pass, since `queue.ts` changed.
+Note for T20b: `evaluate` and `parseGolden` already load in plain Node, with the flags `pnpm sync` uses. Don't
+record scores of the sample file in `results.tsv`. The 30% holdout is for "later" in §5, so it isn't built.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -957,3 +985,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-29 | T17 | PASS | - | 1 | - | `validateReels` turns any strategy output into reels that meet C4, tested on made-up reels and a throwaway run of 100,000 random ones; no acceptance spec run, since C4 needs the strategy (T18) and sync (T19) |
 | run-30 | T18 | PASS | - | 1 | - | `heuristic` v1 clips the 3 longest usable chapters, or fixed positions without them; its output on the YouTube fixtures matches the C2 and C3 specs, which were not run, since they need sync (T19) |
 | run-31 | T19 | PASS | - | 1 | - | sync now condenses the queue with the strategy `CLIP_STRATEGY` names, up to the cap, and `--force` works; all specs for C1–C5, C8, A6 and A7 pass; 3 specs for A8 and A10 stay red until `/creators` exists (T21, T22, T22b) |
+| run-32 | T20a | PASS | - | 1 | - | T20 split; `evaluate` scores a strategy against a golden file, and gives the heuristic 0.549 on the made-up sample, as worked out by hand; no spec covers the eval, but C1 and C4 still pass; three scoring questions logged |

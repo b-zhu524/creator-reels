@@ -55,7 +55,7 @@ async function condense(
   video: Video,
 ): Promise<keyof CondenseResult | "gone"> {
   try {
-    const reels = strategy ? await generateReels(strategy, video) : [];
+    const reels = strategy ? await generateReels(strategy, toSignals(video)) : [];
     if (reels.length > 0) return replaceClips(db, video.id, reels) ? "condensed" : "gone";
   } catch {
     // The strategy threw, or returned something that can't be saved.
@@ -85,8 +85,7 @@ function maxVideos(): number {
 }
 
 /** The strategy's valid reels for a video, labelled with its own name and version. */
-async function generateReels(strategy: ClipStrategy, video: Video): Promise<Reel[]> {
-  const signals = toSignals(video);
+export async function generateReels(strategy: ClipStrategy, signals: VideoSignals): Promise<Reel[]> {
   const reels = await strategy.generate(signals, { maxReels: MAX_REELS });
   return validateReels(reels, signals.durationSec)
     .slice(0, MAX_REELS)
