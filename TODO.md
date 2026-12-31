@@ -87,11 +87,12 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] F17 Add an error page in the app's own style with a "Try again" button, for when a page can't be rendered (from REVIEW final)
 
 ## Phase 7: TikTok/Instagram (was Backlog; now in scope, see PROGRESS.md Decisions)
-- [ ] T13 `sources/oembed.ts` for TikTok/Instagram URLs
+- [x] T13 `sources/oembed.ts` for TikTok/Instagram URLs
 - [ ] T23 Manual TikTok/Instagram URL add (A9)
 - [ ] REVIEW backlog: T13, T23 (oEmbed sources, manual add, A9), plus a full run of every acceptance spec
 - [ ] T38 Fetch a new creator's videos right after they are added on `/creators`, without making the form wait for it, so that they don't stay out of the feed until the next sync (A2, A6) (from T21)
 - [ ] T27b (split from T27) Embed player for pasted TikTok/Instagram videos that plays only while visible, as far as each platform's embed allows; needs the URLs that T13 and T23 store (A9, A13)
+- [ ] T39 Accept the short links that TikTok's "Share" button copies (`vm.tiktok.com/...`, `tiktok.com/t/...`), if TikTok's oEmbed API answers them; check its docs first (A9) (from T13)
 
 ## Human tasks (not for the loop)
 - [ ] H0 (was T8) Review tests/acceptance + tests/fixtures and `## Questions for human`, then run `./scripts/check.sh --lock`

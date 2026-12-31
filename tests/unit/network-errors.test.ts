@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { readPost } from "@/lib/sources/oembed";
 import { readFeed } from "@/lib/sources/rss";
 import { resolveChannel } from "@/lib/sources/youtube";
 
@@ -42,4 +43,15 @@ describe.each([
     vi.stubGlobal("fetch", (url: URL | string) => answer(String(url)));
     await expect(read(CHANNEL_ID)).rejects.toThrow(new Error(message));
   });
+});
+
+test.each([
+  ["TikTok", "https://www.tiktok.com/@some.one/video/7000000000000000001"],
+  ["Instagram", "https://www.instagram.com/reel/Abc_-1/"],
+])("a request to %s that fails names %s, not YouTube", async (platform, postUrl) => {
+  vi.stubEnv("INSTAGRAM_ACCESS_TOKEN", KEY);
+  vi.stubGlobal("fetch", (url: URL | string) => Promise.reject(new TypeError(`fetch failed: ${url}`)));
+  await expect(readPost(postUrl)).rejects.toThrow(new Error(UNREACHABLE.replace("YouTube", platform)));
+  vi.stubGlobal("fetch", () => Promise.reject(timeout()));
+  await expect(readPost(postUrl)).rejects.toThrow(new Error(TOO_SLOW.replace("YouTube", platform)));
 });

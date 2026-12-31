@@ -266,6 +266,11 @@
   API developer policies want stored data refreshed or deleted after 30 days. I didn't open the page in this run, so please
   check it. A sync refreshes only each creator's latest 50 videos, and older ones stay as they were saved. Default: leave it.
   Alternative: a sync also looks up older saved videos, 50 per request, which would find deleted ones among them too (F14).
+- **T13, run-84: Instagram needs an access token, and nothing was tried with the real APIs** (nothing is blocked) This run
+  had no permission for WebFetch or WebSearch, so please check Meta's and TikTok's oEmbed docs, or allow those tools for the
+  loop. As far as I remember, Instagram's oEmbed needs a Meta developer app and its token, perhaps after an app review, and
+  since late 2025 no longer gives the author or the image. Default: without `INSTAGRAM_ACCESS_TOKEN` in `.env.local`,
+  Instagram URLs give an error that says so, and TikTok works without a token. Missing details are left out.
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -1825,6 +1830,28 @@ human). `pnpm screens` was not run, because the three pages themselves didn't ch
 Not checked: a component that fails in the browser instead of on the server, "Try again" while the server is down (the browser
 then shows its own error page), a real phone, and browsers other than Chromium.
 
+### T13 (run-84)
+Goal: `readPost(url)` turns a TikTok or Instagram URL into the post's ID, clean URL, title, author and image, through each
+platform's official oEmbed API (first half of A9)
+Files: src/lib/sources/{oembed,fetch-text,fixtures}.ts, tests/unit/{oembed,network-errors}.test.ts
+Tests first: accepted and refused URLs, both fixtures, requests and token, missing details, errors without the token
+Risk: the platforms' current APIs couldn't be looked up, because this run had no permission for web access
+Choices:
+- Instagram's API needs an access token, read from `INSTAGRAM_ACCESS_TOKEN`. TikTok's needs none, nor does fixture mode.
+- IDs are `tiktok:<id>` and `instagram:<code>`, so they can't clash with YouTube's, and a post has the same ID however its
+  URL is written. The clean URL has no tracking parameters.
+- Title, author and image may be missing. The title is then "TikTok video" or "Instagram video", the others null.
+- Error answers are described in our own words, because Instagram's own messages can repeat the token.
+- Short share links (`vm.tiktok.com/...`) are refused with a message that asks for the full URL (T39).
+Checked: `check.sh`, and the specs for A2, A6, A8 and A9. Only the two for A9 are red: they stop at the "TikTok or Instagram
+URL" box, which T23 adds. The other acceptance specs were not run, because no page uses the new code yet.
+Not checked: the real APIs. Their addresses, Instagram's token and its error code 190 are from memory.
+Notes for T23:
+- `videos` needs columns for the URL and the image, and optionally the author. README.md needs `INSTAGRAM_ACCESS_TOKEN`.
+- oEmbed gives no publish date, but `published_at` is required, so T23 has to choose one, such as the time of adding.
+- As far as I remember, image URLs from TikTok expire, so a card must also look right when its image fails to load.
+- `/p/` URLs can also be photos, which oEmbed doesn't tell apart, so they are accepted.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2061,3 +2088,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-81 | F15 | PASS | - | 1 | - | coming back to the page or to "You're all caught up" adds new videos right after the item on screen; only unit tests and a throwaway spec with a faked background covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-82 | F16 | PASS | - | 1 | - | a clip card shows the clip's hook below its title, up to two lines; no strategy makes hooks yet, so only a throwaway spec with hooks put into the database covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-83 | F17 | PASS | - | 1 | - | a page that cannot be rendered shows an error page in the style of the app, and "Try again" reloads it; only a throwaway spec with a missing creators file and a missing table covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
+| run-84 | T13 | PASS | - | 1 | - | `readPost` reads a TikTok or Instagram video's title, author and image through the official oEmbed APIs; only fixtures and a stubbed `fetch` covered this, and the APIs' details are from memory, since web access wasn't allowed; Instagram needs a token; both specs for A9 stay red until T23 adds the form |

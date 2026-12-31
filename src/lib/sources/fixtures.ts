@@ -32,6 +32,13 @@ export function rssFixture(channelId: string): TextAnswer {
   return { ok: true, status: 200, text: readFileSync(path, "utf8") };
 }
 
+/** Answers an oEmbed request for a post. It gives a 404 if there is no fixture for its URL. */
+export function oembedFixture(platform: "TikTok" | "Instagram", url: string): TextAnswer {
+  const post = readJson<Record<string, unknown>>(`oembed/${platform.toLowerCase()}.json`)[url];
+  if (!post) return { ok: false, status: 404, text: "" };
+  return { ok: true, status: 200, text: JSON.stringify(post) };
+}
+
 function findChannel(channels: Record<string, ChannelList>, params: Record<string, string>): ChannelList {
   // YouTube ignores upper and lower case in handles.
   const handle = params.forHandle?.toLowerCase();
