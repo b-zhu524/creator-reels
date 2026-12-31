@@ -66,7 +66,9 @@ export function VideoCard({
     },
     [clipId, onClipFailed],
   );
-  const poster = posterUrl(item);
+  // The image of a pasted video can be gone, and browsers draw a broken one with an icon and a border.
+  const [hasPosterFailed, setHasPosterFailed] = useState(false);
+  const poster = hasPosterFailed ? null : posterUrl(item);
   const isPlaying = isCurrent && !isPaused && isPageVisible;
   return (
     // For the keyboard, `usePauseKey` does the same as a tap.
@@ -85,6 +87,7 @@ export function VideoCard({
           src={poster}
           alt=""
           loading={isNear ? "eager" : "lazy"}
+          onError={() => setHasPosterFailed(true)}
           className="object-cover"
         />
       )}
@@ -139,7 +142,11 @@ function Overlay({ item, titleId, problem, onFeedback }: OverlayProps) {
         <div className="min-w-0">
           <p className="truncate font-semibold">{creator.name}</p>
           <p className="flex items-center gap-2 text-sm text-neutral-200">
-            <time dateTime={posted.toISOString()}>{POST_DATE.format(posted)}</time>
+            <span>
+              {/* The platforms don't say when a pasted video was posted. */}
+              {item.kind === "embed" && "Added "}
+              <time dateTime={posted.toISOString()}>{POST_DATE.format(posted)}</time>
+            </span>
             {item.watched && (
               <span className="rounded-md bg-white/15 px-1.5 text-xs leading-5 font-medium">Watched</span>
             )}

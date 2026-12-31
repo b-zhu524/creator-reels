@@ -103,6 +103,17 @@ test("an item holds what its card needs, and nothing else", () => {
   });
 });
 
+test("a pasted video's item also has its URL and its image", () => {
+  const originalUrl = "https://www.tiktok.com/@a/video/1";
+  const thumbnailUrl = "https://fixture.invalid/thumb.jpg";
+  addVideo("tiktok:1", 1, 2, { kind: "embed", originalUrl, thumbnailUrl });
+  addVideo("instagram:a", 2, 1, { kind: "embed" });
+  expect(loadFeed(db, EVERYTHING).items).toMatchObject([
+    { kind: "embed", videoId: "tiktok:1", originalUrl, imageUrl: thumbnailUrl },
+    { kind: "embed", videoId: "instagram:a", originalUrl: null, imageUrl: null },
+  ]);
+});
+
 describe("what is in the feed", () => {
   test("no long video without clips", () => {
     addVideo("queued", 1, 3, { kind: "long", condenseStatus: "queued" });

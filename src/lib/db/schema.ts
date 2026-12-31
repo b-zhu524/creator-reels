@@ -21,7 +21,7 @@ export const creators = sqliteTable("creators", {
 });
 
 export const videos = sqliteTable("videos", {
-  /** YouTube's own ID for a YouTube video. */
+  /** YouTube's own ID for a YouTube video, and `tiktok:<id>` or `instagram:<code>` for a pasted one. */
   id: text("id").primaryKey(),
   creatorId: integer("creator_id")
     .notNull()
@@ -36,11 +36,16 @@ export const videos = sqliteTable("videos", {
   /** The strategy that made a `failed` video fail. Null if `CLIP_STRATEGY` named an unknown one. */
   failedStrategy: text("failed_strategy"),
   failedStrategyVersion: integer("failed_strategy_version"),
+  /** For a pasted video, whose publish date is unknown, when it was added. */
   publishedAt: integer("published_at").notNull(),
   watched: integer("watched", { mode: "boolean" }).notNull().default(false),
+  /** Only for a pasted video. YouTube's URLs follow from the ID. */
+  originalUrl: text("original_url"),
+  /** Like `originalUrl`, but null if the platform gave none. */
+  thumbnailUrl: text("thumbnail_url"),
 });
 
-export const clips = sqliteTable("clips", {
+export const clips =sqliteTable("clips", {
   // Autoincrement never reuses an ID, so old clip events can't end up on a new clip.
   id: integer("id").primaryKey({ autoIncrement: true }),
   videoId: text("video_id")

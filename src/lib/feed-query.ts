@@ -133,6 +133,7 @@ function selectRows(db: Db, creatorId: number | null) {
         watched: videos.watched,
       },
       kind: videos.kind,
+      pasted: { originalUrl: videos.originalUrl, imageUrl: videos.thumbnailUrl },
       creator: { id: creators.id, name: creators.name, avatarUrl: creators.avatarUrl },
       feedMix: creators.feedMix,
       clip: {
@@ -153,8 +154,9 @@ function selectRows(db: Db, creatorId: number | null) {
 }
 
 /** Null for a long video without clips, which has nothing to show. */
-function toItem({ video, kind, creator, clip }: ReturnType<typeof selectRows>[number]) {
-  if (kind !== "long") return { ...video, kind, creator } satisfies FeedItem;
+function toItem({ video, kind, pasted, creator, clip }: ReturnType<typeof selectRows>[number]) {
+  if (kind === "embed") return { ...video, ...pasted, kind, creator } satisfies FeedItem;
+  if (kind === "short") return { ...video, kind, creator } satisfies FeedItem;
   // The clip's `watched` replaces the video's.
   return clip && ({ ...video, ...clip, kind: "clip", creator } satisfies FeedItem);
 }

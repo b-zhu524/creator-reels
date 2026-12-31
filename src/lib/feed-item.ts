@@ -4,7 +4,7 @@ import type { Segment } from "./condense/types.ts";
 type Common = {
   videoId: string;
   videoTitle: string;
-  /** Unix time in milliseconds. A clip is as old as its video. */
+  /** Unix time in milliseconds. A clip is as old as its video. For a pasted video, when it was added. */
   publishedAt: number;
   watched: boolean;
   creator: { id: number; name: string; avatarUrl: string | null };
@@ -19,8 +19,14 @@ type Clip = {
   segments: Segment[];
 };
 
+type Pasted = {
+  kind: "embed";
+  originalUrl: string | null;
+  imageUrl: string | null;
+};
+
 /** One screen of the feed: a whole Short, a clip from a long video, or a pasted video. */
-export type FeedItem = Common & ({ kind: "short" | "embed" } | Clip);
+export type FeedItem = Common & ({ kind: "short" } | Pasted | Clip);
 
 /** Identifies an item among all others. */
 export function itemKey(item: FeedItem): string {

@@ -1852,6 +1852,29 @@ Notes for T23:
 - As far as I remember, image URLs from TikTok expire, so a card must also look right when its image fails to load.
 - `/p/` URLs can also be photos, which oEmbed doesn't tell apart, so they are accepted.
 
+### T23a (run-85)
+Goal: `addPastedVideo` saves a TikTok or Instagram video under a creator, and its feed card has its image and a link to the
+original (first half of A9)
+Files: src/lib/{pasted-videos,feed-item,feed-query,original}.ts, src/lib/db/schema.ts + a migration,
+src/components/VideoCard.tsx, tests/unit/{pasted-videos,feed-query,original}.test.ts
+Tests first: saved row, same video twice, bad URL, creator who is gone, feed item, link and image per platform
+Risk: the migration must keep existing rows; `original.ts` runs in the browser, so it can't import `oembed.ts` (`node:fs`)
+Choices:
+- T23 is split, because with the form it would touch about 10 files. The form is T23b, so both specs for A9 stay red until then.
+- oEmbed gives no publish date, so `published_at` is the time of adding, which puts the video at the top of the feed. The
+  card says "Added <date>", because it isn't the post date that A15 asks for.
+- A video can be saved only once. Pasting it again is an error that names the creator it is under.
+- An image that fails to load is taken off its card, for YouTube videos too. The first screenshots showed the browser's
+  broken-image icon and a border instead.
+Checked: `check.sh`, and a throwaway spec (not committed, written after the code) that saved both fixture posts with
+`addPastedVideo`, synced again, and opened the feed. The links are right, and the screenshots with an image and with a broken
+one look right. In a full acceptance run 78 specs pass and the same 3 as before are red: two for A9, which now need only the
+form (T23b), and one for A23 (see Questions for human).
+Not checked: the real APIs and images, the migration on a database that already has videos (it only adds two columns that may
+be empty), a real phone, and browsers other than Chromium.
+Notes for T23b: call `addPastedVideo(getDb(), id, input)` from a server action. It returns errors like `addCreator` does.
+Note for T27b: a pasted video has no player yet, but a tap on its card still shows the play icon.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2089,3 +2112,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-82 | F16 | PASS | - | 1 | - | a clip card shows the clip's hook below its title, up to two lines; no strategy makes hooks yet, so only a throwaway spec with hooks put into the database covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-83 | F17 | PASS | - | 1 | - | a page that cannot be rendered shows an error page in the style of the app, and "Try again" reloads it; only a throwaway spec with a missing creators file and a missing table covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-84 | T13 | PASS | - | 1 | - | `readPost` reads a TikTok or Instagram video's title, author and image through the official oEmbed APIs; only fixtures and a stubbed `fetch` covered this, and the APIs' details are from memory, since web access wasn't allowed; Instagram needs a token; both specs for A9 stay red until T23 adds the form |
+| run-85 | T23a | PASS | - | 1 | - | T23 split; `addPastedVideo` saves a TikTok or Instagram video under a creator, and its feed card has its image, the date it was added and a link to the original; only unit tests and a throwaway spec on fixtures covered this, in Chromium; both specs for A9 stay red until T23b adds the form, and one for A23 as before |

@@ -10,7 +10,14 @@ const common = {
   creator: { id: 1, name: "Someone", avatarUrl: null },
 };
 const short: FeedItem = { ...common, kind: "short" };
-const embed: FeedItem = { ...common, kind: "embed" };
+const embed = (platform: string, urls: { originalUrl?: string; imageUrl?: string } = {}): FeedItem => ({
+  ...common,
+  videoId: `${platform}:123`,
+  kind: "embed",
+  originalUrl: null,
+  imageUrl: null,
+  ...urls,
+});
 const clipFrom = (...starts: number[]): FeedItem => ({
   ...common,
   kind: "clip",
@@ -39,15 +46,28 @@ describe("originalLink", () => {
     expect(originalLink(clipFrom())?.href).toMatch(/&t=0s$/);
   });
 
-  test("a pasted video has no link yet", () => {
-    expect(originalLink(embed)).toBeNull();
+  test.each([
+    ["tiktok", "Watch on TikTok"],
+    ["instagram", "Watch on Instagram"],
+  ])("a pasted video opens on its own platform (%s)", (platform, label) => {
+    const href = `https://fixture.invalid/${platform}`;
+    expect(originalLink(embed(platform, { originalUrl: href }))).toEqual({ label, href });
+  });
+
+  test("a pasted video without a URL has no link", () => {
+    expect(originalLink(embed("tiktok"))).toBeNull();
   });
 });
 
 describe("posterUrl", () => {
-  test("only YouTube videos have one", () => {
+  test("a YouTube video's is built from its ID", () => {
     expect(posterUrl(short)).toBe("https://i.ytimg.com/vi/abc123DEF_-/hqdefault.jpg");
     expect(posterUrl(clipFrom(5))).toBe("https://i.ytimg.com/vi/abc123DEF_-/hqdefault.jpg");
-    expect(posterUrl(embed)).toBeNull();
+  });
+
+  test("a pasted video has the one that was saved, if any", () => {
+    const imageUrl = "https://fixture.invalid/thumb.jpg";
+    expect(posterUrl(embed("instagram", { imageUrl }))).toBe(imageUrl);
+    expect(posterUrl(embed("instagram"))).toBeNull();
   });
 });

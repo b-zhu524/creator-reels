@@ -8,7 +8,7 @@ import { resolveChannel } from "./sources/youtube.ts";
 export type Creator = typeof creators.$inferSelect;
 export type FeedMix = Creator["feedMix"];
 
-/** The name of the creator that was added, or an error to show to the user. */
+/** The name of what was added, or an error to show to the user. */
 export type AddResult = { added: string } | { error: string };
 
 export function listCreators(db: Db): Creator[] {
