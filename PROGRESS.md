@@ -1209,6 +1209,32 @@ Not checked: the real YouTube player. Every check used the fake one, so please o
 Note for T28: `YouTubePlayer` plays whole videos only. `loadYouTubeApi` and its types can be shared.
 Note for T30: A13 has to pass then. The T26 note on ArrowDown doesn't hold for a feed of only Shorts, where it does nothing.
 
+### T28 (run-48)
+Goal: the clip on screen plays its segments in array order and loops, with a progress bar in clip time and a caption
+per segment (C6)
+Files: src/lib/{clip-playback,youtube-api}.ts, src/components/{SegmentPlayer,YouTubePlayer,VideoCard}.tsx,
+src/components/useYouTubePlayer.ts, tests/unit/clip-playback.test.ts
+Tests first: jump before the end, array order, loop, one segment, an old time reported after a jump, a jump that got
+lost, clip time
+Risk: unlike the fake, the real player may report the old time for a moment after a jump, which must not skip a segment
+Choices:
+- Which segment is playing and when to jump is pure logic in `clip-playback.ts`. The component only runs it every 250ms.
+- "Pre-seek" means jumping up to 0.3s before a segment ends, because the next check could be too late. A second player
+  that preloads the next segment would make cuts smoother, but would load every clip twice.
+- The first play starts at a whole second, rounded up, because YouTube's `start` takes only whole seconds. Later rounds
+  start at the exact time.
+- `YouTubePlayer` and `SegmentPlayer` share the code that creates a player, now in `useYouTubePlayer.ts`.
+Size: about 270 new lines, 70 of them tests and 70 moved from `YouTubePlayer`, over the limit. Not split, because the
+bar and the captions only show what the player already knows.
+Checked: all specs for A3, A5, A11, A15, A21 and C6 pass, two of three for C7 and one of two for C9 (the others need the
+badge, T29). A13 and A22 were also run and stay red: they need ArrowDown (T30) and `/stats` (T34). A throwaway spec (not
+committed) took a screenshot of a caption on three lines. `pnpm screens` still fails on `/stats` until T34.
+Not checked: the real YouTube player. How long a cut takes there, and whether it reports old times after a jump, is unknown.
+Note for T30: `SegmentPlayer` checks the time only while the player says it is playing, so a pause by tapping needs nothing
+extra there. The caption doesn't catch taps.
+Note for T33: `followClip` returns `seekTo` with index 0 exactly when a round ends, or when a lost jump to the first
+segment is repeated. Only the first case follows a position with `hasArrived`.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1306,3 +1332,4 @@ Open questions this settles:
 | run-44 | T25 | PASS | - | 1 | - | `GET /api/feed` gives the feed page by page, with a creator filter and "Hide watched"; a throwaway spec got the A16 order from it on a production build, but the remaining specs for A3, A5, A16–A19 and C9 stay red until the feed page exists (T26 onwards) |
 | run-45 | T26 | PASS | - | 1 | - | `/` shows the first 10 items as full-screen cards that snap, with creator, title, date and link; all specs for A3, A5 and A15 and one of two for A11 pass, the other needs the player (T27) |
 | run-47 | T27a | PASS | - | 1 | - | T27 split; the Short on screen plays by itself, muted and looping, in the YouTube player, tested only with the fake one; all specs for A3, A5, A11 and A15 pass; A13 stays red at its first ArrowDown until T30, but the same steps pass with swipes |
+| run-48 | T28 | PASS | - | 1 | - | clips play their segments in array order and loop, with captions and a progress bar in clip time, tested only with the fake player; all specs for C6 and A21 pass, and two of three for C7, the other needs the badge (T29) |

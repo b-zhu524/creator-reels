@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useId } from "react";
 import { Avatar } from "@/components/Avatar";
+import { SegmentPlayer } from "@/components/SegmentPlayer";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import type { FeedItem } from "@/lib/feed-item";
 import { originalLink, posterUrl } from "@/lib/original";
@@ -38,6 +39,9 @@ export function VideoCard({ item, isCurrent, isNear }: Props) {
       )}
       {item.kind === "short" && isNear && (
         <YouTubePlayer videoId={item.videoId} isPlaying={isCurrent} />
+      )}
+      {item.kind === "clip" && isNear && (
+        <SegmentPlayer videoId={item.videoId} segments={item.segments} isPlaying={isCurrent} />
       )}
       <Overlay item={item} titleId={titleId} />
     </article>

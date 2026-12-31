@@ -1,0 +1,79 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useYouTubePlayer } from "@/components/useYouTubePlayer";
+import { PlayerFrame } from "@/components/YouTubePlayer";
+import { CHECK_MS, CLIP_START, clipLength, clipTime, followClip } from "@/lib/clip-playback";
+import type { Segment } from "@/lib/condense/types";
+import { PLAYER_STATE } from "@/lib/youtube-api";
+
+type Props = {
+  /** Fixed for as long as the player exists, like the segments. */
+  videoId: string;
+  /** In play order. */
+  segments: Segment[];
+  /** Otherwise the player only gets ready, or pauses if it was playing. */
+  isPlaying: boolean;
+};
+
+/** Plays a clip's segments one after the other in a loop, with their captions and a progress bar. */
+export function SegmentPlayer({ videoId, segments, isPlaying }: Props) {
+  // Rounded up, so that nothing before the clip plays.
+  const start = Math.ceil(segments[0]?.start ?? 0);
+  const { frame, player, hasStarted } = useYouTubePlayer({ videoId, start, isPlaying });
+  const position = useRef(CLIP_START);
+  const [shown, setShown] = useState({ index: 0, seconds: 0 });
+
+  useEffect(() => {
+    if (!player || !isPlaying) return;
+    const check = () => {
+      const state = player.getPlayerState();
+      const hasEnded = state === PLAYER_STATE.ENDED;
+      if (state !== PLAYER_STATE.PLAYING && !hasEnded) return;
+      // A video can be slightly shorter than its listed length. Its last segment is over then.
+      const time = hasEnded ? Infinity : player.getCurrentTime();
+      const next = followClip(segments, position.current, time);
+      position.current = next.position;
+      if (next.seekTo !== undefined) player.seekTo(next.seekTo, true);
+      setShown({ index: next.position.index, seconds: clipTime(segments, next.position, time) });
+    };
+    const timer = setInterval(check, CHECK_MS);
+    return () => clearInterval(timer);
+  }, [player, isPlaying, segments]);
+
+  return (
+    <>
+      <PlayerFrame ref={frame} hasStarted={hasStarted} />
+      <Caption text={segments[shown.index]?.caption} />
+      <ClipProgress seconds={shown.seconds} length={clipLength(segments)} />
+    </>
+  );
+}
+
+function Caption({ text }: { text: string | undefined }) {
+  if (!text) return null;
+  return (
+    <p className="pointer-events-none absolute inset-x-4 bottom-[42%] mx-auto w-fit rounded-xl bg-black/70 px-4 py-2 text-center text-2xl leading-tight font-bold break-words text-balance">
+      {text}
+    </p>
+  );
+}
+
+function ClipProgress({ seconds, length }: { seconds: number; length: number }) {
+  return (
+    <div
+      role="progressbar"
+      aria-label="Clip progress"
+      aria-valuemin={0}
+      aria-valuemax={length}
+      aria-valuenow={Number(seconds.toFixed(1))}
+      aria-valuetext={`${Math.floor(seconds)} of ${Math.round(length)} seconds`}
+      className="absolute inset-x-0 bottom-[env(safe-area-inset-bottom)] z-10 h-1 bg-white/30"
+    >
+      <div
+        className="h-full origin-left bg-white transition-transform duration-250 ease-linear"
+        style={{ transform: `scaleX(${seconds / length})` }}
+      />
+    </div>
+  );
+}

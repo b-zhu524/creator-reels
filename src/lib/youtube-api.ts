@@ -6,8 +6,13 @@ export type Player = {
   playVideo(): void;
   pauseVideo(): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
+  getCurrentTime(): number;
+  getPlayerState(): number;
   destroy(): void;
 };
+
+/** The values of `YT.PlayerState` that the app uses. */
+export const PLAYER_STATE = { ENDED: 0, PLAYING: 1 };
 
 type PlayerOptions = {
   videoId: string;
@@ -21,7 +26,6 @@ type PlayerOptions = {
 export type YouTubeApi = {
   /** Puts an iframe in the place of the element. */
   Player: new (element: HTMLElement, options: PlayerOptions) => Player;
-  PlayerState: { ENDED: number; PLAYING: number };
 };
 
 let loading: Promise<YouTubeApi> | undefined;
