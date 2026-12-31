@@ -237,6 +237,17 @@
   3. `program.md` says to split tasks over about 150 lines, but 8 of the 13 backend plans went over, mostly because of
      tests. Default: builders keep noting it. Suggestion: count only lines outside `tests/`.
 
+- **REVIEW feed, run-56: two things only you can decide or do** (nothing is blocked; the defaults below apply until you
+  decide):
+  1. **The overlay may break YouTube's rules for embedded players.** As far as I remember, their "Required Minimum
+     Functionality" page (developers.google.com/youtube/terms/required-minimum-functionality) forbids putting anything
+     in front of the player. I couldn't open the page in this run, so please read it. SPEC asks for exactly that (A15's
+     overlay, C6's captions, C7's badge), and the filters and buttons float over the video too. Default: leave it as SPEC
+     says. Alternative: a smaller player with the texts and buttons above and below it, which needs a change to SPEC
+     (A11, A15, C6) and to the specs. Decide before other people use the app.
+  2. The feed has only been tested in Chromium with a fake player. Please open `/` once on a phone with real videos, and
+     check starting, sound, the cuts inside a clip and what YouTube shows while a video is paused.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -1378,6 +1389,12 @@ Not checked: browsers other than Chromium, and dragging the chips sideways with 
 Note for T33: a filter change removes the clip on screen without a move to another item, so the viewing has to end when
 `FeedItems` is unmounted as well.
 
+### REVIEW feed (run-56)
+Goal: review T21–T32b (creators UI, feed, players) as `program-review.md` says, and file tasks for what needs fixing
+Files: TODO.md, PROGRESS.md
+Checks: `check.sh`, `loop-stats.sh`, `pnpm screens`, every acceptance spec, and the frozen paths since T7c
+Risk: reporting problems that only look real, so each suspected bug is reproduced first
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1426,6 +1443,58 @@ Open questions this settles:
 - T6a (run-15), items 1 and 3: built and tested as the defaults say.
 - T6a (run-15), item 2: F1 narrows the default. A plain sync retries a failed video only if the strategy or its
   version has changed since.
+
+### REVIEW feed (run-56)
+Scope: T21–T32b (`git diff 059f41e^ 2bc7c79`, without F1–F5), for A1–A5, A8, A10–A20, C6, C7 and C9.
+Checks: `check.sh` passes (566 unit tests). In a full acceptance run 70 specs pass, including all in scope. The 11 red
+ones are those T32b listed: A9 (T13, T23), C10 (T33), C11 (T34), one for A22 and two for A23 (T33, T34). `pnpm screens`
+saves `/` and `/creators`, and fails on `/stats` until T34. The frozen paths are unchanged since T7c. Findings 1–6 were
+reproduced with a throwaway spec (not committed) on a production build, 3 and 4 with a stub player made for them.
+
+Findings, most severe first:
+1. **Adding a creator while the server can't be reached crashes the page** (src/components/AddCreatorForm.tsx:7).
+   `submitCreator` then throws inside `useActionState`, and there is no error boundary. All of `/creators` is replaced by
+   "Application error: a client-side exception has occurred", and what the user typed is gone. `CreatorCard` handles the
+   same failure with a message. → F6
+2. **A video keeps playing, with sound, when its page goes into the background** (src/components/useYouTubePlayer.ts:46).
+   Only moving on or pausing stops it. After "Watch full video", the clip plays on behind the YouTube tab, so both are
+   heard. How far a phone's browser stops this by itself is not checked. → F7
+3. **If the browser blocks autoplay, it takes two taps to start the video** (src/components/useYouTubePlayer.ts:68,
+   Feed.tsx:62). `isPaused` only knows what the user did. The card shows a still image without a play icon, the first tap
+   "pauses" a video that never started, and only the second plays it. T30b and T30c noted this, but no task did. Phones
+   that save power are a likely case (A13, A14). → F8
+4. **A video that can't be played gives no reason** (src/lib/youtube-api.ts:22-25). The player's `onError` isn't used, so
+   a video that was deleted, made private or barred from other sites looks like one that is still loading, forever.
+   The link to YouTube still works. → F9
+5. **An arrow key can jump back through the feed** (src/components/useFeedSteps.ts:22, 45-47). `target` is only cleared by
+   a `scrollend` at the target or by a touch. ArrowUp on the first item scrolls nothing, so `target` stays 0. After three
+   times PageDown (item 4 of the feed), ArrowDown went to item 2 instead of 5. The last item has the same problem (A12). → F10
+6. **The empty feed gives the wrong advice** (src/components/FeedEnd.tsx:6). With every creator muted, or before the first
+   sync, `/` says "You're all caught up" and to wait for the next sync. The first needs unmuting, and in the second
+   case nothing has been fetched yet. CONTRACT.md fixes the title, but not the line below it. → F11
+7. **The overlay may break YouTube's rules for embedded players.** Not ranked, because the rules couldn't be opened in
+   this run. SPEC asks for the overlay, so it is under Questions for human.
+
+Rubric:
+- Spec fit: findings 3 and 5. Removing a creator also holds after the browser's Back button (A3), and the cursor worked
+  through a feed of 304 items by 301 creators (A17).
+- Test honesty: ok. No special cases for fixtures or tests in `src`. The fake player can't fail or be blocked once the
+  user has touched the page, which is why no spec shows findings 3 and 4.
+- Design: ok. The order, clip playback and key logic are pure and tested. Four functions are over 50 lines: `CreatorCard`
+  (about 80, mostly markup), `FeedItems`, `useFeedSteps` and `useYouTubePlayer` (55 to 65 each). No task, but F7–F9 should
+  not simply make `useYouTubePlayer` longer.
+- Robustness: findings 1 to 4. Loading, failed and empty states exist, and requests for pages have a timeout.
+- Security/ToS: finding 7. Input from the browser is checked in the feed and watched routes, and no secret reaches the
+  browser. Apart from the app's own routes, the browser loads only YouTube's player and images.
+- UI: ok at 390x844, and nothing overlaps at 844x390 either. Touch targets are at least 44px. The screenshots have no real
+  images or videos, so contrast on a real picture was judged only from the styles.
+- Loop health: every task in this phase passed at the first attempt; the only category in the history is `env-tooling`, all from
+  before run-22. At least 8 of the 15 plans say they went over the size limit (see question 3 of REVIEW backend).
+  run-46 has no log row.
+
+Open questions this settles (built and tested as the defaults say; you can still change them):
+- T5b (run-14), item 2; T6b (run-16); T7a (run-18), items 1 to 3; T7b (run-19), items 1, 3 and 4; T7c (run-20), items 1 to 3.
+- T7b (run-19), item 2: "Hide watched" is not remembered after a reload.
 
 ## Log
 | Run | Task | Result | Category | Attempts | Commit | Note |
@@ -1483,3 +1552,4 @@ Open questions this settles:
 | run-53 | T31 | PASS | - | 1 | - | the next 10 items load ahead of time, a last screen says "You're all caught up" or offers to try again, and `/` without creators links to `/creators`; all specs for A16, A17 and A20 pass, tested only in Chromium |
 | run-54 | T32a | PASS | - | 1 | - | T32 split; an item on screen for 2 seconds in a row is saved as watched and has a "Watched" mark from the next load on; one of four specs for A18 passes, the others need the "Hide watched" switch, which is now T32b |
 | run-55 | T32b | PASS | - | 1 | - | a "Hide watched" switch and a chip per creator start the feed over with only those items; all specs for A18 and A19 pass, and two of four for A23, the others need thumb buttons (T33) and `/stats` (T34); tested only in Chromium |
+| run-56 | REVIEW feed | PASS | - | 1 | - | 7 findings, 6 filed as F6–F11; the worst is that adding a creator while the server is unreachable crashes `/creators`; all specs in scope pass, the 11 red ones need T13, T23, T33 and T34; whether YouTube allows the overlay is a question for the human |

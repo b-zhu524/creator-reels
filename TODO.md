@@ -59,7 +59,13 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T31 Infinite scroll prefetch + caught-up (A17); empty state (A20)
 - [x] T32a (split from T32) Watched marking: an item on screen for 2 seconds is saved as watched and shows "Watched" (first half of A18)
 - [x] T32b (split from T32) "Hide watched" switch (A18) and creator filter chips (A19)
-- [ ] REVIEW feed: T21–T32 (creators UI, feed, segment player)
+- [x] REVIEW feed: T21–T32 (creators UI, feed, segment player)
+- [ ] F6 When the add form can't reach the server or saving fails, show an inline error and keep the input instead of crashing `/creators` (A4) (from REVIEW feed)
+- [ ] F7 Pause the video while its page is in the background, and resume it on return unless the user had paused it (A13) (from REVIEW feed)
+- [ ] F8 When the browser blocks autoplay, show the play icon and start the video with one tap or Space (A13, A14) (from REVIEW feed)
+- [ ] F9 When YouTube reports that a video can't be played, say so on its card, next to the link to YouTube (A15) (from REVIEW feed)
+- [ ] F10 Arrow keys and the wheel always move from the item on screen, also after a press at either end of the feed that moved nothing (A12) (from REVIEW feed)
+- [ ] F11 With nothing to show, the line below "You're all caught up" fits the reason: every creator is muted, or nothing has been synced yet (A17) (from REVIEW feed)
 
 ## Phase 5b: Feedback
 - [ ] T33 Record clip_events from the feed (batch POST every 5s + on pagehide); optional thumb buttons on clip cards (C10)
