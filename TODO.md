@@ -38,7 +38,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] F1 A plain sync retries a `failed` video if `CLIP_STRATEGY` or the strategy's version has changed since it failed (remember which strategy failed it); one that failed with the current strategy still waits for `--force` (C4, C5) (from REVIEW backend)
 - [x] F2 When a sync finds a new length for a saved video, queue it again if it is long, without keeping clips that end after the video does, and delete its clips if it is now a Short (A7, C4) (from REVIEW backend)
 - [x] F3 Report why a video couldn't be condensed (unknown strategy, the strategy's error, no valid reels) in the sync result, and print it in `pnpm sync` (C4) (from REVIEW backend)
-- [ ] F4 Turn network failures and timeouts in `sources/youtube.ts` and `sources/rss.ts` into messages a user understands, without the request URL (A4, A10) (from REVIEW backend)
+- [x] F4 Turn network failures and timeouts in `sources/youtube.ts` and `sources/rss.ts` into messages a user understands, without the request URL (A4, A10) (from REVIEW backend)
 - [ ] F5 `parseChapters` also reads lines that start with a symbol or a number (`▶ 1:00 Topic`, `1. 1:00 Topic`), and lists with the time at the end of every line (`Topic 1:00`), without taking other lines for chapters (C2) (from REVIEW backend)
 
 ## Phase 4: Creators UI

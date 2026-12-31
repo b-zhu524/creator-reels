@@ -1031,6 +1031,21 @@ Choices:
 - Reasons aren't saved in the database. They are only in the result of the sync where the video failed.
 Checked: the specs for C1–C5, C8, A6 and A7 pass. The specs don't check the reasons, only the unit tests do.
 
+### F4 (run-38)
+Goal: a failed connection or a timeout gives a message a user understands, without the request URL (A4, A10)
+Files: src/lib/sources/{fetch-text,youtube,rss,fixtures}.ts, tests/unit/network-errors.test.ts
+Tests first: for the API and the feed: no connection, no answer in time, and both of those halfway through the answer
+Risk: the API's URL holds the key, and `fetch` errors can contain the URL
+Choices:
+- One shared `fetchText` makes the request for both sources and reads the whole answer, so a failure halfway gets
+  the same messages. In `youtube.ts` that used to be reported as an "unusable answer with status 200".
+- There are two messages: YouTube couldn't be reached, or it took too long. The technical reason (DNS, refused, TLS)
+  is dropped, because the original error could contain the URL.
+Checked: a throwaway script (not committed) made Node's real `fetch` fail in these ways against a local server, and
+the stubs in the tests throw the same kinds of error. 5 of the 8 specs for A6, A7, A8 and A10 pass, and the other 3
+still need `/creators` (T21, T22, T22b). Only the unit tests cover network failures.
+Note for T21: all messages from `resolveChannel` and `readFeed` can now be shown in the form, network failures too.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1119,3 +1134,4 @@ Open questions this settles:
 | run-35 | F1 | PASS | - | 1 | - | a plain sync retries failed videos once the strategy or its version has changed; the failing strategy is saved in two new `videos` columns; all specs for C1–C5, C8, A6 and A7 pass, and a database from before the change upgrades |
 | run-36 | F2 | PASS | - | 1 | - | a sync that finds a new length queues a long video again and deletes the clips that no longer fit, or all of them if it is now a Short; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover a length change |
 | run-37 | F3 | PASS | - | 1 | - | the sync result lists each video that got no clips with the reason, and `pnpm sync` prints it; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover the reasons |
+| run-38 | F4 | PASS | - | 1 | - | failed connections and timeouts now give a clear message without the URL, for the API and the feed; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b); only unit tests cover network failures |

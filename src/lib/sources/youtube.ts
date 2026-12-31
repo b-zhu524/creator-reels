@@ -1,10 +1,10 @@
 // Node runs this file without a build step in `pnpm sync`, so local imports need their full path.
 import { parseChannelRef } from "./channel-ref.ts";
 import { classifyVideo, parseIsoDuration } from "./duration.ts";
+import { fetchText } from "./fetch-text.ts";
 import { isFixtureMode, youtubeFixture } from "./fixtures.ts";
 
 const API_URL = "https://www.googleapis.com/youtube/v3/";
-const TIMEOUT_MS = 10_000;
 /** The most that one request can list or look up. */
 const MAX_RESULTS = 50;
 
@@ -92,9 +92,17 @@ async function request<T>(resource: string, params: Record<string, string>): Pro
   // The URL holds the API key, so it must never end up in an error message.
   const url = new URL(resource, API_URL);
   url.search = new URLSearchParams({ ...params, key }).toString();
-  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  const answer: unknown = await response.json().catch(() => null);
-  return checkAnswer(response.ok || hasError(answer) ? answer : null, `with status ${response.status}`);
+  const { ok, status, text } = await fetchText(url);
+  const answer = parseJson(text);
+  return checkAnswer(ok || hasError(answer) ? answer : null, `with status ${status}`);
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 function checkAnswer<T>(answer: unknown, origin: string): ApiList<T> {

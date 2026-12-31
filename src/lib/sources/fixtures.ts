@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { TextAnswer } from "./fetch-text.ts";
 
 type ChannelList = { items: { id: string }[] };
 
@@ -25,9 +26,10 @@ export function youtubeFixture(resource: string, params: Record<string, string>)
 }
 
 /** Answers a request for a channel's RSS feed. Like YouTube, it gives a 404 if there is none. */
-export function rssFixture(channelId: string): Response {
+export function rssFixture(channelId: string): TextAnswer {
   const path = fixturePath(`rss/${channelId}.xml`);
-  return existsSync(path) ? new Response(readFileSync(path)) : new Response(null, { status: 404 });
+  if (!existsSync(path)) return { ok: false, status: 404, text: "" };
+  return { ok: true, status: 200, text: readFileSync(path, "utf8") };
 }
 
 function findChannel(channels: Record<string, ChannelList>, params: Record<string, string>): ChannelList {

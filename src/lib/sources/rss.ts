@@ -1,11 +1,11 @@
 // Node runs this file without a build step in `pnpm sync`, so local imports need their full path.
 import { parseChannelRef } from "./channel-ref.ts";
 import { classifyVideo } from "./duration.ts";
+import { fetchText } from "./fetch-text.ts";
 import { isFixtureMode, rssFixture } from "./fixtures.ts";
 import type { Channel, SourceVideo } from "./youtube.ts";
 
 const FEED_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=";
-const TIMEOUT_MS = 10_000;
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
@@ -34,14 +34,11 @@ export async function readFeed(source: string): Promise<Feed> {
 }
 
 async function request(channelId: string): Promise<string> {
-  const response = isFixtureMode()
-    ? rssFixture(channelId)
-    : await fetch(FEED_URL + channelId, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (response.status === 404) throw new Error(`YouTube has no feed for channel ${channelId}`);
-  if (!response.ok) throw new Error(`YouTube's feed answered with status ${response.status}`);
-  const xml = await response.text();
-  if (!/<feed[\s>]/.test(xml)) throw unusable("the feed itself");
-  return xml;
+  const { ok, status, text } = isFixtureMode() ? rssFixture(channelId) : await fetchText(FEED_URL + channelId);
+  if (status === 404) throw new Error(`YouTube has no feed for channel ${channelId}`);
+  if (!ok) throw new Error(`YouTube's feed answered with status ${status}`);
+  if (!/<feed[\s>]/.test(text)) throw unusable("the feed itself");
+  return text;
 }
 
 function toSourceVideo(entry: string): SourceVideo {
