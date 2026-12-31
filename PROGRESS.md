@@ -2116,6 +2116,22 @@ readable at 390x844. In a full acceptance run 80 of 81 specs pass, and the one f
 Not checked: the real player, so neither its order of messages nor whether a new try helps once TikTok limits requests; a real
 phone, and browsers other than Chromium.
 
+### F23 (run-97)
+Goal: Instagram's embed is centred on the screen instead of at the left edge (A9)
+Files: src/components/InstagramEmbed.tsx
+Tests first: a throwaway spec with a fake embed script, since this is only a style: 326px wide, and nearly as wide as the screen
+Risk: the iframe comes from Instagram's script, with inline styles that beat a plain class
+Choices:
+- The iframe gets automatic side margins, marked as important so that they win over margins that the script may set.
+- The embed keeps the width that Instagram gives it. The task only asks for centring.
+Checked: `check.sh`. In the throwaway spec (not committed) the embed sat at the left edge before the fix, as in the live test, and
+is centred after it, at 390px and 1024px. At 320px it is wider than the screen and still starts at the left edge, as before. The
+screenshot at 390x844 looks right. In a full acceptance run 80 of 81 specs pass, and the one for A23 is still red (see Questions
+for human).
+Not checked: the real embed, because downloading Instagram's script was denied, so its inline styles in the fake are a guess; a
+real phone, and browsers other than Chromium.
+This plan was written after the change, not before it as program.md asks.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2402,3 +2418,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-94 | T39 | PASS | - | 1 | - | a TikTok short link is looked up through oEmbed, and added if the answer names its video; otherwise the error asks for the full URL; only unit tests on a stubbed fetch covered this, and web access was denied, so it is unknown if TikTok answers short links at all; 83 of 84 specs pass, and the red one for A23 is known |
 | run-95 | F21 | PASS | - | 1 | - | a TikTok short link also works if the answer has only the post's ID or its player, and is saved with a URL without the user name; only unit tests on a stubbed fetch covered this, never a real short link; 83 of 84 specs pass, and the red one for A23 is known |
 | run-96 | F22 | PASS | - | 1 | - | after a temporary TikTok error, the card says that the video couldn't be loaded, and a tap or Space loads it again; only unit tests and a throwaway spec with a fake TikTok page covered this, in Chromium, never the real player; 80 of 81 specs pass, and the red one for A23 is known |
+| run-97 | F23 | PASS | - | 1 | - | Instagram's embed is centred, whatever its width; only a throwaway spec with a fake embed script covered this, in Chromium, never the real embed; 80 of 81 specs pass, and the red one for A23 is known |

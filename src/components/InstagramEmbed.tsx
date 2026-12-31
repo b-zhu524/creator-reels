@@ -61,11 +61,12 @@ export function InstagramEmbed({ url, onProblem }: Props) {
     return () => window.removeEventListener("blur", takeFocusBack);
   }, []);
 
-  // Below the buttons at the top of the feed.
+  // Below the buttons at the top of the feed. The post can be narrower than the screen, and its iframe may have
+  // margins of its own, which only an important style replaces.
   return (
     <div
       ref={frame}
-      className="absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+6.5rem)] bottom-0 mx-auto max-w-[658px] overflow-clip"
+      className="absolute inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+6.5rem)] bottom-0 mx-auto max-w-[658px] overflow-clip [&_iframe]:mx-auto!"
     />
   );
 }
