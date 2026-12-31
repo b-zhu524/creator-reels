@@ -24,6 +24,7 @@ afterEach(() => {
   db.$client.close();
   rmSync(dir, { recursive: true, force: true });
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 function addCreators(...sources: string[]) {
@@ -145,6 +146,106 @@ describe("a saved video whose length has changed", () => {
     setOld(LONG, { durationSec: 90, kind: "short", condenseStatus: null });
     await syncCreators(db);
     expect(videoRow(LONG)).toMatchObject({ durationSec: 1122, kind: "long", condenseStatus: "queued" });
+  });
+});
+
+describe("a saved video that isn't in YouTube's list", () => {
+  const SHORT = "vid00000001";
+  const LONG = "vid00000004"; // Published 10 days after the Short.
+  const HOUR = 60 * 60 * 1000;
+
+  beforeEach(async () => {
+    addCreators("@veritasium");
+    await syncCreators(db);
+  });
+
+  function saved(id: string) {
+    const video = videoRow(id);
+    if (!video) throw new Error(`${id} isn't saved`);
+    return video;
+  }
+
+  /** Saves a copy of the Short that YouTube's fixtures don't know. */
+  function addVideo(id: string, changes: Partial<typeof videos.$inferInsert> = {}) {
+    db.insert(videos).values({ ...saved(SHORT), id, ...changes }).run();
+  }
+
+  /** Answers the requests that follow finding the channel: the list, its videos, the missing ones. */
+  function stubApi(...responses: Response[]) {
+    const channel = {
+      id: VERITASIUM,
+      snippet: { title: "Veritasium" },
+      contentDetails: { relatedPlaylists: { uploads: "UU1" } },
+    };
+    const answers = [Response.json({ items: [channel] }), ...responses];
+    vi.stubEnv("SOURCES_MODE", "");
+    vi.stubGlobal("fetch", async () => answers.shift() ?? Response.error());
+  }
+
+  const list = (ids: string[], nextPageToken?: string) =>
+    Response.json({ nextPageToken, items: ids.map((videoId) => ({ contentDetails: { videoId } })) });
+
+  const details = (...ids: string[]) =>
+    Response.json({
+      items: ids.map((id) => ({
+        id,
+        snippet: { title: id, description: "", publishedAt: new Date(saved(id).publishedAt) },
+        contentDetails: { duration: "PT1M" },
+      })),
+    });
+
+  test("is deleted with its clips if it is gone", async () => {
+    addVideo("gone", { kind: "long", durationSec: 600, condenseStatus: "done" });
+    const segmentsJson = [{ start: 100, end: 145 }];
+    const clip = { title: "Clip", segmentsJson, strategy: "heuristic", strategyVersion: 1 };
+    db.insert(clips).values([{ ...clip, videoId: "gone" }, { ...clip, videoId: LONG }]).run();
+
+    expect(await syncCreators(db)).toEqual({ synced: 1, failed: [] });
+    expect(videoRows().map(({ id }) => id)).toEqual([SHORT, LONG]);
+    expect(db.select().from(clips).all()).toMatchObject([{ videoId: LONG }]);
+  });
+
+  test("stays if it was pasted", async () => {
+    addVideo("pasted", { kind: "embed", durationSec: null });
+    await syncCreators(db);
+    expect(videoRow("pasted")).toBeDefined();
+  });
+
+  test("stays if it is another creator's", async () => {
+    addCreators("@failingchannel");
+    addVideo("theirs", { creatorId: creatorRows()[1]?.id });
+    await syncCreators(db);
+    expect(videoRow("theirs")).toBeDefined();
+  });
+
+  test("stays if it is older than a list with more pages", async () => {
+    addVideo("older", { publishedAt: saved(LONG).publishedAt - HOUR });
+    addVideo("newer", { publishedAt: saved(LONG).publishedAt + HOUR });
+    stubApi(list([LONG], "more"), details(LONG), details());
+
+    expect(await syncCreators(db)).toEqual({ synced: 1, failed: [] });
+    expect(videoRows().map(({ id }) => id)).toEqual(["older", SHORT, LONG]);
+  });
+
+  test("stays if YouTube still finds it by its ID", async () => {
+    addVideo("unlisted");
+    stubApi(list([LONG, SHORT]), details(LONG, SHORT), details("unlisted"));
+    expect(await syncCreators(db)).toEqual({ synced: 1, failed: [] });
+    expect(videoRow("unlisted")).toBeDefined();
+  });
+
+  test("stays if looking it up fails, which is reported", async () => {
+    addVideo("unsure");
+    stubApi(list([LONG, SHORT]), details(LONG, SHORT), new Response("Oops", { status: 500 }));
+    expect(await syncCreators(db)).toMatchObject({ synced: 0, failed: [{ name: "Veritasium" }] });
+    expect(videoRow("unsure")).toBeDefined();
+  });
+
+  test("stays in limited mode, where the list says less", async () => {
+    addVideo("unsure");
+    vi.stubEnv("YOUTUBE_API_KEY", "");
+    await syncCreators(db);
+    expect(videoRow("unsure")).toBeDefined();
   });
 });
 

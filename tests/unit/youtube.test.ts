@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { type Channel, listVideos, resolveChannel } from "@/lib/sources/youtube";
+import { type Channel, findGone, listVideos,resolveChannel } from "@/lib/sources/youtube";
 
 const KEY = "secret-test-key";
 
@@ -28,7 +28,7 @@ describe("with fixtures", () => {
   );
 
   test("lists videos with their length, kind and full description", async () => {
-    const videos = await listVideos(await resolveChannel("@veritasium"));
+    const { videos } = await listVideos(await resolveChannel("@veritasium"));
     expect(videos).toEqual([
       {
         id: "vid00000004",
@@ -43,7 +43,7 @@ describe("with fixtures", () => {
   });
 
   test("a channel without uploads has no videos", async () => {
-    expect(await listVideos(smallChannel)).toEqual([]);
+    expect(await listVideos(smallChannel)).toEqual({ videos: [], since: 0 });
   });
 
   test("an unknown channel is an error that names it", async () => {
@@ -108,7 +108,7 @@ describe("with the real API", () => {
       uploads("a", "b"),
       Response.json({ items: [video("a", "PT3M"), video("b", "PT3M1S")] }),
     );
-    const videos = await listVideos(channel);
+    const { videos } = await listVideos(channel);
     expect(videos.map(({ id, kind }) => [id, kind])).toEqual([["a", "short"], ["b", "long"]]);
     expect(requested.map((url) => url.pathname.split("/").at(-1))).toEqual(["playlistItems", "videos"]);
     expect(requested[0]?.searchParams.get("playlistId")).toBe("UU1");
@@ -121,7 +121,52 @@ describe("with the real API", () => {
       uploads("live", "upcoming", "done"),
       Response.json({ items: [video("live", "P0D"), video("upcoming"), video("done", "PT1M")] }),
     );
-    expect((await listVideos(channel)).map(({ id }) => id)).toEqual(["done"]);
+    expect((await listVideos(channel)).videos.map(({ id }) => id)).toEqual(["done"]);
+  });
+
+  describe("the time span that a list covers", () => {
+    const published = (id: string, publishedAt: string) => ({
+      ...video(id, "PT1M"),
+      snippet: { title: id, description: "", publishedAt },
+    });
+    const found = () =>
+      Response.json({
+        items: [published("a", "2026-11-20T00:00:00Z"), published("b", "2026-11-10T00:00:00Z")],
+      });
+    const firstPage = (videoId: string) =>
+      Response.json({ nextPageToken: "more", items: [{ contentDetails: { videoId } }] });
+
+    test("starts at its oldest video if there are more pages", async () => {
+      stubApi(firstPage("a"), found());
+      expect((await listVideos(channel)).since).toBe(Date.UTC(2026, 10, 10));
+    });
+
+    test("is all time if there are no more pages", async () => {
+      stubApi(uploads("a", "b"), found());
+      expect((await listVideos(channel)).since).toBe(0);
+    });
+
+    test("is empty if there are more pages but this one has no usable video", async () => {
+      stubApi(firstPage("live"), Response.json({ items: [video("live", "P0D")] }));
+      expect((await listVideos(channel)).since).toBe(Infinity);
+    });
+  });
+
+  test("finds the videos that are gone, looking up 50 per request", async () => {
+    const ids = Array.from({ length: 51 }, (_, index) => `v${index}`);
+    const requested = stubApi(
+      // Videos without a length, as when live, aren't gone.
+      Response.json({ items: ids.slice(2, 50).map((id) => video(id, "P0D")) }),
+      Response.json({}),
+    );
+    expect(await findGone(ids)).toEqual(["v0", "v1", "v50"]);
+    expect(requested.map((url) => url.searchParams.get("id")?.split(",").length)).toEqual([50, 1]);
+  });
+
+  test("looks up nothing if there is nothing to look up", async () => {
+    const requested = stubApi();
+    expect(await findGone([])).toEqual([]);
+    expect(requested).toEqual([]);
   });
 
   test.each([

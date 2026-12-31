@@ -31,15 +31,16 @@ trust.
 
 Google's [getting started guide](https://developers.google.com/youtube/v3/getting-started) has the
 details. The API has a daily quota. A sync makes three requests per creator, however many videos they
-have.
+have, and a few more if saved videos are missing from YouTube's list.
 
 **Without a key** the app runs in limited mode, and `/creators` shows a badge. It then reads YouTube's
-RSS feeds, which differ in three ways:
+RSS feeds, which differ in four ways:
 
 - Creators need a channel ID (`UC...`) or a `youtube.com/channel/UC...` URL. Handles don't work, and the
   `creators.yaml` in this repo lists handles. A creator that was synced with a key before keeps working.
 - Only the latest 15 videos are fetched, instead of 50.
 - Video lengths are unknown, so videos play whole and new ones get no clips.
+- Videos that are deleted from YouTube stay in the feed.
 
 ## Adding creators
 
@@ -64,6 +65,9 @@ watched and all clip feedback.
 `pnpm sync` fetches new videos and makes clips from the long ones. Running it again is safe. If one
 creator fails, the others still sync, and the error is shown on `/creators`. `POST /api/sync` does the
 same on a running app.
+
+With an API key, a sync also removes saved videos that are gone from YouTube. It only notices this for
+videos as recent as the creator's latest 50.
 
 Each sync makes clips from at most 20 videos, newest first. The rest wait for the next sync.
 `pnpm sync --force` makes new clips for videos that already have them, within the same limit. Plain syncs

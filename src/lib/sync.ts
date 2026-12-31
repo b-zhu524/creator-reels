@@ -1,10 +1,16 @@
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, gte, ne, sql } from "drizzle-orm";
 // Node runs this file without a build step in `pnpm sync`, so local imports need their full path.
 import { type CondenseOptions, type CondenseResult, condenseQueue } from "./condense/queue.ts";
 import type { Db } from "./db/index.ts";
 import { clips, creators, videos } from "./db/schema.ts";
 import { type Feed, isLimitedMode, readFeed } from "./sources/rss.ts";
-import { listVideos, resolveChannel, type SourceVideo } from "./sources/youtube.ts";
+import {
+  findGone,
+  listVideos,
+  resolveChannel,
+  type SourceVideo,
+  type VideoList,
+} from "./sources/youtube.ts";
 
 type Creator = typeof creators.$inferSelect;
 
@@ -57,7 +63,9 @@ async function syncCreator(db: Db, creator: Creator): Promise<string | null> {
       const channel = await resolveChannel(source);
       // Saved first, so that the creator has a name even if listing the videos fails.
       saveChannel(db, creator.id, channel);
-      saveVideos(db, creator.id, await listVideos(channel));
+      const list = await listVideos(channel);
+      saveVideos(db, creator.id, list.videos);
+      await deleteGoneVideos(db, creator.id, list);
     }
     return null;
   } catch (error) {
@@ -92,6 +100,26 @@ function saveVideos(db: Db, creatorId: number, found: SourceVideo[]): void {
       deleteMisfitClips(tx, video);
     }
   });
+}
+
+/** Deletes the saved videos that `list` should have but doesn't, if YouTube can't find them either. */
+async function deleteGoneVideos(db: Db, creatorId: number, list: VideoList): Promise<void> {
+  const listed = new Set(list.videos.map(({ id }) => id));
+  const missing = db
+    .select({ id: videos.id })
+    .from(videos)
+    .where(
+      and(
+        eq(videos.creatorId, creatorId),
+        gte(videos.publishedAt, list.since),
+        // Pasted videos aren't from the channel's uploads.
+        ne(videos.kind, "embed"),
+      ),
+    )
+    .all()
+    .flatMap(({ id }) => (listed.has(id) ? [] : id));
+  // The list isn't proof enough: it leaves out unlisted videos, and may not be in order of publishing.
+  for (const id of await findGone(missing)) db.delete(videos).where(eq(videos.id, id)).run();
 }
 
 /** What to change about a saved video's length. In limited mode it is unknown, so nothing changes. */

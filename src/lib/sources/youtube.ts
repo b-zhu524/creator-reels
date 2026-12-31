@@ -26,8 +26,14 @@ export type SourceVideo = {
   publishedAt: number;
 };
 
+export type VideoList = {
+  videos: SourceVideo[];
+  /** The list covers the uploads published from this time on. 0 if it has all of them. */
+  since: number;
+};
+
 // Only the parts of the API's answers that are used here. It leaves out `items` when there are none.
-type ApiList<T> = { items?: T[] };
+type ApiList<T> = { items?: T[]; nextPageToken?: string };
 type ApiChannel = {
   id: string;
   snippet: { title: string; thumbnails?: Record<string, { url: string } | undefined> };
@@ -60,19 +66,35 @@ export async function resolveChannel(source: string): Promise<Channel> {
 }
 
 /** A channel's latest uploads, at most 50. Leaves out videos that are live or haven't started. */
-export async function listVideos(channel: Channel): Promise<SourceVideo[]> {
+export async function listVideos(channel: Channel): Promise<VideoList> {
   const uploads = await request<ApiPlaylistItem>("playlistItems", {
     part: "contentDetails",
     playlistId: channel.uploadsPlaylistId,
     maxResults: String(MAX_RESULTS),
   });
   const ids = (uploads.items ?? []).map((item) => item.contentDetails.videoId);
+  const videos = (await lookUp(ids)).flatMap(toSourceVideo);
+  const oldest = Math.min(...videos.map(({ publishedAt }) => publishedAt));
+  return { videos, since: uploads.nextPageToken ? oldest : 0 };
+}
+
+/** Which of these videos YouTube no longer has, or no longer shows to others. */
+export async function findGone(ids: string[]): Promise<string[]> {
+  const found = new Set<string>();
+  for (let start = 0; start < ids.length; start += MAX_RESULTS) {
+    for (const { id } of await lookUp(ids.slice(start, start + MAX_RESULTS))) found.add(id);
+  }
+  return ids.filter((id) => !found.has(id));
+}
+
+/** The details of at most 50 videos. Leaves out those that are gone. */
+async function lookUp(ids: string[]): Promise<ApiVideo[]> {
   if (ids.length === 0) return [];
-  const videos = await request<ApiVideo>("videos", {
+  const { items = [] } = await request<ApiVideo>("videos", {
     part: "snippet,contentDetails",
     id: ids.join(","),
   });
-  return (videos.items ?? []).flatMap(toSourceVideo);
+  return items;
 }
 
 function toSourceVideo({ id, snippet, contentDetails }: ApiVideo): SourceVideo[] {

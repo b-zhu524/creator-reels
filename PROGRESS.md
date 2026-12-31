@@ -1744,6 +1744,26 @@ acceptance run 78 specs pass and the same 3 as before are red: two for A9 (T13, 
 human). `pnpm screens` was not run, since nothing looks different.
 Not checked: errors from the real YouTube player, a real phone, and browsers other than Chromium.
 
+### F14 (run-80)
+Goal: a sync with an API key deletes a creator's saved YouTube videos that are gone from YouTube (A6)
+Files: src/lib/sources/youtube.ts, src/lib/sync.ts, tests/unit/{sync,youtube}.test.ts, README.md
+Tests first: a missing video within the span goes, with its clips; one that is older than a full page, pasted, or still
+found by its ID stays; nothing is deleted in limited mode or when a request fails
+Risk: deleting a video that still exists loses "watched" and its clips
+Choices:
+- The span starts at the oldest video listed. If YouTube has no further page, the answer covers the whole channel.
+- A video missing from the list is looked up by its ID before it is deleted, because the list may not be in exact order of
+  publishing. This costs one more request per 50 missing videos, and none if nothing is missing. An unlisted video still
+  plays, so it stays.
+- If that lookup fails, nothing is deleted and the creator shows the error, but the new videos are already saved.
+- A video that was private for a while comes back as new, without "watched", and its clips are made again.
+Size: about 50 new lines in `src` plus 160 of tests, in 5 files.
+Checked: 12 unit tests failed before the change, five of them because `listVideos` now also returns the time span. The tests
+for pasted videos, other creators, videos found by their ID and limited mode passed before too, since nothing was deleted then.
+In a full acceptance run 78 specs pass and the same 3 as before are red: two for A9 (T13, T23) and one for A23 (see
+Questions for human). No spec covers the deletion. `pnpm screens` was not run, since nothing looks different.
+Not checked: the real YouTube API, including that it leaves out deleted and private videos (used from memory).
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1976,3 +1996,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-77 | REVIEW final | PASS | - | 1 | - | 6 findings, filed as F12–F17; the worst is that a card stays dead without a message if YouTube's player script can't be loaded; 78 specs pass, and the 3 red ones are known: two for A9 (T13, T23) and one for A23 that contradicts C10; nothing has been tried with the real YouTube or a phone yet |
 | run-78 | F12 | PASS | - | 1 | - | a card whose player script is blocked, or not ready after 10 seconds, says so, and a tap or Space tries again; only a throwaway spec with a faked script covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-79 | F13 | PASS | - | 1 | - | a clip that couldn't be played no longer counts in any rate on `/stats`, because its impression waits until it plays or the viewing ends; only unit tests and a throwaway spec with a faked error covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
+| run-80 | F14 | PASS | - | 1 | - | a sync with an API key deletes saved videos that are gone from YouTube, after looking each one up by its ID; only unit tests covered this, on fixtures and a stubbed `fetch`, not the real API; the full acceptance run has the same 3 red specs as before (A9, A23) |
