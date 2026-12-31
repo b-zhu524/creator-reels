@@ -28,7 +28,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 
 ## Phase 3: Condenser (follow CLIPPING.md exactly)
 - [x] T15 `condense/types.ts` (Segment, Reel, ClipStrategy, VideoSignals, TranscriptProvider no-op) exactly as CLIPPING.md §1
-- [ ] T16 `condense/signals.ts`: chapter parser (handles `0:00`, `00:00`, `1:02:03`, `[0:00]`, `0:00 - Title`; needs ≥2 chapters starting at 0:00) + unit tests
+- [x] T16 `condense/signals.ts`: chapter parser (handles `0:00`, `00:00`, `1:02:03`, `[0:00]`, `0:00 - Title`; needs ≥2 chapters starting at 0:00) + unit tests
 - [ ] T17 `condense/validate.ts`: clamp, merge overlaps, drop <5s, total 20–90s, preserve array order; never throws; unit tests (C4)
 - [ ] T18 `strategies/heuristic.ts` v1: chapter path + no-chapter path; unit tests for every rule in CLIPPING.md §2 (C2, C3)
 - [ ] T19 Strategy registry (`CLIP_STRATEGY`, default `heuristic`) + wire into sync: version-skip, `--force`, per-sync cap, failed status (C1, C5, C8)

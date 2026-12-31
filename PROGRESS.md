@@ -847,6 +847,21 @@ Choices:
 Checked: `pnpm db:generate` finds nothing to migrate, and both A6 specs pass, so `pnpm sync` still loads the
 schema in plain Node.
 
+### T16 (run-28)
+Goal: `parseChapters(description)`, which finds the chapter list in a video's description (for C2 and C3)
+Files: src/lib/condense/signals.ts, tests/unit/signals.test.ts
+Tests first: the condenser fixtures; each timestamp format; lookalike lines; lists that don't start at 0:00
+Risk: descriptions also mention times that aren't chapters
+Choices:
+- A chapter is a line that starts with a timestamp, after an optional bullet or bracket, and has a title.
+  Lines with the time at the end (`Title 0:00`) aren't read.
+- The list starts at the first 0:00 line. A later line whose time doesn't move forward is ignored, so one
+  typo doesn't lose the whole list.
+- Time ranges aren't supported: `0:00 - 1:30 Title` gets the title `1:30 Title`.
+Note for T18: the parser doesn't know the video's length, so a chapter can start after the video's end. Drop
+those before giving chapters their ends.
+Note for T19: nothing builds a whole `VideoSignals` yet. Make one from a `videos` row and `parseChapters`.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -879,3 +894,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-25 | T12 | PASS | - | 1 | - | `readFeed` gives a channel and its latest 15 videos without an API key, tested on fixtures and a stubbed `fetch`, not the real feed; no acceptance spec run, since A8 needs sync (T14) and the badge (T22b) |
 | run-26 | T14 | PASS | - | 1 | - | `pnpm sync` and `POST /api/sync` upsert every creator's videos and record failures per creator; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b) |
 | run-27 | T15 | PASS | - | 1 | - | condenser contract from CLIPPING.md §1, a no-op `TranscriptProvider`, and `clips.segmentsJson` typed as `Segment[]` without a migration; both A6 specs still pass |
+| run-28 | T16 | PASS | - | 1 | - | `parseChapters` reads the chapter list in a description, tested on the condenser fixtures and made-up lines; no acceptance spec run, since C2 and C3 need the strategy (T18) and sync (T19) |
