@@ -1,0 +1,65 @@
+"use client";
+
+import { type RefObject, useEffect } from "react";
+import { keyStep, nextIndex, type Step, wheelStep } from "@/lib/feed-steps";
+
+/**
+ * Makes an arrow key press or a turn of the mouse wheel move the feed by exactly one item.
+ * Swipes need nothing: CSS scroll-snap stops them at the next item.
+ */
+export function useFeedSteps(scroller: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root) return;
+    /** The item that a key or the wheel is moving the feed to. */
+    let target: number | null = null;
+    let lastWheelAt: number | null = null;
+
+    const position = () => root.scrollTop / root.clientHeight;
+
+    const move = (step: Step) => {
+      if (step === 0) return;
+      target = nextIndex({ position: position(), target, step, count: root.children.length });
+      const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      root.scrollTo({ top: target * root.clientHeight, behavior: isCalm ? "instant" : "smooth" });
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const step = keyStep(event);
+      if (step === 0) return;
+      // The browser would scroll as well.
+      event.preventDefault();
+      // Holding the key down is still one press.
+      if (!event.repeat) move(step);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      // Zooming and scrolling sideways aren't meant for the feed.
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      move(wheelStep(event, lastWheelAt));
+      lastWheelAt = event.timeStamp;
+    };
+
+    // Also fires when a second press replaces the first one's movement, which then isn't over.
+    const onScrollEnd = () => {
+      if (target !== null && Math.abs(position() - target) < 0.01) target = null;
+    };
+    // A finger on the screen takes over from there.
+    const onTouchStart = () => {
+      target = null;
+    };
+
+    // On the window, so that they work wherever the focus and the mouse are.
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    root.addEventListener("scrollend", onScrollEnd);
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("wheel", onWheel);
+      root.removeEventListener("scrollend", onScrollEnd);
+      root.removeEventListener("touchstart", onTouchStart);
+    };
+  }, [scroller]);
+}

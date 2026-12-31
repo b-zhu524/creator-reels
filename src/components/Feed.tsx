@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useFeedSteps } from "@/components/useFeedSteps";
 import { VideoCard } from "@/components/VideoCard";
 import { type FeedItem, itemKey } from "@/lib/feed-item";
 
@@ -8,6 +9,7 @@ import { type FeedItem, itemKey } from "@/lib/feed-item";
 export function Feed({ items }: { items: FeedItem[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
+  useFeedSteps(scroller);
 
   useEffect(() => {
     const root = scroller.current;

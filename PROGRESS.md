@@ -1247,6 +1247,27 @@ Checked: all specs for A3, A5, A11, A15, A21, C6, C7 and C9 pass, and two of thr
 T31: it expects 12 items and the feed stops at 10. After a last change to the badge's corners, only A15, C7 and C9 were
 run again. A throwaway spec (not committed) took screenshots with short and long titles on a pale background.
 
+### T30a (run-50)
+Goal: an arrow key press or a turn of the mouse wheel moves exactly one item, like a swipe already does (A12, A13)
+Files: src/lib/feed-steps.ts, src/components/{useFeedSteps.ts,Feed.tsx}, tests/unit/feed-steps.test.ts
+Tests first: a burst of wheel events is one turn, a pause starts a new one, which keys count, a second press while still
+moving, the first and last item
+Risk: CSS snapping and a smooth scroll can work against each other; a press during the movement must not get lost
+Choices:
+- T30 is split. Pausing and sound (A14) also change both players, so all of it would go over the size limit. They are T30b.
+- Wheel events less than 0.3s apart are one turn. CONTRACT.md only says that a second without any starts a new one.
+- Holding an arrow key down moves one item, not one after the other, because it is still one press.
+- With reduced motion switched on in the system settings, the feed jumps instead of gliding.
+Size: about 170 new lines, 70 of them tests, slightly over the limit.
+Checked: all specs for A3, A5, A11, A12, A13, A15, A21, C6, C7 and C9 pass, A12 and A13 twice, and two of three for A16
+(the other stays red until T31). A throwaway spec (not committed) covered four quick presses, a held key, keys mixed with
+swipes and jumps, the last item, and reduced motion. `pnpm screens` still fails on `/stats` until T34.
+Not checked: a real trackpad or mouse, and browsers other than Chromium. While a trackpad is still sending the tail of one
+flick, a second flick counts as the same turn.
+Note for T30b: `useFeedSteps` ignores Space, so its handler can be separate. It must leave Space alone on a control.
+Note for T31: `useFeedSteps` counts the scroller's children on each step, so items loaded later need nothing. A "caught up"
+screen after the last item is a child too, and can then be reached with the keys and the wheel.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1346,3 +1367,4 @@ Open questions this settles:
 | run-47 | T27a | PASS | - | 1 | - | T27 split; the Short on screen plays by itself, muted and looping, in the YouTube player, tested only with the fake one; all specs for A3, A5, A11 and A15 pass; A13 stays red at its first ArrowDown until T30, but the same steps pass with swipes |
 | run-48 | T28 | PASS | - | 1 | - | clips play their segments in array order and loop, with captions and a progress bar in clip time, tested only with the fake player; all specs for C6 and A21 pass, and two of three for C7, the other needs the badge (T29) |
 | run-49 | T29 | PASS | - | 1 | - | clip cards have a "Clip · from <video title>" badge, and the link to the full video existed since T26; all specs for C7 and C9 pass, and two of three for A16, the other needs infinite scroll (T31) |
+| run-50 | T30a | PASS | - | 1 | - | T30 split; an arrow key or a turn of the wheel moves exactly one item, also when pressed quickly or held down; all specs for A12 and A13 pass, tested only in Chromium; tapping and sound (A14) are now T30b |

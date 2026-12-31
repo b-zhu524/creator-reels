@@ -53,7 +53,8 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T27a (split from T27) YouTube IFrame player for whole Shorts; IntersectionObserver play-only-visible (A13)
 - [x] T28 SegmentPlayer: plays segments in array order via seekTo + 250ms watcher, pre-seek before cuts, loop, clip-time progress bar, per-segment caption overlay (C6)
 - [x] T29 Clip badge + "Watch full video" deep link with `&t=` (C7)
-- [ ] T30 Swipe/keys/wheel exactly one step (A12); tap play/pause, persisted mute (A14); the A13 spec must pass then, see T27a
+- [x] T30a (split from T30) Swipe/keys/wheel exactly one step (A12); the A13 spec must pass then, see T27a
+- [ ] T30b (split from T30) Tap and Space play/pause; one sound button for every video, with the choice remembered (A14)
 - [ ] T31 Infinite scroll prefetch + caught-up (A17); empty state (A20)
 - [ ] T32 Watched marking (shorts and clips) + Hide watched (A18); creator filter chips (A19)
 - [ ] REVIEW feed: T21–T32 (creators UI, feed, segment player)
