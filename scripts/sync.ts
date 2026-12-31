@@ -9,4 +9,6 @@ const { creators, clips } = await sync(getDb(), { force });
 console.log(`Synced ${creators.synced} of ${creators.synced + creators.failed.length} creators`);
 for (const { name, error } of creators.failed) console.error(`Sync failed for ${name}: ${error}`);
 console.log(`Made clips from ${clips.condensed} videos`);
-if (clips.failed > 0) console.error(`Couldn't make clips from ${clips.failed} videos`);
+for (const { title, error } of clips.failed) {
+  console.error(`Couldn't make clips from "${title}": ${error}`);
+}

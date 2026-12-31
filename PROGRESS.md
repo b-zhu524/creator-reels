@@ -1016,6 +1016,21 @@ the strategy that made them then marks it `done` (F1) without new clips. They st
 fewer than the new length would give. `--force` fixes it. It needs a failing strategy and a switch, so no task.
 Checked: the specs for C1–C5, C8, A6 and A7 pass. No spec covers a length change, only the unit tests do.
 
+### F3 (run-37)
+Goal: the sync result says why each video couldn't be condensed, and `pnpm sync` prints it (C4)
+Files: src/lib/condense/queue.ts, scripts/sync.ts, tests/unit/condense-queue.test.ts, tests/unit/sync-script.test.ts
+Tests first: a strategy that throws; one that rejects; junk; no reels; a clip that can't be saved; an unknown name
+Risk: a removed video must still not count as a failure, and one failure must not stop the others
+Choices:
+- `clips.failed` in the sync result, and so in the answer of `POST /api/sync`, is now a list of `{id, title, error}`
+  instead of a count, like `creators.failed`. Nothing else read the count.
+- `pnpm sync` prints one line per failed video, so an unknown `CLIP_STRATEGY` prints the same reason up to 20 times
+  (the default cap).
+- An error from the strategy or the database is shown in its own words. No reels and only invalid reels share one
+  reason, because strategies should return `[]` when they fail.
+- Reasons aren't saved in the database. They are only in the result of the sync where the video failed.
+Checked: the specs for C1–C5, C8, A6 and A7 pass. The specs don't check the reasons, only the unit tests do.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1103,3 +1118,4 @@ Open questions this settles:
 | run-34 | REVIEW backend | PASS | - | 1 | - | 7 findings, 5 filed as F1–F5; the worst is that a failed video stays failed after its cause is fixed; 15 of the 18 specs in scope pass, the other 3 need `/creators` (T21, T22, T22b) |
 | run-35 | F1 | PASS | - | 1 | - | a plain sync retries failed videos once the strategy or its version has changed; the failing strategy is saved in two new `videos` columns; all specs for C1–C5, C8, A6 and A7 pass, and a database from before the change upgrades |
 | run-36 | F2 | PASS | - | 1 | - | a sync that finds a new length queues a long video again and deletes the clips that no longer fit, or all of them if it is now a Short; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover a length change |
+| run-37 | F3 | PASS | - | 1 | - | the sync result lists each video that got no clips with the reason, and `pnpm sync` prints it; all specs for C1–C5, C8, A6 and A7 pass, but only unit tests cover the reasons |

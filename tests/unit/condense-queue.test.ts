@@ -59,7 +59,7 @@ function fakeStrategy(version: number, generate?: ClipStrategy["generate"]): Cli
 describe("a queued video", () => {
   test("gets the heuristic's clips by default, in the order it returns them", async () => {
     addVideo("a");
-    expect(await condenseQueue(db)).toEqual({ condensed: 1, failed: 0 });
+    expect(await condenseQueue(db)).toEqual({ condensed: 1, failed: [] });
     expect(status("a")).toBe("done");
     expect(clipRows()).toMatchObject(
       [200, 500, 750].map((start, i) => ({
@@ -110,7 +110,7 @@ describe("a video that has clips", () => {
     const before = clipRows();
     expect(await condenseQueue(db, { strategy: fakeStrategy(1) })).toEqual({
       condensed: 0,
-      failed: 0,
+      failed: [],
     });
     expect(clipRows()).toEqual(before);
   });
@@ -139,7 +139,7 @@ describe("a video that has clips", () => {
   test("isn't touched when CLIP_STRATEGY is unknown, even with force", async () => {
     const before = clipRows();
     vi.stubEnv("CLIP_STRATEGY", "no-such-strategy");
-    expect(await condenseQueue(db, { force: true })).toEqual({ condensed: 0, failed: 0 });
+    expect(await condenseQueue(db, { force: true })).toEqual({ condensed: 0, failed: [] });
     expect(status("a")).toBe("done");
     expect(clipRows()).toEqual(before);
   });
@@ -154,7 +154,7 @@ describe("the cap", () => {
 
   test("leaves the oldest videos queued for the next sync", async () => {
     vi.stubEnv("CONDENSE_MAX_VIDEOS_PER_SYNC", "2");
-    expect(await condenseQueue(db)).toEqual({ condensed: 2, failed: 0 });
+    expect(await condenseQueue(db)).toEqual({ condensed: 2, failed: [] });
     expect(["new", "middle", "old"].map(status)).toEqual(["done", "done", "queued"]);
     await condenseQueue(db);
     expect(status("old")).toBe("done");
@@ -180,12 +180,12 @@ describe("the cap", () => {
     ["-1", 3],
   ])("%j condenses %i of 3 videos", async (cap, condensed) => {
     vi.stubEnv("CONDENSE_MAX_VIDEOS_PER_SYNC", cap);
-    expect(await condenseQueue(db)).toEqual({ condensed, failed: 0 });
+    expect(await condenseQueue(db)).toEqual({ condensed, failed: [] });
   });
 
   test("is 20 by default", async () => {
     for (let i = 0; i < 20; i++) addVideo(`extra${i}`);
-    expect(await condenseQueue(db)).toEqual({ condensed: 20, failed: 0 });
+    expect(await condenseQueue(db)).toEqual({ condensed: 20, failed: [] });
   });
 });
 
@@ -193,25 +193,32 @@ describe("failures", () => {
   const throws = () => {
     throw new Error("broken");
   };
-  test.each<[string, ClipStrategy["generate"]]>([
-    ["throws", throws],
-    ["rejects", async () => throws()],
-    ["returns junk", async () => "junk" as unknown as Reel[]],
+  const noClips = "The strategy made no valid clips";
+  test.each<[string, ClipStrategy["generate"], string]>([
+    ["throws", throws, "broken"],
+    ["rejects", async () => throws(), "broken"],
+    ["returns nothing", async () => [], noClips],
+    ["returns junk", async () => "junk" as unknown as Reel[], noClips],
     [
       "returns a clip that can't be saved",
       async (input, opts) => {
         const reels = await fakeStrategy(1).generate(input, opts);
         return reels.map((reel) => ({ ...reel, hook: {} as string }));
       },
+      // The database driver's own words.
+      "parameter values",
     ],
-  ])("a strategy that %s fails only that video", async (_, broken) => {
+  ])("a strategy that %s fails only that video, with the reason", async (_, broken, reason) => {
     addVideo("bad", 2);
     addVideo("good", 1);
     const works = fakeStrategy(1);
     const strategy = fakeStrategy(1, (input, opts) =>
       input.videoId === "bad" ? broken(input, opts) : works.generate(input, opts),
     );
-    expect(await condenseQueue(db, { strategy })).toEqual({ condensed: 1, failed: 1 });
+    expect(await condenseQueue(db, { strategy })).toEqual({
+      condensed: 1,
+      failed: [{ id: "bad", title: "Video bad", error: expect.stringContaining(reason) }],
+    });
     expect([status("bad"), status("good")]).toEqual(["failed", "done"]);
     expect(clipRows()).toMatchObject([{ videoId: "good" }]);
   });
@@ -232,8 +239,8 @@ describe("failures", () => {
     addVideo("a");
     await condenseQueue(db, { strategy: fakeStrategy(1, async () => []) });
     const broken = { ...changed, generate: async () => [] };
-    expect(await condenseQueue(db, { strategy: broken })).toEqual({ condensed: 0, failed: 1 });
-    expect(await condenseQueue(db, { strategy: changed })).toEqual({ condensed: 0, failed: 0 });
+    expect((await condenseQueue(db, { strategy: broken })).failed).toHaveLength(1);
+    expect(await condenseQueue(db, { strategy: changed })).toEqual({ condensed: 0, failed: [] });
     await condenseQueue(db, { strategy: fakeStrategy(3) });
     expect(status("a")).toBe("done");
     expect(clipRows()).toMatchObject([{ title: "v3" }]);
@@ -252,11 +259,15 @@ describe("failures", () => {
   test("an unknown CLIP_STRATEGY fails the queued videos until it is fixed", async () => {
     vi.stubEnv("CLIP_STRATEGY", "no-such-strategy");
     addVideo("a");
-    expect(await condenseQueue(db)).toEqual({ condensed: 0, failed: 1 });
+    const error = 'CLIP_STRATEGY names an unknown strategy, "no-such-strategy". Available: heuristic';
+    expect(await condenseQueue(db)).toEqual({
+      condensed: 0,
+      failed: [{ id: "a", title: "Video a", error }],
+    });
     expect(status("a")).toBe("failed");
-    expect(await condenseQueue(db)).toEqual({ condensed: 0, failed: 0 });
+    expect(await condenseQueue(db)).toEqual({ condensed: 0, failed: [] });
     vi.stubEnv("CLIP_STRATEGY", "");
-    expect(await condenseQueue(db)).toEqual({ condensed: 1, failed: 0 });
+    expect(await condenseQueue(db)).toEqual({ condensed: 1, failed: [] });
     expect(status("a")).toBe("done");
   });
 
@@ -267,7 +278,7 @@ describe("failures", () => {
       db.delete(videos).run();
       return works.generate(input, opts);
     });
-    expect(await condenseQueue(db, { strategy })).toEqual({ condensed: 0, failed: 0 });
+    expect(await condenseQueue(db, { strategy })).toEqual({ condensed: 0, failed: [] });
     expect(clipRows()).toEqual([]);
   });
 });

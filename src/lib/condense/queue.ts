@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import type { Db } from "../db/index.ts";
 import { clips, videos } from "../db/schema.ts";
 import { parseChapters } from "./signals.ts";
-import { currentStrategy } from "./strategies/index.ts";
+import { currentStrategy, strategyNames } from "./strategies/index.ts";
 import type { ClipStrategy, Reel, VideoSignals } from "./types.ts";
 import { validateReels } from "./validate.ts";
 
@@ -19,8 +19,12 @@ export type CondenseOptions = {
   strategy?: ClipStrategy;
 };
 
-/** How many videos got clips, and how many the strategy couldn't make any for. */
-export type CondenseResult = { condensed: number; failed: number };
+export type CondenseResult = {
+  /** How many videos got clips. */
+  condensed: number;
+  /** The videos that got none, and why. */
+  failed: { id: string; title: string; error: string }[];
+};
 
 /**
  * Makes clips for the newest queued videos, up to `CONDENSE_MAX_VIDEOS_PER_SYNC`. Videos whose
@@ -41,10 +45,11 @@ export async function condenseQueue(
     .limit(maxVideos())
     .all();
 
-  const result: CondenseResult = { condensed: 0, failed: 0 };
+  const result: CondenseResult = { condensed: 0, failed: [] };
   for (const video of queued) {
     const outcome = await condense(db, strategy, video);
-    if (outcome !== "gone") result[outcome]++;
+    if (outcome === "condensed") result.condensed++;
+    else if (outcome !== "gone") result.failed.push({ id: video.id, title: video.title, ...outcome });
   }
   return result;
 }
@@ -54,19 +59,27 @@ async function condense(
   db: Db,
   strategy: ClipStrategy | undefined,
   video: Video,
-): Promise<keyof CondenseResult | "gone"> {
+): Promise<"condensed" | "gone" | { error: string }> {
+  let error = "The strategy made no valid clips";
   try {
-    const reels = strategy ? await generateReels(strategy, toSignals(video)) : [];
+    if (!strategy) throw new Error(unknownStrategy());
+    const reels = await generateReels(strategy, toSignals(video));
     if (reels.length > 0) return replaceClips(db, video.id, reels) ? "condensed" : "gone";
-  } catch {
-    // The strategy threw, or returned something that can't be saved.
+  } catch (thrown) {
+    // The strategy is unknown, threw, or returned something that can't be saved.
+    error = thrown instanceof Error ? thrown.message : String(thrown);
   }
   const failure = {
     condenseStatus: "failed",
     failedStrategy: strategy?.name ?? null,
     failedStrategyVersion: strategy?.version ?? null,
   } as const;
-  return updateVideo(db, video.id, failure) ? "failed" : "gone";
+  return updateVideo(db, video.id, failure) ? { error } : "gone";
+}
+
+function unknownStrategy(): string {
+  const available = strategyNames.join(", ");
+  return `CLIP_STRATEGY names an unknown strategy, "${process.env.CLIP_STRATEGY}". Available: ${available}`;
 }
 
 /**
