@@ -31,6 +31,10 @@ Read all of these at runtime. Pages that read the database must render per reque
   replaces them. `pnpm sync --force` replaces them all.
 - Changes made in the UI are sent as non-GET requests that answer once the change is saved.
   The page then shows the change without a manual reload.
+- No page logs a console error or throws an uncaught one. Every spec checks this when it ends. The
+  only exception is Chrome's own message about a non-GET request answered with a 4xx status, which is
+  a fine answer to bad input.
+- Every button, link, text box and other control on every page has an accessible name.
 - Remote images load straight from their own URL (`<Image unoptimized>`), so tests can stub them.
 
 ## `/creators`
@@ -100,6 +104,15 @@ Read all of these at runtime. Pages that read the database must render per reque
   Muted creators have no button.
 - The switch and the buttons are visible without opening anything first. They work together, and using
   one starts the feed from its first item. Rows of buttons too wide for the screen scroll sideways.
+
+### Speed and keyboard
+- The first video is playing on screen within 2.5 seconds of opening the page, also right after the
+  server has started.
+- Space pauses or resumes the video, unless a control has the focus. Then Space and Enter use that
+  control and nothing else. The arrow keys move through the feed even then.
+- Tab reaches every control that is on screen, including each filter button. It skips the controls of
+  items that are off screen, and never enters a player: keys pressed inside YouTube's iframe don't
+  reach the page. `inert` does both.
 
 ### Clip events
 A viewing starts when a clip becomes the visible item, and ends when the user swipes away or

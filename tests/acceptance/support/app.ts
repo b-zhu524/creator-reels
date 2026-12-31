@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
-import { test as base } from "@playwright/test";
+import { type BrowserContext, test as base, expect } from "@playwright/test";
 import { BUILD_ENV, NEXT_BIN } from "./next";
 import { routeFakeYouTube } from "./youtube";
 
@@ -63,6 +63,26 @@ async function stopServer(server: ChildProcess): Promise<void> {
   const exited = once(server, "exit");
   server.kill("SIGKILL");
   await exited;
+}
+
+/** Starts listening to every page. Returns a function that lists the errors so far. */
+function collectConsoleErrors(context: BrowserContext): () => string[] {
+  const errors: { text: string; url: string }[] = [];
+  const rejected = new Set<string>();
+  context.on("console", (message) => {
+    if (message.type() === "error") errors.push({ text: message.text(), url: message.location().url });
+  });
+  context.on("weberror", (error) => errors.push({ text: String(error.error()), url: "" }));
+  // Chrome logs an error for every 4xx answer. For a change the user got wrong, such as adding
+  // an unknown creator, that answer is right.
+  context.on("response", (response) => {
+    const isClientError = response.status() >= 400 && response.status() < 500;
+    if (isClientError && response.request().method() !== "GET") rejected.add(response.url());
+  });
+  return () =>
+    errors
+      .filter(({ text, url }) => !(text.startsWith("Failed to load resource") && rejected.has(url)))
+      .map(({ text, url }) => (url ? `${text} (${url})` : text));
 }
 
 const PIXEL = `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>`;
@@ -134,6 +154,8 @@ export const test = base.extend<Options & { app: App }>({
           : route.fulfill({ body: "" }),
     );
     await routeFakeYouTube(context);
+    const consoleErrors = collectConsoleErrors(context);
     await provide(context);
+    expect(consoleErrors(), "A22: nothing logs a console error").toEqual([]);
   },
 });

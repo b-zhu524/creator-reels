@@ -206,6 +206,17 @@
   4. A16's limit of two in a row can't hold when only one creator has videos left. Default: the feed
      then shows them anyway. Alternative: hide them, which would lose videos.
 
+- **T7c, run-20: four quality details SPEC leaves open** (nothing is blocked; the defaults below apply
+  until you decide):
+  1. A23 wants the feed to work by keyboard, but no key is named for pausing. Default: Space, as in
+     most video players.
+  2. Keys pressed inside YouTube's iframe never reach the page, so the arrow keys would stop working
+     there. Default: Tab skips the players, which also puts YouTube's own controls out of reach.
+  3. A22 says "no console errors during the acceptance run". Default: every spec fails if its page
+     logs one, not just the A22 spec. Chrome's message about a rejected form (4xx) doesn't count.
+  4. A21 is "Lighthouse-style", but the spec doesn't slow down the network or the processor as
+     Lighthouse does, and the player is a fake. It catches a slow app, not a slow YouTube.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -670,6 +681,32 @@ Note for T24 and T25: the rules must hold across pages, so order the whole list 
 "Hide watched" on, a plain offset skips items, because the list gets shorter as the user watches.
 Note for T9: `videos.id` is YouTube's ID, and `videos.published_at` is Unix time in milliseconds.
 
+### T7c (run-20)
+Goal: acceptance tests A21–A23 (speed, console errors, accessible names + keyboard), failing only
+because the features are missing.
+Files: tests/acceptance/{a21,a22,a23 specs,support/app.ts,CONTRACT.md}, TODO.md
+Tests first: the specs are the deliverable. Check them against a throwaway stub app, then
+against deliberate bugs, as T5a to T7b did.
+Size: about 230 lines, over the limit, but nearly all of it is three short specs, so not split again.
+Choices:
+- The harness collects console errors and uncaught exceptions in every spec, because A22 covers the
+  whole run. The A22 spec itself uses each page once.
+- A21 reads the time from the browser's own clock, on the first visit after a server restart and
+  on a reload.
+- A23 presses Tab until it reaches a control, and fails if the focus lands in a player or on an item
+  that is off screen. It doesn't fix the tab order.
+Risk: the specs are now frozen, so a mistake in one would block later tasks.
+How the specs were checked: against a throwaway stub app (not committed), where all 6 tests passed
+three times in a row. Then with 41 deliberate bugs, each caught. One test pressed a key before the
+page was ready, which hid two of the bugs; it now waits. One bug was harmless as first written
+(cancelling only Space's keydown doesn't stop a click in Chromium), so it was made to cancel Enter.
+Older specs: A1–A5, A11, A13–A15, A20, C7 and C9 also ran on the stub. 19 of 27 passed, and none of
+the 8 failures came from the new console check. The ones looked at were features the stub lacks.
+Not rechecked: the other older specs with the console check, because the stub lacks their features.
+Note for T26 and T27: `inert` on the items off screen and around each player meets the Tab rules.
+Note for T30: the key handler belongs on `window`. It must leave Space and Enter alone when a control
+has the focus, but still act on the arrow keys.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -694,3 +731,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-17 | T6c | PASS | - | 1 | - | C9, C10 and C11 specs written, 8 red as expected until the features exist; checked against a throwaway stub app and 34 deliberate bugs |
 | run-18 | T7a | PASS | - | 1 | - | T7 split; A11–A15 specs written and A9 now checks its link, 14 red as expected until the features exist; checked against a throwaway stub app and 37 deliberate bugs |
 | run-19 | T7b | PASS | - | 1 | - | A16–A20 specs written, 16 red as expected until the features exist; checked against a throwaway stub app and 36 deliberate bugs |
+| run-20 | T7c | PASS | - | 1 | - | A21–A23 specs written, 6 red as expected until the features exist; every spec now fails on console errors; checked against a throwaway stub app and 41 deliberate bugs |
