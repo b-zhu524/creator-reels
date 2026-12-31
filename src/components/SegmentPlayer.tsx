@@ -14,6 +14,8 @@ type Props = {
   segments: Segment[];
   /** Otherwise the player only gets ready, or pauses if it was playing. */
   isPlaying: boolean;
+  /** Whether the item on screen is another clip of the same video. Its player moves here when this one's turn comes. */
+  sharesPlayer: boolean;
   /** Called when the browser doesn't let the video play. It should stay the same function. */
   onBlocked: () => void;
   /** Called with false when YouTube can't play the video, and with true when it plays. It should stay the same function. */
@@ -27,14 +29,17 @@ type Props = {
 
 /** Plays a clip's segments one after the other in a loop, with their captions and a progress bar. */
 export function SegmentPlayer(props: Props) {
-  const { videoId, segments, isPlaying, onBlocked, onPlayable, onProgress } = props;
+  const { videoId, segments, isPlaying, sharesPlayer, onBlocked, onPlayable, onProgress } = props;
   const clipStart = segments[0]?.start ?? 0;
   // Rounded up, so that nothing before the clip plays.
   const start = Math.ceil(clipStart);
+  /** Where the clip has got to, in video time. It goes on from there if its player was away in another card. */
+  const resumeAt = useRef(start);
   const { frame, player, hasStarted } = useYouTubePlayer({
     videoId,
-    start,
+    startAt: resumeAt,
     isPlaying,
+    sharesPlayer,
     onBlocked,
     onPlayable,
   });
@@ -42,6 +47,11 @@ export function SegmentPlayer(props: Props) {
   /** How far into the clip the last check was. What the rounding skips doesn't count as played. */
   const lastSeconds = useRef(start - clipStart);
   const [shown, setShown] = useState({ index: 0, seconds: 0 });
+
+  useEffect(() => {
+    // A player from another card may still report that clip's time for a moment.
+    position.current = { ...position.current, hasArrived: false, waits: 0 };
+  }, [player]);
 
   useEffect(() => {
     if (!player || !isPlaying) return;
@@ -56,6 +66,7 @@ export function SegmentPlayer(props: Props) {
       if (next.seekTo !== undefined) player.seekTo(next.seekTo, true);
       // Still on the way to a segment, so nothing has been played.
       if (!next.position.hasArrived && next.seekTo === undefined) return;
+      resumeAt.current = next.seekTo ?? time;
       const seconds = clipTime(segments, next.position, time);
       const isRoundOver = next.isRoundOver ?? false;
       // At the end of a round, the clip time starts again from 0.

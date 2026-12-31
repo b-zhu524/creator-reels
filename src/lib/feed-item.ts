@@ -26,3 +26,9 @@ export type FeedItem = Common & ({ kind: "short" | "embed" } | Clip);
 export function itemKey(item: FeedItem): string {
   return item.kind === "clip" ? `clip:${item.clipId}` : `video:${item.videoId}`;
 }
+
+/** Whether both are clips of the same video, so that the item can go on with the player on screen. */
+export function sharesPlayer(item: FeedItem, onScreen: FeedItem | undefined): boolean {
+  if (item.kind !== "clip" || onScreen?.kind !== "clip") return false;
+  return item.videoId === onScreen.videoId && item.clipId !== onScreen.clipId;
+}

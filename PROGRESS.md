@@ -1623,6 +1623,31 @@ A throwaway spec (not committed) covered six long strategy names at 390px and 32
 the only control on a filled `/stats` has a name. `pnpm screens` now saves all three pages.
 Not checked: a real phone, and browsers other than Chromium.
 
+### T35 (run-68)
+Goal: the next item's image is loaded early, and neighbouring clips of the same video share one player (A21)
+Files: src/lib/{player-handover,feed-item,youtube-api}.ts, src/components/{useYouTubePlayer.ts,SegmentPlayer,VideoCard,Feed,
+YouTubePlayer}.tsx, tests/unit/player-handover.test.ts
+Tests first: a player given up is taken by the next card for the same video, and otherwise destroyed; one that isn't ready,
+has failed or has left the page isn't reused; which clips share a player
+Risk: moving an iframe in the page normally reloads it; swiping back must still resume the earlier clip where it was
+Choices:
+- Players were already lazy (T27a): only the item on screen and its neighbours have one. Nothing changed there.
+- The player's iframe moves from card to card with `moveBefore`, which doesn't reload it. A browser without it keeps a player
+  per card, as before. The other way, one player floating over all cards, would work everywhere but needs the feed's layers
+  rebuilt. That is too much for a rare case: the feed keeps clips of one video apart unless nothing else is left (A16).
+- A clip that shares its player shows its still image while it slides in, and while it slides out once the next clip has taken
+  over. Before, both showed a paused video.
+- Each clip remembers where it was, so swiping back resumes it, also in a later segment.
+Size: about 150 new lines plus 140 of tests, in 9 files, over the limit. Not split, because the parts only work together.
+Checked: the unit tests failed before the change. A throwaway spec (not committed, written after the code) went through three
+clips of one video and back, with and without `moveBefore`: one iframe in total instead of seven, and always the right part
+of the video. It also covered quick back and forth, sound, a pause by tapping, and that Chromium doesn't reload a moved iframe.
+In a full acceptance run 3 specs are red, the same as in run-67: two for A9 (T13, T23) and one for A23 (see Questions for
+human). After it, only a comment in `src` was changed. The screenshots look as before.
+Not checked: the real YouTube player, whether it copes with being moved and how long its jump to the next clip takes; how much
+faster anything is with real videos and images; a real phone, and whether iPhones have `moveBefore`.
+This plan was written down only at the end of the run, because the first attempt to save it was refused.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1792,3 +1817,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-65 | T33d | PASS | - | 1 | - | each viewing records the seconds of the clip played, reaching its end, and each replay, tested only in Chromium with the fake player; three of four specs for C10 pass, the other needs the thumb buttons (T33c); 8 specs are still red in the full acceptance run, down from 11 |
 | run-66 | T33c | PASS | - | 1 | - | clip cards have "Thumbs up" and "Thumbs down" buttons, which are recorded, as is "Watch full video"; events also go out when the page goes to the background; all specs for C10 pass, tested only in Chromium with the fake player; 6 specs are still red in the full acceptance run (T13, T23, T34) |
 | run-67 | T34 | PASS | - | 1 | - | `/stats` compares completion, watch fraction, fast skips and opened full videos per strategy and version, and `/creators` links to it; all specs for C11 and A22 pass; one spec for A23 stays red because it contradicts C10 (see Questions for human), as do two for A9 (T13, T23) |
+| run-68 | T35 | PASS | - | 1 | - | the next image loads early, and neighbouring clips of one video share a player where the browser can move it without a reload; players were already lazy; all specs for A21, C6, C7 and C10 pass, tested only in Chromium with the fake player; the same 3 specs as before are red (A9, A23) |

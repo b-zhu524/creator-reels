@@ -16,8 +16,10 @@ type Props = {
   item: FeedItem;
   /** Whether this is the item on screen. The controls of the others can't be used. */
   isCurrent: boolean;
-  /** Whether this item or the one before or after it is on screen. Only then does it have a player. */
+  /** Whether this item or the one before or after it is on screen. Only then are its player and image loaded early. */
   isNear: boolean;
+  /** Whether another clip of the same video is on screen. This one then waits for that player. */
+  sharesPlayer: boolean;
   /** Whether the user paused this item, or the browser didn't let it play. */
   isPaused: boolean;
   /** Nothing plays while the page is in the background. */
@@ -37,6 +39,7 @@ export function VideoCard({
   item,
   isCurrent,
   isNear,
+  sharesPlayer,
   isPaused,
   isPageVisible,
   onTap,
@@ -65,7 +68,7 @@ export function VideoCard({
           fill
           src={poster}
           alt=""
-          loading={isCurrent ? "eager" : "lazy"}
+          loading={isNear ? "eager" : "lazy"}
           className="object-cover"
         />
       )}
@@ -82,6 +85,7 @@ export function VideoCard({
           videoId={item.videoId}
           segments={item.segments}
           isPlaying={isPlaying}
+          sharesPlayer={sharesPlayer}
           onBlocked={onBlocked}
           onPlayable={setIsPlayable}
           onProgress={onProgress}

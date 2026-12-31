@@ -11,7 +11,7 @@ import { usePageVisible } from "@/components/usePageVisible";
 import { usePauseKey } from "@/components/usePauseKey";
 import { useWatched } from "@/components/useWatched";
 import { VideoCard } from "@/components/VideoCard";
-import { itemKey } from "@/lib/feed-item";
+import { itemKey, sharesPlayer } from "@/lib/feed-item";
 import type { FeedFilter, FeedResponse } from "@/lib/feed-query";
 
 type FeedProps = {
@@ -115,6 +115,7 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
           item={item}
           isCurrent={index === current.index}
           isNear={Math.abs(index - current.index) <= 1}
+          sharesPlayer={sharesPlayer(item, items[current.index])}
           isPaused={index === current.index && current.isPaused}
           isPageVisible={isPageVisible}
           onTap={togglePause}

@@ -15,14 +15,16 @@ type Props = {
   onPlayable: (isPlayable: boolean) => void;
 };
 
+const BEGINNING = { current: 0 };
 const playAgain = (player: Player) => player.seekTo(0, true);
 
 /** Plays a whole YouTube video in a loop. */
 export function YouTubePlayer({ videoId, isPlaying, onBlocked, onPlayable }: Props) {
   const { frame, hasStarted } = useYouTubePlayer({
     videoId,
-    start: 0,
+    startAt: BEGINNING,
     isPlaying,
+    sharesPlayer: false,
     onBlocked,
     onPlayable,
     onEnded: playAgain,

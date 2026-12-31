@@ -1,8 +1,9 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { SoundContext } from "@/components/Sound";
-import { loadYouTubeApi, type Player, PLAYER_STATE } from "@/lib/youtube-api";
+import { canMovePlayers, giveUpPlayer, type OpenPlayer, openPlayer, takePlayer } from "@/lib/player-handover";
+import { loadYouTubeApi, type Player, PLAYER_STATE, type PlayerEvents } from "@/lib/youtube-api";
 
 const PLAYER_VARS = {
   // Browsers only let a video start by itself without sound. `SoundContext` says when it gets some.
@@ -18,10 +19,12 @@ const PLAYER_VARS = {
 
 type Options = {
   videoId: string;
-  /** Where the video starts, in whole seconds. */
-  start: number;
+  /** Where in the video this card's player starts, in seconds, whether it is new or comes from another card. */
+  startAt: RefObject<number>;
   /** Otherwise the player only gets ready, or pauses if it was playing. */
   isPlaying: boolean;
+  /** Whether the item on screen has a player with this video, which moves here when this item's turn comes. */
+  sharesPlayer: boolean;
   /** Called when the browser doesn't let the video play. It should stay the same function. */
   onBlocked: () => void;
   /** Called with false when YouTube can't play the video, and with true when it plays. It should stay the same function. */
@@ -32,7 +35,8 @@ type Options = {
 
 /** Puts a YouTube player into the element that gets the `frame` ref. */
 export function useYouTubePlayer(options: Options) {
-  const { videoId, start, isPlaying, onBlocked, onPlayable, onEnded } = options;
+  const { videoId, startAt, isPlaying, sharesPlayer, onBlocked, onPlayable, onEnded } = options;
+  const isWaiting = sharesPlayer && canMovePlayers();
   const frame = useRef<HTMLDivElement>(null);
   /** Whether the video was told to play, and not to pause since. */
   const shouldPlay = useRef(false);
@@ -60,49 +64,50 @@ export function useYouTubePlayer(options: Options) {
 
   useEffect(() => {
     const parent = frame.current;
-    if (!parent) return;
+    if (!parent || isWaiting) return;
     let isGone = false;
-    let created: Player | undefined;
+    let opened: OpenPlayer | null = null;
     const showPlayer = (isPlayable: boolean) => {
       setHasStarted(isPlayable);
       onPlayable(isPlayable);
     };
-    loadYouTubeApi().then(
-      ({ Player }) => {
-        if (isGone) return;
-        // The API replaces this element, so it can't be one of React's.
-        const placeholder = document.createElement("div");
-        parent.append(placeholder);
-        const player = new Player(placeholder, {
-          videoId,
-          playerVars: { ...PLAYER_VARS, start },
-          events: {
-            onReady: () => {
-              if (!isGone) setPlayer(player);
-            },
-            onStateChange: ({ data }) => {
-              if (data === PLAYER_STATE.PLAYING) showPlayer(true);
-              if (data === PLAYER_STATE.ENDED) onEnded?.(player);
-            },
-            onAutoplayBlocked: () => {
-              // The report can come late, when another video is already on screen.
-              if (shouldPlay.current) onBlocked();
-            },
-            // Hides YouTube's own error screen, which the card's overlay would partly cover.
-            onError: () => showPlayer(false),
-          },
-        });
-        created = player;
+    const events: PlayerEvents = {
+      onReady: () => {
+        if (!isGone && opened) setPlayer(opened.player);
       },
-      // Without a player, the card still has its image and the link to YouTube.
-      () => {},
-    );
+      onStateChange: ({ data }) => {
+        if (data === PLAYER_STATE.PLAYING) showPlayer(true);
+        if (data === PLAYER_STATE.ENDED && opened) onEnded?.(opened.player);
+      },
+      onAutoplayBlocked: () => {
+        // The report can come late, when another video is already on screen.
+        if (shouldPlay.current) onBlocked();
+      },
+      // Hides YouTube's own error screen, which the card's overlay would partly cover.
+      onError: () => showPlayer(false),
+    };
+    opened = takePlayer(parent, videoId, events);
+    if (opened) {
+      opened.player.seekTo(startAt.current, true);
+      setPlayer(opened.player);
+    } else {
+      loadYouTubeApi().then(
+        (api) => {
+          if (isGone) return;
+          const playerVars = { ...PLAYER_VARS, start: Math.floor(startAt.current) };
+          opened = openPlayer(api, parent, { videoId, playerVars, events });
+        },
+        // Without a player, the card still has its image and the link to YouTube.
+        () => {},
+      );
+    }
     return () => {
       isGone = true;
-      created?.destroy();
-      parent.replaceChildren();
+      if (opened) giveUpPlayer(opened);
+      setPlayer(null);
+      setHasStarted(false);
     };
-  }, [videoId, start, onBlocked, onPlayable, onEnded]);
+  }, [videoId, startAt, isWaiting, onBlocked, onPlayable, onEnded]);
 
   return { frame, player, hasStarted };
 }
