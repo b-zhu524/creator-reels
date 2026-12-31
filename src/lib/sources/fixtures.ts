@@ -1,0 +1,38 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+type ChannelList = { items: { id: string }[] };
+
+/** With `SOURCES_MODE=fixture`, sources read `tests/fixtures/` and never use the network. */
+export function isFixtureMode(): boolean {
+  return process.env.SOURCES_MODE === "fixture";
+}
+
+/** Answers a YouTube Data API request the way the API would, errors included. */
+export function youtubeFixture(resource: string, params: Record<string, string>): unknown {
+  switch (resource) {
+    case "channels":
+      return findChannel(readJson("youtube/channels.json"), params);
+    case "playlistItems":
+      return readJson<Record<string, unknown>>("youtube/playlist-items.json")[params.playlistId ?? ""];
+    case "videos": {
+      const videos = readJson<Record<string, unknown>>("youtube/videos.json");
+      return { items: (params.id ?? "").split(",").flatMap((id) => videos[id] ?? []) };
+    }
+    default:
+      throw new Error(`There are no fixtures for "${resource}"`);
+  }
+}
+
+function findChannel(channels: Record<string, ChannelList>, params: Record<string, string>): ChannelList {
+  // YouTube ignores upper and lower case in handles.
+  const handle = params.forHandle?.toLowerCase();
+  const found = Object.entries(channels).find(([key, { items }]) =>
+    handle ? key.toLowerCase() === handle : items.some(({ id }) => id === params.id),
+  );
+  return found?.[1] ?? { items: [] };
+}
+
+function readJson<T>(file: string): T {
+  return JSON.parse(readFileSync(join(process.cwd(), "tests/fixtures", file), "utf8")) as T;
+}

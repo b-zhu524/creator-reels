@@ -764,6 +764,32 @@ Note for T11: YouTube gives `P0D` (0 seconds here) for a video that is live or u
 `classifyVideo` would call it a Short. With an API key, skip videos whose length is 0 or null; a later
 sync picks them up once they have one.
 
+### T11 (run-24)
+Goal: the YouTube Data API source: resolve a handle, URL or ID to a channel, and list its latest videos
+with length and full description (the source half of A2, A4, A7 and A10)
+Files: src/lib/sources/{channel-ref,youtube,fixtures}.ts, tests/unit/{channel-ref,youtube}.test.ts
+Tests first: every input form in A2 and lookalike hosts; fixture channels and videos; the requests sent
+in live mode, against a stubbed `fetch`; API errors; live and upcoming videos left out
+Risk: the API key is part of the request URL, so no error message may contain that URL
+Size: about 350 lines, over the limit. Half of it is tests, and the source files make little sense
+apart, so not split.
+Choices:
+- A sync lists a channel's latest 50 uploads. That is one page, so 2 units of API quota per creator.
+  Older videos never show up; that needs paging, which SPEC doesn't ask for.
+- Old `/c/name` and `/user/name` URLs are rejected, because A2 lists only handles, `/channel/` URLs and IDs.
+- Live and upcoming videos are left out until they have a length (see T10).
+- Fixture mode answers at the level of one API request, so the real parsing and error handling run in tests.
+Not checked: the real API, because there is no key here and tests may not use the network. The requests
+were only checked against a stubbed `fetch`. Also not checked: loading these files in plain Node, because
+that command wasn't approved. The specs that run `pnpm sync` cover it from T14 on.
+Note for T12: `parseChannelRef` tells a channel ID from a handle, which RSS can't look up. Add the RSS
+fixtures to `fixtures.ts`. Both functions in `youtube.ts` throw if there is no API key, so the caller chooses.
+Note for T14: save the channel from `resolveChannel` before calling `listVideos`, because A10 wants its
+name even if the list fails. YouTube may also answer "playlist not found" for a channel without any
+uploads, which then shows as a failed sync.
+Note for T21: the messages from `resolveChannel` are written to be shown in the form, except network
+failures, which only say something like "fetch failed".
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -792,3 +818,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-21 | T9a | PASS | env-tooling | 2 | - | T9 split; schema, first migration and opening the database; the first check.sh failed only on types Next had generated for a temporary route, and a rebuild cleared them |
 | run-22 | T9b | PASS | - | 1 | - | `getDb` seeds a new database once from `CREATORS_FILE`; a bad file is an error and seeds nothing; A1 stays red until `/creators` exists (T21) |
 | run-23 | T10 | PASS | - | 1 | - | `parseIsoDuration` and `classifyVideo` with unit tests; no acceptance spec run, since A7 needs sync (T14) |
+| run-24 | T11 | PASS | - | 1 | - | resolves channels and lists their latest 50 videos, tested on fixtures and a stubbed `fetch`, not the real API; no acceptance spec run, since they need sync (T14) and `/creators` (T21) |
