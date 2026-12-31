@@ -949,6 +949,21 @@ Checked: the C1 and C4 specs still pass, since `queue.ts` changed.
 Note for T20b: `evaluate` and `parseGolden` already load in plain Node, with the flags `pnpm sync` uses. Don't
 record scores of the sample file in `results.tsv`. The 30% holdout is for "later" in §5, so it isn't built.
 
+### T20b (run-33)
+Goal: `pnpm eval:clips --strategy <name>` prints the T20a numbers and appends to `eval/results.tsv` (CLIPPING.md §5)
+Files: scripts/eval-clips.ts, src/lib/condense/strategies/index.ts, package.json, tests/unit/eval-clips.test.ts
+Tests first: the printed numbers; the header once and a row per run; the commit, also with uncommitted changes;
+an unknown strategy, no strategy and no golden set, none of which may write a row
+Risk: a score recorded under a commit that doesn't contain the code that earned it
+Choices:
+- `--strategy` is required, so a row never depends on what `CLIP_STRATEGY` happens to be.
+- The commit gets `-dirty` if `src/` or the golden set has uncommitted changes. Other files don't count, or
+  every second run would be dirty because of `results.tsv` itself.
+- `results.tsv` has only the four columns §5 names. The other numbers are printed, not saved.
+- `eval/results.tsv` isn't created yet, since there are no real scores before H1.
+Checked: the C1 spec still passes, since the registry changed. The real command was only run up to its two errors
+(no golden set, unknown strategy); full runs were on the sample file, in the tests' throwaway repositories.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -986,3 +1001,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-30 | T18 | PASS | - | 1 | - | `heuristic` v1 clips the 3 longest usable chapters, or fixed positions without them; its output on the YouTube fixtures matches the C2 and C3 specs, which were not run, since they need sync (T19) |
 | run-31 | T19 | PASS | - | 1 | - | sync now condenses the queue with the strategy `CLIP_STRATEGY` names, up to the cap, and `--force` works; all specs for C1–C5, C8, A6 and A7 pass; 3 specs for A8 and A10 stay red until `/creators` exists (T21, T22, T22b) |
 | run-32 | T20a | PASS | - | 1 | - | T20 split; `evaluate` scores a strategy against a golden file, and gives the heuristic 0.549 on the made-up sample, as worked out by hand; no spec covers the eval, but C1 and C4 still pass; three scoring questions logged |
+| run-33 | T20b | PASS | - | 1 | - | `pnpm eval:clips --strategy <name>` prints the scores and adds a row to `eval/results.tsv`; tested on the sample file, since the real golden set doesn't exist yet (H1); no spec covers the eval, but C1 still passes |
