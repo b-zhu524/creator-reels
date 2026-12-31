@@ -259,6 +259,7 @@ _(one line per new runtime dependency + why)_
 - `next`, `react`, `react-dom` (T1): the app framework named in the AGENTS.md stack.
 - `drizzle-orm`, `better-sqlite3` (T9a): the ORM named in the AGENTS.md stack, and the SQLite driver it
   needs, because its stable version has no adapter for Node's built-in `node:sqlite`.
+- `yaml` (T9b): reads `creators.yaml`, because Node has no YAML parser of its own.
 
 ## Plans
 _(one block per run, see program.md step 3)_
@@ -734,6 +735,23 @@ Note for T13 and T23: `videos` has no column yet for a pasted video's original U
 Note for T14: `src/lib/db/index.ts` has no local imports, so Node can run it without a build step.
 Note for T15: give `clips.segmentsJson` its type with `.$type<Segment[]>()`. That needs no migration.
 
+### T9b (run-22)
+Goal: `getDb` seeds the creators from `CREATORS_FILE` the first time a database is used, and never again.
+Files: src/lib/db/{seed.ts,index.ts}, tests/unit/{seed,db}.test.ts, tsconfig.json, package.json
+Tests first: file order; an emptied list stays empty; an empty list counts as seeded; a bad or missing
+file seeds nothing and is tried again; several processes seed a new database once
+Risk: `index.ts` gets its first local import, and `pnpm sync` must still run it in Node without a build
+Choices:
+- `PRAGMA user_version = 1` marks a seeded database, set in the same transaction as the rows.
+- A missing or malformed file is an error that names the file, not an empty list. Otherwise a typo in
+  `CREATORS_FILE` would mark the database as seeded with nobody in it.
+- Local imports in `src/lib/db` are relative and end in `.ts`, because Node needs that. TypeScript allows
+  it with `allowImportingTsExtensions`.
+Also checked: a production server with a temporary route (not committed) created a new database and
+seeded it from `creators.yaml`. A1 stays red until `/creators` exists (T21).
+Note for T14: this replaces T9a's note about `index.ts` having no local imports. Node still runs it, and
+`scripts/sync.ts` should call `getDb()`, which seeds, instead of `openDatabase`.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -760,3 +778,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-19 | T7b | PASS | - | 1 | - | A16–A20 specs written, 16 red as expected until the features exist; checked against a throwaway stub app and 36 deliberate bugs |
 | run-20 | T7c | PASS | - | 1 | - | A21–A23 specs written, 6 red as expected until the features exist; every spec now fails on console errors; checked against a throwaway stub app and 41 deliberate bugs |
 | run-21 | T9a | PASS | env-tooling | 2 | - | T9 split; schema, first migration and opening the database; the first check.sh failed only on types Next had generated for a temporary route, and a rebuild cleared them |
+| run-22 | T9b | PASS | - | 1 | - | `getDb` seeds a new database once from `CREATORS_FILE`; a bad file is an error and seeds nothing; A1 stays red until `/creators` exists (T21) |

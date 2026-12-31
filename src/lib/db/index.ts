@@ -3,6 +3,8 @@ import { dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import { type BetterSQLite3Database, drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+// Node runs this file without a build step in `pnpm sync`, so local imports need their full path.
+import { seedCreators } from "./seed.ts";
 
 export type Db = BetterSQLite3Database & { $client: Database.Database };
 
@@ -45,8 +47,19 @@ function prepare(db: Db): void {
 // Kept on globalThis, because `next dev` reloads this module on every change.
 const cache = globalThis as { creatorReelsDb?: Db };
 
-/** The app's database, opened on first use so that DATABASE_PATH is read at runtime. */
+/** The app's database, opened and seeded on first use so that its settings are read at runtime. */
 export function getDb(): Db {
-  cache.creatorReelsDb ??= openDatabase(process.env.DATABASE_PATH || "data/app.db");
+  cache.creatorReelsDb ??= openSeededDatabase();
   return cache.creatorReelsDb;
+}
+
+function openSeededDatabase(): Db {
+  const db = openDatabase(process.env.DATABASE_PATH || "data/app.db");
+  try {
+    seedCreators(db, process.env.CREATORS_FILE || "creators.yaml");
+  } catch (error) {
+    db.$client.close();
+    throw error;
+  }
+  return db;
 }

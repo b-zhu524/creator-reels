@@ -71,12 +71,13 @@ describe("openDatabase", () => {
   });
 });
 
-test("getDb opens DATABASE_PATH once", () => {
+test("getDb opens DATABASE_PATH once, seeded from creators.yaml by default", () => {
   vi.stubEnv("DATABASE_PATH", path);
   const db = getDb();
   opened.push(db);
   expect(db.$client.name).toBe(path);
   expect(getDb()).toBe(db);
+  expect(db.select().from(creators).all()).not.toEqual([]);
 });
 
 describe("schema", () => {
