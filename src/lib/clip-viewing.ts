@@ -3,9 +3,13 @@ import type { ClipEvent } from "./clip-events.ts";
 /** Swiping away sooner than this is a fast skip. */
 const FAST_SKIP_MS = 2000;
 
+/** What the user can tell us about a clip with its buttons and its link to the full video. */
+export type ClipFeedback = Extract<ClipEvent["event"], "open_full" | "thumb_up" | "thumb_down">;
+
 /** One stretch of time that a clip is the item on screen. */
 export type ClipViewing = {
   clipId: number;
+  addFeedback: (feedback: ClipFeedback) => void;
   /** Adds seconds of the clip that have just been played, and whether the clip has reached its end with them. */
   addProgress: (seconds: number, isRoundOver: boolean) => void;
   /** Ends the viewing with a move to another item. */
@@ -29,6 +33,7 @@ export function startViewing(clipId: number, record: (event: ClipEvent) => void)
   add("impression");
   return {
     clipId,
+    addFeedback: (feedback) => add(feedback),
     addProgress: (seconds, isRoundOver) => {
       played += seconds;
       if (isAtEnd && seconds > 0) {

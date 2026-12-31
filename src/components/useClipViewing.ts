@@ -10,7 +10,8 @@ const queue = new ClipEventQueue();
 
 /**
  * Records how the user views the clips that come on screen. `item` is the one on screen now.
- * Returns the function to call when that clip has played on. It always stays the same.
+ * Returns the functions to call when that clip has played on, and when the user has used its buttons
+ * or its link. They always stay the same.
  */
 export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolean) {
   /** Null while no clip is on screen. */
@@ -48,7 +49,16 @@ export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolea
     };
   }, []);
 
-  return useCallback<ClipViewing["addProgress"]>((seconds, isRoundOver) => {
+  useEffect(() => {
+    // A phone can stop the queue's timer in the background, which is where "Watch full video" puts the page.
+    if (!isPageVisible) void queue.send();
+  }, [isPageVisible]);
+
+  const addProgress = useCallback<ClipViewing["addProgress"]>((seconds, isRoundOver) => {
     viewing.current?.addProgress(seconds, isRoundOver);
   }, []);
+  const addFeedback = useCallback<ClipViewing["addFeedback"]>((feedback) => {
+    viewing.current?.addFeedback(feedback);
+  }, []);
+  return { addProgress, addFeedback };
 }

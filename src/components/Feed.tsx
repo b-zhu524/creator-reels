@@ -80,7 +80,7 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
   useFeedSteps(scroller);
   usePauseKey(togglePause);
   useWatched(items[current.index]);
-  const addProgress = useClipViewing(items[current.index], isPageVisible);
+  const { addProgress, addFeedback } = useClipViewing(items[current.index], isPageVisible);
 
   useEffect(() => {
     const root = scroller.current;
@@ -120,6 +120,7 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
           onTap={togglePause}
           onBlocked={pause}
           onProgress={addProgress}
+          onFeedback={addFeedback}
         />
       ))}
       {/* A new one for each page. The browser would keep the old one on screen and so skip the new items. */}

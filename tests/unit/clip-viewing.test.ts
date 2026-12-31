@@ -53,6 +53,19 @@ test("the seconds played are never negative, because the server would refuse the
   expect(events[1]?.valueSec).toBe(0);
 });
 
+test("feedback is recorded when it is given, and doesn't end the viewing", () => {
+  const { events, viewing } = view();
+  vi.advanceTimersByTime(500);
+  viewing.addFeedback("thumb_up");
+  viewing.addFeedback("open_full");
+  expect(events.slice(1)).toEqual([
+    { clipId: 7, event: "thumb_up", valueSec: null, at: START + 500 },
+    { clipId: 7, event: "open_full", valueSec: null, at: START + 500 },
+  ]);
+  viewing.leave();
+  expect(names(events)).toEqual(["impression", "thumb_up", "open_full", "watch"]);
+});
+
 test("a clip is complete once, and loops each time it plays again after its end", () => {
   const { events, viewing } = view();
   viewing.addProgress(3, true);

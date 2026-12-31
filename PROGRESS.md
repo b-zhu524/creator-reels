@@ -1577,6 +1577,27 @@ Note for later runs: `pnpm exec playwright test --project=mobile --fully-paralle
 minutes. Each test has its own server and database, so they don't disturb each other.
 Note for T33c: the buttons and the link need `record` of the current viewing, which `useClipViewing` keeps to itself so far.
 
+### T33c (run-66)
+Goal: "Thumbs up" and "Thumbs down" on clip cards; record them and `open_full` in the current viewing (rest of C10, A23)
+Files: src/lib/{clip-viewing,clip-event-queue}.ts, src/components/{ThumbButtons,VideoCard,Feed}.tsx,
+src/components/useClipViewing.ts, tests/unit/{clip-viewing,clip-event-queue}.test.ts
+Tests first: feedback is recorded with its time and doesn't end the viewing; a batch can go out at once, is kept if that
+fails, and an empty one isn't sent
+Risk: "Watch full video" puts the page in the background, where a phone can stop the 5-second timer
+Choices:
+- The last thumb tapped stays filled. Tapping it again records nothing, so a double tap doesn't count twice, and a rating
+  can be changed but not taken back. Changing it records the other event too, so for each clip the latest one counts.
+- The filled thumb is forgotten on a reload or when a filter is used. Showing it again would need the feed to send ratings.
+- When the page goes to the background, waiting events go out at once. The viewing still doesn't end there (see T33b's
+  question), so this doesn't save its `watch`.
+Size: about 75 new lines plus 30 of tests, in 8 files.
+Checked: both new unit tests failed before the change. All specs for C10 pass, and so does the one for A23 that needed the
+buttons. A throwaway spec (not committed, written after the code) covered a double tap, a changed rating, that a tap on a
+thumb doesn't pause the video, and that `open_full` arrives within 1.5s of a faked move to the background. In a full
+acceptance run 75 specs pass and 6 are red: A9 (T13, T23), and C11, one for A22 and one for A23 (`/stats`, T34).
+Screenshots of the buttons at 390x844 and 320x568 look right. `pnpm screens` still fails on `/stats` (T34).
+Not checked: the real YouTube player, a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1744,3 +1765,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-63 | T33a | PASS | - | 1 | - | T33 split; `POST /api/clip-events` saves a batch of events with strategy, version and length from the clip, tested only with unit tests; all four specs for C10 stay red until the feed sends events (T33b, T33c) |
 | run-64 | T33b | PASS | - | 1 | - | T33b split; the feed sends events in batches, with `impression` and `skip_fast` so far, checked in Chromium with a throwaway spec; all four specs for C10 stay red until `watch`, `complete` and `loop` (T33d) and the buttons (T33c) exist |
 | run-65 | T33d | PASS | - | 1 | - | each viewing records the seconds of the clip played, reaching its end, and each replay, tested only in Chromium with the fake player; three of four specs for C10 pass, the other needs the thumb buttons (T33c); 8 specs are still red in the full acceptance run, down from 11 |
+| run-66 | T33c | PASS | - | 1 | - | clip cards have "Thumbs up" and "Thumbs down" buttons, which are recorded, as is "Watch full video"; events also go out when the page goes to the background; all specs for C10 pass, tested only in Chromium with the fake player; 6 specs are still red in the full acceptance run (T13, T23, T34) |

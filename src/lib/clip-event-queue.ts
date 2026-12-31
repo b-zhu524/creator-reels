@@ -19,9 +19,10 @@ export class ClipEventQueue {
     if (batch.length > 0) navigator.sendBeacon(ENDPOINT, JSON.stringify(batch));
   }
 
-  private async send(): Promise<void> {
+  /** Sends what there is without waiting for more. */
+  async send(): Promise<void> {
     const batch = this.take();
-    if (!(await isHandled(batch))) {
+    if (batch.length > 0 && !(await isHandled(batch))) {
       // Goes out with the next event. Until then, a server that is down gets no more requests.
       this.events.unshift(...batch);
     }

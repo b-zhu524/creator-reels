@@ -2,8 +2,10 @@ import Image from "next/image";
 import { useId, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { SegmentPlayer } from "@/components/SegmentPlayer";
+import { ThumbButtons } from "@/components/ThumbButtons";
 import { isOnControl } from "@/components/usePauseKey";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
+import type { ClipFeedback } from "@/lib/clip-viewing";
 import type { FeedItem } from "@/lib/feed-item";
 import { originalLink, posterUrl } from "@/lib/original";
 
@@ -26,6 +28,8 @@ type Props = {
   onBlocked: () => void;
   /** Called while a clip plays, as described in `SegmentPlayer`. It should stay the same function. */
   onProgress: (seconds: number, isRoundOver: boolean) => void;
+  /** Called when the user rates a clip or opens its full video. */
+  onFeedback: (feedback: ClipFeedback) => void;
 };
 
 /** One screen of the feed. */
@@ -38,6 +42,7 @@ export function VideoCard({
   onTap,
   onBlocked,
   onProgress,
+  onFeedback,
 }: Props) {
   const titleId = useId();
   /** False once YouTube has reported that it can't play the video. */
@@ -83,7 +88,7 @@ export function VideoCard({
         />
       )}
       {isPaused && isPlayable && <PausedIcon />}
-      <Overlay item={item} titleId={titleId} isPlayable={isPlayable} />
+      <Overlay item={item} titleId={titleId} isPlayable={isPlayable} onFeedback={onFeedback} />
     </article>
   );
 }
@@ -101,9 +106,9 @@ function PausedIcon() {
   );
 }
 
-type OverlayProps = { item: FeedItem; titleId: string; isPlayable: boolean };
+type OverlayProps = Pick<Props, "item" | "onFeedback"> & { titleId: string; isPlayable: boolean };
 
-function Overlay({ item, titleId, isPlayable }: OverlayProps) {
+function Overlay({ item, titleId, isPlayable, onFeedback }: OverlayProps) {
   const { creator, publishedAt } = item;
   const link = originalLink(item);
   const posted = new Date(publishedAt);
@@ -134,16 +139,22 @@ function Overlay({ item, titleId, isPlayable }: OverlayProps) {
           This video can’t be played here.
         </p>
       )}
-      {link && (
-        <a
-          href={link.href}
-          target="_blank"
-          rel="noopener"
-          className="flex h-11 items-center rounded-full bg-white/15 px-5 text-sm font-semibold backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white active:bg-white/30"
-        >
-          {link.label}
-        </a>
-      )}
+      <div className="flex items-center gap-3">
+        {link && (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener"
+            onClick={() => {
+              if (item.kind === "clip") onFeedback("open_full");
+            }}
+            className="flex h-11 items-center rounded-full bg-white/15 px-5 text-sm font-semibold backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white active:bg-white/30"
+          >
+            {link.label}
+          </a>
+        )}
+        {item.kind === "clip" && <ThumbButtons onChoose={onFeedback} />}
+      </div>
     </div>
   );
 }

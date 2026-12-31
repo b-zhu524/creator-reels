@@ -65,6 +65,20 @@ test("doesn't send a refused batch again", async () => {
   expect(posted()).toEqual([[1], [2]]);
 });
 
+test("can send a batch without waiting, and keeps it if that fails", async () => {
+  await queue.send();
+  expect(posted()).toEqual([]);
+
+  post.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  queue.add(event(1));
+  await queue.send();
+  expect(posted()).toEqual([[1]]);
+  await queue.send();
+  expect(posted()).toEqual([[1], [1]]);
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(posted()).toHaveLength(2);
+});
+
 test("sends what is left at once when the page is left, and only once", async () => {
   queue.sendBeforeLeaving();
   expect(beaconed()).toEqual([]);
