@@ -30,7 +30,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T15 `condense/types.ts` (Segment, Reel, ClipStrategy, VideoSignals, TranscriptProvider no-op) exactly as CLIPPING.md §1
 - [x] T16 `condense/signals.ts`: chapter parser (handles `0:00`, `00:00`, `1:02:03`, `[0:00]`, `0:00 - Title`; needs ≥2 chapters starting at 0:00) + unit tests
 - [x] T17 `condense/validate.ts`: clamp, merge overlaps, drop <5s, total 20–90s, preserve array order; never throws; unit tests (C4)
-- [ ] T18 `strategies/heuristic.ts` v1: chapter path + no-chapter path; unit tests for every rule in CLIPPING.md §2 (C2, C3)
+- [x] T18 `strategies/heuristic.ts` v1: chapter path + no-chapter path; unit tests for every rule in CLIPPING.md §2 (C2, C3)
 - [ ] T19 Strategy registry (`CLIP_STRATEGY`, default `heuristic`) + wire into sync: version-skip, `--force`, per-sync cap, failed status (C1, C5, C8)
 - [ ] T20 `eval/` harness: `pnpm eval:clips --strategy <name>` computes hit rate, coverage, boundary error, score (CLIPPING.md §5); appends to `eval/results.tsv`; ships with a 3-video SAMPLE golden file for its own tests (real golden set is human-made)
 - [ ] REVIEW backend: T9–T20 (sources, sync, condenser), see program-review.md

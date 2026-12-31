@@ -881,6 +881,24 @@ Choices:
 Note for T19: `validateReels` handles junk, but not a `generate` that throws or rejects. Catch that in the
 caller, and mark the video `failed` if no reels are left. It doesn't enforce `maxReels` either.
 
+### T18 (run-30)
+Goal: `heuristic` strategy v1, with the chapter path and the no-chapter path (C2, C3)
+Files: src/lib/condense/strategies/heuristic.ts, tests/unit/heuristic.test.ts
+Tests first: dropped titles; the 20s limit; the 3 longest and ties; lead-in; a clip that ends with its chapter;
+video-time order; the 6 min limit; the 20%, 50% and 75% windows
+Risk: chapters listed after the video's end; a list where no chapter is usable
+Choices:
+- Chapters that start at or after the video's end are dropped before the others get their ends.
+- "No usable chapters" is read as: fewer than 2 chapters, or none left after the drop rules. Both take the
+  no-chapter path. One usable chapter out of several gives one reel.
+- The title pattern and the 20s minimum are used as written (the defaults under Questions, run-12).
+- `maxReels` can lower the number of reels, but never raise it above 3.
+- Times aren't rounded, so a start can be a fraction of a second.
+Size: about 230 lines, over the limit. More than two thirds of it is tests, so not split.
+Checked: on the YouTube fixtures, the clips have the titles and times that the C2 and C3 specs expect. The specs
+themselves can't pass before sync uses the strategy (T19).
+Note for T29: `&t=` needs whole seconds, so round the first segment's start down there.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -915,3 +933,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-27 | T15 | PASS | - | 1 | - | condenser contract from CLIPPING.md §1, a no-op `TranscriptProvider`, and `clips.segmentsJson` typed as `Segment[]` without a migration; both A6 specs still pass |
 | run-28 | T16 | PASS | - | 1 | - | `parseChapters` reads the chapter list in a description, tested on the condenser fixtures and made-up lines; no acceptance spec run, since C2 and C3 need the strategy (T18) and sync (T19) |
 | run-29 | T17 | PASS | - | 1 | - | `validateReels` turns any strategy output into reels that meet C4, tested on made-up reels and a throwaway run of 100,000 random ones; no acceptance spec run, since C4 needs the strategy (T18) and sync (T19) |
+| run-30 | T18 | PASS | - | 1 | - | `heuristic` v1 clips the 3 longest usable chapters, or fixed positions without them; its output on the YouTube fixtures matches the C2 and C3 specs, which were not run, since they need sync (T19) |
