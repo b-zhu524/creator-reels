@@ -1334,6 +1334,26 @@ Not checked: browsers other than Chromium. Safari may keep its scroll position d
 Note for T32: `Feed` reads `firstPage` only when it is created, and `fetchPage` sends only the cursor. A filter needs a
 new `key` on the part that holds the pages, and its parameters in `fetchPage`.
 
+### T32a (run-54)
+Goal: an item that was on screen for 2 seconds in a row is saved as watched, and shows "Watched" (first half of A18)
+Files: src/lib/watched.ts, src/app/api/watched/route.ts, src/components/{useWatched.ts,Feed.tsx,VideoCard.tsx},
+tests/unit/watched.test.ts
+Tests first: a Short is marked; a clip is marked without its video or the video's other clips; unknown items change
+nothing; a body that can't be read is a 400
+Risk: the timer must start again for each item, and must not run while the page is in the background
+Choices:
+- T32 split, because marking and filtering together are well over the size limit. The switch and the chips are T32b.
+- A paused video counts as well, since CONTRACT.md only asks for time on screen. Time in the background doesn't count.
+- The "Watched" mark appears the next time the feed is loaded, not in the middle of the video that is playing.
+- If saving fails, nothing is shown. The item is saved the next time it has been on screen for 2 seconds.
+Size: about 75 new lines plus 90 of tests, in 6 files.
+Checked: all specs for A3, A5, A11–A17, A20, A21, C6, C7 and C9 pass, and one of four for A18. The other three need the
+switch (T32b). A throwaway spec (not committed) covered the page being in the background, and took a screenshot of the
+mark. `pnpm screens` still fails on `/stats` until T34.
+Not checked: browsers other than Chromium, and a failed save.
+Note for T32b: `useWatched` starts its timer again whenever the item object on screen changes, so also after a filter
+loads the feed again. The note for T32 under T31 still applies.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1437,3 +1457,4 @@ Open questions this settles:
 | run-51 | T30b | PASS | - | 1 | - | T30b split; a tap or Space pauses the video on screen and resumes it where it stopped, and the next one plays anyway; two of four specs for A14 pass, the others need the sound button, which is now T30c |
 | run-52 | T30c | PASS | - | 1 | - | one button turns the sound of every video on or off, and the choice survives a reload, where the first video still starts muted; all specs for A14 pass, tested only in Chromium with the fake player |
 | run-53 | T31 | PASS | - | 1 | - | the next 10 items load ahead of time, a last screen says "You're all caught up" or offers to try again, and `/` without creators links to `/creators`; all specs for A16, A17 and A20 pass, tested only in Chromium |
+| run-54 | T32a | PASS | - | 1 | - | T32 split; an item on screen for 2 seconds in a row is saved as watched and has a "Watched" mark from the next load on; one of four specs for A18 passes, the others need the "Hide watched" switch, which is now T32b |

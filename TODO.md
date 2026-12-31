@@ -57,7 +57,8 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T30b (split from T30) Tap and Space pause and resume the video on screen; the next one plays anyway (A14)
 - [x] T30c (split from T30b) One sound button for every video, with the choice remembered (A14)
 - [x] T31 Infinite scroll prefetch + caught-up (A17); empty state (A20)
-- [ ] T32 Watched marking (shorts and clips) + Hide watched (A18); creator filter chips (A19)
+- [x] T32a (split from T32) Watched marking: an item on screen for 2 seconds is saved as watched and shows "Watched" (first half of A18)
+- [ ] T32b (split from T32) "Hide watched" switch (A18) and creator filter chips (A19)
 - [ ] REVIEW feed: T21–T32 (creators UI, feed, segment player)
 
 ## Phase 5b: Feedback

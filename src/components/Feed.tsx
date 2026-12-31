@@ -6,6 +6,7 @@ import { SoundButton, SoundContext, useSound } from "@/components/Sound";
 import { useFeedPages } from "@/components/useFeedPages";
 import { useFeedSteps } from "@/components/useFeedSteps";
 import { usePauseKey } from "@/components/usePauseKey";
+import { useWatched } from "@/components/useWatched";
 import { VideoCard } from "@/components/VideoCard";
 import { itemKey } from "@/lib/feed-item";
 import type { FeedResponse } from "@/lib/feed-query";
@@ -27,6 +28,7 @@ export function Feed({ firstPage }: { firstPage: FeedResponse }) {
   const { isOn: hasSound, toggle: toggleSound, restore: restoreSound } = useSound();
   useFeedSteps(scroller);
   usePauseKey(togglePause);
+  useWatched(items[current.index]);
 
   useEffect(() => {
     const root = scroller.current;

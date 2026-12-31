@@ -82,9 +82,12 @@ function Overlay({ item, titleId }: { item: FeedItem; titleId: string }) {
         <Avatar name={creator.name} url={creator.avatarUrl} size={40} />
         <div className="min-w-0">
           <p className="truncate font-semibold">{creator.name}</p>
-          <time dateTime={posted.toISOString()} className="block text-sm text-neutral-200">
-            {POST_DATE.format(posted)}
-          </time>
+          <p className="flex items-center gap-2 text-sm text-neutral-200">
+            <time dateTime={posted.toISOString()}>{POST_DATE.format(posted)}</time>
+            {item.watched && (
+              <span className="rounded-md bg-white/15 px-1.5 text-xs leading-5 font-medium">Watched</span>
+            )}
+          </p>
         </div>
       </div>
       {item.kind === "clip" && (
