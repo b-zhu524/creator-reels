@@ -317,6 +317,24 @@ _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
   replaces the earlier YouTube-only scoping; A9 must be green by the end. Every task
   still ends with its own commit.
 
+- **2026-12-31: TikTok and Instagram facts, checked on the live docs and APIs** (by the session that runs the loop, for
+  F20, T27b and T39; one public example post per platform was tried).
+  - TikTok oEmbed (`https://www.tiktok.com/oembed?url=...`): 200, with `html`, `embed_product_id` (the post ID), `width` and
+    `height`, but **no title, author or thumbnail**. The fixture is richer than the real answer.
+  - TikTok calls that embed "to be deprecated" and recommends its Embed Player: an iframe at
+    `https://www.tiktok.com/player/v1/<post id>`, with parameters such as `autoplay`, `loop`, `controls`, `description`,
+    `music_info`, `rel` (all 0 or 1). It is controlled with `postMessage`; every message is
+    `{"x-tiktok-player": true, type, value}`. To the player: `play`, `pause`, `mute`, `unMute`, `seekTo` (seconds). From it:
+    `onPlayerReady`, `onStateChange` (-1 init, 0 ended, 1 playing, 2 paused, 3 buffering), `onCurrentTime`, `onMute`,
+    `onPlayerError` (`{errorCode, errorType}`, 1001 = no such video). Docs: developers.tiktok.com/doc/embed-player
+  - Instagram oEmbed (`https://graph.facebook.com/instagram_oembed?url=...`): **200 without any access token**, and the docs
+    list no token among the requirements. It has `html`, `width` and provider fields, but **no title, author or thumbnail**.
+    The `html` is a blockquote that `https://www.instagram.com/embed.js` turns into the post. The docs describe no way to
+    play, pause or mute it from the page. Documented URLs: `/p/<code>/` and `/reel/<code>/`. Limit: 1,000 requests an hour.
+    Meta forbids keeping the endpoint's metadata or content for anything but showing the post.
+    Docs: developers.facebook.com/docs/instagram-platform/oembed
+  - Not checked: whether TikTok's oEmbed answers short links (T39). Its docs don't mention them, so don't assume it.
+
 ## Dependency notes
 _(one line per new runtime dependency + why)_
 - `next`, `react`, `react-dom` (T1): the app framework named in the AGENTS.md stack.
