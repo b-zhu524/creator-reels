@@ -1696,6 +1696,30 @@ Files: TODO.md, PROGRESS.md
 Checks: `check.sh`, `loop-stats.sh`, `pnpm screens`, every acceptance spec, and the frozen paths since T7c
 Risk: repeating what the two earlier reviews settled; reporting problems that only look real, so suspected bugs are tried first
 
+### F12 (run-78)
+Goal: a card says when YouTube's player script can't be loaded, and a tap or Space tries again (A13, A15)
+Files: src/lib/youtube-api.ts, src/components/{useYouTubeApi,useYouTubePlayer}.ts, src/components/{SegmentPlayer,
+YouTubePlayer,VideoCard}.tsx, tests/unit/youtube-api.test.ts
+Tests first: a script that never gets ready counts as failed after a while; one that got ready too late is used by the next
+try; a half-loaded one is started over
+Risk: a neighbour's failure must not pause the item on screen; a player taken over from another card must not be made anew
+Choices:
+- A failure pauses the item like a blocked autoplay (F8), so the play icon shows and the next tap or Space tries again. Nothing
+  is retried by itself while the item stays on screen. The items next to it fail silently, and try again when their turn comes.
+- A script that isn't ready after 10 seconds counts as failed, because it loads a second script and doesn't report if that one
+  fails. On a very slow connection the message can thus appear too early. If the script still arrives, the next tap uses it.
+- Retries add `?retry=<n>` to the script's address. With the same address, Chromium waited for the first request, which hung,
+  and sent no new one. That YouTube ignores the parameter is assumed, not tried.
+- Loading moved out of `useYouTubePlayer` into its own hook, as REVIEW final asked.
+Size: about 100 new lines plus 50 of tests, in 7 files, over the limit of 5; three of them only pass the reason on.
+Checked: the unit tests failed before the change, apart from the one for the address, which was added with its fix. A throwaway
+spec (not committed, written after the code) covered a blocked script on a Short: the message, a tap and Space that fail
+again, one that works, and moving to the next item and back. It also covered a script that hangs, on a clip. In a full acceptance
+run the same 3 specs as before are red: two for A9 (T13, T23) and one for A23 (see Questions for human). The message is
+readable at 390x844.
+Not checked: YouTube's real script, including what a half-loaded one leaves behind (used from memory); a real ad blocker, a real
+phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1926,3 +1950,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-69 | T36 | PASS | - | 1 | - | the app has an icon, whose absence logged a 404 in real browsers; the focus is no longer lost after "Add creator", "Remove" and "Try again", and a creator chip reached with Tab is fully visible; only throwaway specs covered this, in Chromium with the fake player; all specs for A22 and three of four for A23 pass, the other contradicts C10 (see Questions for human), and two for A9 are red (T13, T23) |
 | run-70 | T37 | PASS | - | 1 | - | README.md covers setup, the YouTube key, adding creators, cron and labelling the golden set, with a tested command that drafts its lines; the API key steps are from memory, and cron and a fresh clone were not tried |
 | run-77 | REVIEW final | PASS | - | 1 | - | 6 findings, filed as F12–F17; the worst is that a card stays dead without a message if YouTube's player script can't be loaded; 78 specs pass, and the 3 red ones are known: two for A9 (T13, T23) and one for A23 that contradicts C10; nothing has been tried with the real YouTube or a phone yet |
+| run-78 | F12 | PASS | - | 1 | - | a card whose player script is blocked, or not ready after 10 seconds, says so, and a tap or Space tries again; only a throwaway spec with a faked script covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |

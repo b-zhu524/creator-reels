@@ -1,6 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
+import type { PlayerProblem } from "@/components/useYouTubeApi";
 import { useYouTubePlayer } from "@/components/useYouTubePlayer";
 import type { Player } from "@/lib/youtube-api";
 
@@ -9,24 +10,24 @@ type Props = {
   videoId: string;
   /** Otherwise the player only gets ready, or pauses if it was playing. */
   isPlaying: boolean;
-  /** Called when the browser doesn't let the video play. It should stay the same function. */
+  /** Called when the video should play but can't start. It should stay the same function. */
   onBlocked: () => void;
-  /** Called with false when YouTube can't play the video, and with true when it plays. It should stay the same function. */
-  onPlayable: (isPlayable: boolean) => void;
+  /** Called with why the video can't play, or with null when it can. It should stay the same function. */
+  onProblem: (problem: PlayerProblem | null) => void;
 };
 
 const BEGINNING = { current: 0 };
 const playAgain = (player: Player) => player.seekTo(0, true);
 
 /** Plays a whole YouTube video in a loop. */
-export function YouTubePlayer({ videoId, isPlaying, onBlocked, onPlayable }: Props) {
+export function YouTubePlayer({ videoId, isPlaying, onBlocked, onProblem }: Props) {
   const { frame, hasStarted } = useYouTubePlayer({
     videoId,
     startAt: BEGINNING,
     isPlaying,
     sharesPlayer: false,
     onBlocked,
-    onPlayable,
+    onProblem,
     onEnded: playAgain,
   });
   return <PlayerFrame ref={frame} hasStarted={hasStarted} />;

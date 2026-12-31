@@ -4,6 +4,7 @@ import { Avatar } from "@/components/Avatar";
 import { SegmentPlayer } from "@/components/SegmentPlayer";
 import { ThumbButtons } from "@/components/ThumbButtons";
 import { isOnControl } from "@/components/usePauseKey";
+import type { PlayerProblem } from "@/components/useYouTubeApi";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import type { ClipFeedback } from "@/lib/clip-viewing";
 import type { FeedItem } from "@/lib/feed-item";
@@ -11,6 +12,11 @@ import { originalLink, posterUrl } from "@/lib/original";
 
 // A fixed language and time zone, so that the server and the browser write the same date.
 const POST_DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+const PROBLEM_TEXTS: Record<PlayerProblem, string> = {
+  video: "This video can’t be played here.",
+  player: "Couldn’t load YouTube’s player. Tap or press Space to try again.",
+};
 
 type Props = {
   item: FeedItem;
@@ -48,8 +54,7 @@ export function VideoCard({
   onFeedback,
 }: Props) {
   const titleId = useId();
-  /** False once YouTube has reported that it can't play the video. */
-  const [isPlayable, setIsPlayable] = useState(true);
+  const [problem, setProblem] = useState<PlayerProblem | null>(null);
   const poster = posterUrl(item);
   const isPlaying = isCurrent && !isPaused && isPageVisible;
   return (
@@ -77,7 +82,7 @@ export function VideoCard({
           videoId={item.videoId}
           isPlaying={isPlaying}
           onBlocked={onBlocked}
-          onPlayable={setIsPlayable}
+          onProblem={setProblem}
         />
       )}
       {item.kind === "clip" && isNear && (
@@ -87,12 +92,12 @@ export function VideoCard({
           isPlaying={isPlaying}
           sharesPlayer={sharesPlayer}
           onBlocked={onBlocked}
-          onPlayable={setIsPlayable}
+          onProblem={setProblem}
           onProgress={onProgress}
         />
       )}
-      {isPaused && isPlayable && <PausedIcon />}
-      <Overlay item={item} titleId={titleId} isPlayable={isPlayable} onFeedback={onFeedback} />
+      {isPaused && problem !== "video" && <PausedIcon />}
+      <Overlay item={item} titleId={titleId} problem={problem} onFeedback={onFeedback} />
     </article>
   );
 }
@@ -110,9 +115,9 @@ function PausedIcon() {
   );
 }
 
-type OverlayProps = Pick<Props, "item" | "onFeedback"> & { titleId: string; isPlayable: boolean };
+type OverlayProps = Pick<Props, "item" | "onFeedback"> & { titleId: string; problem: PlayerProblem | null };
 
-function Overlay({ item, titleId, isPlayable, onFeedback }: OverlayProps) {
+function Overlay({ item, titleId, problem, onFeedback }: OverlayProps) {
   const { creator, publishedAt } = item;
   const link = originalLink(item);
   const posted = new Date(publishedAt);
@@ -138,9 +143,9 @@ function Overlay({ item, titleId, isPlayable, onFeedback }: OverlayProps) {
       <h2 id={titleId} className="line-clamp-3 max-w-full text-lg leading-snug font-medium break-words">
         {item.kind === "clip" ? item.title : item.videoTitle}
       </h2>
-      {!isPlayable && (
+      {problem && (
         <p role="alert" className="text-sm font-medium text-red-400">
-          This video can’t be played here.
+          {PROBLEM_TEXTS[problem]}
         </p>
       )}
       <div className="flex items-center gap-3">

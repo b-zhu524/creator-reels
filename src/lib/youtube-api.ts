@@ -37,28 +37,52 @@ export type YouTubeApi = {
   Player: new (element: HTMLElement, options: PlayerOptions) => Player;
 };
 
+/** How long the script may take. It loads a second one, and doesn't tell if that fails. */
+export const LOAD_TIMEOUT_MS = 10_000;
+
 let loading: Promise<YouTubeApi> | undefined;
+let loaded: YouTubeApi | null = null;
+/** How often the script was added to the page. */
+let tries = 0;
 
 /** The API, whose script is added to the page the first time. After a failure, the next call tries again. */
 export function loadYouTubeApi(): Promise<YouTubeApi> {
-  loading ??= addScript().catch((error: unknown) => {
-    loading = undefined;
-    throw error;
-  });
+  loading ??= addScript().then(
+    (api) => (loaded = api),
+    (error: unknown) => {
+      loading = undefined;
+      throw error;
+    },
+  );
   return loading;
 }
 
+/** The API, or null if it hasn't loaded yet. */
+export const loadedYouTubeApi = (): YouTubeApi | null => loaded;
+
 function addScript(): Promise<YouTubeApi> {
-  const page = window as Window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
+  const page = window as Window & { YT?: Partial<YouTubeApi>; onYouTubeIframeAPIReady?: () => void };
+  // An earlier try got ready after its time was up.
+  if (page.YT?.Player) return Promise.resolve(page.YT as YouTubeApi);
+  // The script does nothing if it finds what an unfinished one has left behind.
+  page.YT = undefined;
   return new Promise((resolve, reject) => {
-    // The script calls this function by its name.
-    page.onYouTubeIframeAPIReady = () => resolve(page.YT!);
     const script = document.createElement("script");
-    script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = () => {
+    const fail = () => {
+      clearTimeout(timer);
       script.remove();
       reject(new Error("YouTube's player could not be loaded"));
     };
+    const timer = setTimeout(fail, LOAD_TIMEOUT_MS);
+    // The script calls this function by its name.
+    page.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timer);
+      resolve(page.YT as YouTubeApi);
+    };
+    // With the same address, the browser would wait for an earlier request that hangs instead of sending a new one.
+    script.src = `https://www.youtube.com/iframe_api${tries > 0 ? `?retry=${tries}` : ""}`;
+    tries++;
+    script.onerror = fail;
     document.head.append(script);
   });
 }

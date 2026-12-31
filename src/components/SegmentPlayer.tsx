@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { PlayerProblem } from "@/components/useYouTubeApi";
 import { useYouTubePlayer } from "@/components/useYouTubePlayer";
 import { PlayerFrame } from "@/components/YouTubePlayer";
 import { CHECK_MS, CLIP_START, clipLength, clipTime, followClip } from "@/lib/clip-playback";
@@ -16,10 +17,10 @@ type Props = {
   isPlaying: boolean;
   /** Whether the item on screen is another clip of the same video. Its player moves here when this one's turn comes. */
   sharesPlayer: boolean;
-  /** Called when the browser doesn't let the video play. It should stay the same function. */
+  /** Called when the video should play but can't start. It should stay the same function. */
   onBlocked: () => void;
-  /** Called with false when YouTube can't play the video, and with true when it plays. It should stay the same function. */
-  onPlayable: (isPlayable: boolean) => void;
+  /** Called with why the video can't play, or with null when it can. It should stay the same function. */
+  onProblem: (problem: PlayerProblem | null) => void;
   /**
    * Called while the clip plays, with the seconds of it played since the last call and whether it has
    * reached its end with them. It should stay the same function.
@@ -29,7 +30,7 @@ type Props = {
 
 /** Plays a clip's segments one after the other in a loop, with their captions and a progress bar. */
 export function SegmentPlayer(props: Props) {
-  const { videoId, segments, isPlaying, sharesPlayer, onBlocked, onPlayable, onProgress } = props;
+  const { videoId, segments, isPlaying, sharesPlayer, onBlocked, onProblem, onProgress } = props;
   const clipStart = segments[0]?.start ?? 0;
   // Rounded up, so that nothing before the clip plays.
   const start = Math.ceil(clipStart);
@@ -41,7 +42,7 @@ export function SegmentPlayer(props: Props) {
     isPlaying,
     sharesPlayer,
     onBlocked,
-    onPlayable,
+    onProblem,
   });
   const position = useRef(CLIP_START);
   /** How far into the clip the last check was. What the rounding skips doesn't count as played. */
