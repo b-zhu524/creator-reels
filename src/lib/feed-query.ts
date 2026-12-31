@@ -21,7 +21,12 @@ export type FeedResponse = {
   items: FeedItem[];
   /** The `cursor` parameter for the next page. Null on the last page. */
   nextCursor: string | null;
+  /** Only on an empty first page, and only if one of these is why. */
+  emptyReason?: EmptyReason;
 };
+
+/** Every creator is muted, or no sync has been tried yet for those the feed is about. */
+export type EmptyReason = "all-muted" | "never-synced";
 
 /** Reads the parameters of `GET /api/feed`, or says which one is wrong. */
 export function parseFeedQuery(params: URLSearchParams): FeedQuery | { error: string } {
@@ -46,7 +51,21 @@ export function parseFeedQuery(params: URLSearchParams): FeedQuery | { error: st
 export function loadFeed(db: Db, { cursor, creatorId, hideWatched }: FeedQuery): FeedResponse {
   const items = listItems(db, creatorId).filter((item) => !(hideWatched && item.watched));
   const { items: page, nextCursor } = feedPage(items, cursor);
+  if (page.length === 0 && !cursor) {
+    return { items: page, nextCursor: null, emptyReason: findEmptyReason(db, creatorId) };
+  }
   return { items: page, nextCursor: nextCursor && encodeCursor(nextCursor) };
+}
+
+function findEmptyReason(db: Db, creatorId: number | null): EmptyReason | undefined {
+  const all = db
+    .select({ id: creators.id, muted: creators.muted, lastSyncAt: creators.lastSyncAt })
+    .from(creators)
+    .all();
+  if (all.length > 0 && all.every(({ muted }) => muted)) return "all-muted";
+  const asked = all.filter(({ id, muted }) => !muted && (creatorId === null || id === creatorId));
+  const isNeverSynced = asked.length > 0 && asked.every(({ lastSyncAt }) => lastSyncAt === null);
+  return isNeverSynced ? "never-synced" : undefined;
 }
 
 /** Everything by creators who aren't muted that fits their feed mix, in no particular order. */

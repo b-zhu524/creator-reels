@@ -1,11 +1,21 @@
 import type { FeedEndState } from "@/components/useFeedPages";
 
+const CAUGHT_UP = "You're all caught up";
+
 const TEXTS: Record<FeedEndState, { title: string; hint?: string }> = {
   loading: { title: "Loading videos…" },
-  failed: { title: "Couldn't load videos",hint: "Check your connection and try again." },
+  failed: { title: "Couldn't load videos", hint: "Check your connection and try again." },
   "caught-up": {
-    title: "You're all caught up",
+    title: CAUGHT_UP,
     hint: "New videos from your creators show up here after the next sync.",
+  },
+  "all-muted": {
+    title: CAUGHT_UP,
+    hint: "All your creators are muted. Unmute one under “Creators” to see their videos.",
+  },
+  "never-synced": {
+    title: CAUGHT_UP,
+    hint: "Nothing has been synced yet. Run “pnpm sync” to fetch your creators' videos.",
   },
 };
 

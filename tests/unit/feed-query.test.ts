@@ -158,6 +158,53 @@ describe("what is in the feed", () => {
   });
 });
 
+describe("why there is nothing to show", () => {
+  const reason = (query = {}) => loadFeed(db, { ...EVERYTHING, ...query }).emptyReason;
+  const change = (id: number, values: Partial<typeof creators.$inferInsert>) =>
+    db.update(creators).set(values).where(eq(creators.id, id)).run();
+
+  test("every creator is muted, whether synced or not", () => {
+    addVideo("a", 1, 1);
+    change(1, { muted: true, lastSyncAt: 1 });
+    change(2, { muted: true });
+    expect(reason()).toBe("all-muted");
+    expect(reason({ hideWatched: true })).toBe("all-muted");
+  });
+
+  test("no creator has been synced yet, leaving out muted ones", () => {
+    expect(reason()).toBe("never-synced");
+    change(1, { muted: true, lastSyncAt: 1 });
+    expect(reason()).toBe("never-synced");
+  });
+
+  test("the chosen creator hasn't been synced yet, but another one has", () => {
+    change(1, { lastSyncAt: 1 });
+    expect(reason({ creatorId: 2 })).toBe("never-synced");
+    expect(reason({ creatorId: 1 })).toBeUndefined();
+    expect(reason()).toBeUndefined();
+  });
+
+  test("neither, if only the chosen creator is muted or everyone was removed", () => {
+    change(1, { muted: true });
+    expect(reason({ creatorId: 1 })).toBeUndefined();
+    db.delete(creators).run();
+    expect(reason()).toBeUndefined();
+  });
+
+  test("neither, if everything is watched and hidden", () => {
+    addVideo("a", 1, 1, { watched: true });
+    change(1, { lastSyncAt: 1 });
+    expect(reason({ hideWatched: true })).toBeUndefined();
+  });
+
+  test("none with something to show, or on a later page", () => {
+    addVideo("a", 1, 1);
+    expect(reason()).toBeUndefined();
+    db.delete(videos).run();
+    expect(reason({ cursor: { last: [[1, "a"]], reached: {}, passedOver: [] } })).toBeUndefined();
+  });
+});
+
 describe("parameters", () => {
   const parse = (search: string) => parseFeedQuery(new URLSearchParams(search));
 

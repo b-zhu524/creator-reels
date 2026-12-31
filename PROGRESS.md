@@ -1488,6 +1488,23 @@ two apart. No task, since nobody presses keys that fast.
 Not checked: a real mouse or trackpad, and browsers other than Chromium. `pnpm screens` was not run, since nothing looks
 different.
 
+### F11 (run-62)
+Goal: with nothing to show, the line below "You're all caught up" says if every creator is muted or nothing is synced yet (A17)
+Files: src/lib/feed-query.ts, src/components/{useFeedPages.ts,FeedEnd.tsx}, tests/unit/feed-query.test.ts
+Tests first: the reason for each case, also with a chosen creator and "Hide watched"; a throwaway spec (not committed, since
+the specs are frozen since T7c) for the text on screen
+Risk: the reason must not show at the end of a feed that has items, or outlive a change of filter
+Choices:
+- The server sends the reason with an empty first page, so that it is as fresh as the items and fits the chosen filter.
+- "Synced" means a sync has been tried. If every sync failed, the usual line stays, and `/creators` shows the errors.
+- The line for an unsynced feed names `pnpm sync`, because the app has no sync button. T38 may make that line rare.
+Checked: three of the six new unit tests failed before the change; the other three check that no reason is given, which was
+already so. The throwaway spec, written with the code and so never seen failing without it, passes for an unsynced feed that
+is then synced, for all creators muted, and for everything watched and hidden. Its first version failed once, because it
+wrongly expected the end of a feed with more than 10 items on the first page. In a full acceptance run 70 specs pass, and
+the 11 red ones are the same as in F9 (T13, T23, T33, T34). Screenshots of both new lines at 390x844 look right.
+`pnpm screens` still fails on `/stats` (T34).
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1651,3 +1668,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-59 | F8 | PASS | - | 1 | - | a video the browser blocks shows the play icon, and one tap or Space starts it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked block covered the change, and YouTube's event for it is used from memory |
 | run-60 | F9 | PASS | - | 1 | - | a card whose video YouTube can't play says so above its link; the full acceptance run has the same 11 red specs as before, but only a throwaway spec with a faked error covered the change, and YouTube's event for it is used from memory |
 | run-61 | F10 | PASS | - | 1 | - | arrow keys and the wheel move from the item on screen, also after a press at either end or Tab during a glide; the full acceptance run has the same 11 red specs as before, but only a throwaway spec covered the change, in Chromium |
+| run-62 | F11 | PASS | - | 1 | - | an empty feed says if every creator is muted or nothing has been synced yet, also for a chosen creator; unit tests cover the reasons, but only a throwaway spec covered the text on screen; the full acceptance run has the same 11 red specs as before |
