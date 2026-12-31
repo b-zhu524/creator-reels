@@ -76,7 +76,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 
 ## Phase 6: Polish
 - [x] T35 Performance: preload next thumbnail, lazy iframes, reuse one player for consecutive clips of same video (A21)
-- [ ] T36 Console-error sweep (A22) + a11y names, keyboard-only (A23)
+- [x] T36 Console-error sweep (A22) + a11y names, keyboard-only (A23)
 - [ ] T37 README: setup, YouTube key, how to label eval/golden.jsonl, adding creators, cron for `pnpm sync`
 - [ ] REVIEW final: whole app against every SPEC ID; file F-tasks for gaps
 

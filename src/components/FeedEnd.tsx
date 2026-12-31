@@ -32,7 +32,8 @@ export function FeedEnd({ state, isCurrent, onRetry }: Props) {
   return (
     <section
       inert={!isCurrent}
-      className="flex h-dvh w-full snap-start snap-always flex-col items-center justify-center gap-2 px-8 text-center"
+      tabIndex={-1}
+      className="flex h-dvh w-full snap-start snap-always flex-col items-center justify-center gap-2 px-8 text-center outline-none"
     >
       <div role="status" className="flex flex-col gap-2">
         <p className="text-2xl font-bold tracking-tight">{title}</p>
@@ -41,7 +42,11 @@ export function FeedEnd({ state, isCurrent, onRetry }: Props) {
       {state === "failed" && (
         <button
           type="button"
-          onClick={onRetry}
+          onClick={({ currentTarget }) => {
+            // The button goes away while loading. From here, Tab finds it again if that fails.
+            currentTarget.closest("section")?.focus();
+            onRetry();
+          }}
           className="mt-4 flex h-11 items-center rounded-full bg-white px-6 font-semibold text-black outline-offset-2 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-300"
         >
           Try again

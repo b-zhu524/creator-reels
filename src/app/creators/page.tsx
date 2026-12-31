@@ -32,7 +32,10 @@ export default function CreatorsPage() {
           </Link>
         </nav>
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">Creators</h1>
+          {/* Gets the focus when the last creator is removed. */}
+          <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight outline-none">
+            Creators
+          </h1>
           {isLimitedMode() && (
             <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-medium text-amber-300">
               Limited mode

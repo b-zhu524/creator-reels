@@ -47,8 +47,12 @@ export function AddCreatorForm() {
         />
         <button
           type="submit"
-          disabled={isPending}
-          className="h-12 shrink-0 rounded-xl bg-white px-4 font-semibold text-black outline-offset-2 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-300 disabled:opacity-50"
+          // Not `disabled`, which would take the focus away. Enter in the field also clicks this button.
+          aria-disabled={isPending}
+          onClick={(event) => {
+            if (isPending) event.preventDefault();
+          }}
+          className="h-12 shrink-0 rounded-xl bg-white px-4 font-semibold text-black outline-offset-2 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-300 aria-disabled:opacity-50"
         >
           Add creator
         </button>

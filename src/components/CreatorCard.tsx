@@ -17,6 +17,14 @@ type Props = Pick<Creator, "id" | "muted" | "feedMix"> & {
   children: ReactNode;
 };
 
+/** Moves the focus to the card after this one, or else the one before, or else the page's heading. */
+function focusNeighbour(element: HTMLElement) {
+  const card = element.closest("li");
+  const next =
+    card?.nextElementSibling ?? card?.previousElementSibling ?? document.querySelector("h1");
+  if (next instanceof HTMLElement) next.focus({ preventScroll: true });
+}
+
 /** One creator in the list, with their settings. Changes show at once, and are undone if saving fails. */
 export function CreatorCard({ id, muted, feedMix, children }: Props) {
   const [shown, showChange] = useOptimistic(
@@ -39,8 +47,15 @@ export function CreatorCard({ id, muted, feedMix, children }: Props) {
     });
   }
 
+  const remove = (button: HTMLButtonElement) =>
+    save({ isRemoving: true }, async () => {
+      await submitRemoval(id);
+      // This card is about to go away, and the focus with it, unless the user has moved on.
+      if (document.activeElement === button) focusNeighbour(button);
+    });
+
   return (
-    <li className="flex flex-col gap-3 py-4">
+    <li tabIndex={-1} className="flex flex-col gap-3 py-4 focus-visible:outline-2 focus-visible:outline-white">
       <div className="flex items-center gap-3">
         <div id={aboutId} className="min-w-0 flex-1">
           {children}
@@ -48,9 +63,12 @@ export function CreatorCard({ id, muted, feedMix, children }: Props) {
         <button
           type="button"
           aria-describedby={aboutId}
-          disabled={shown.isRemoving}
-          onClick={() => save({ isRemoving: true }, () => submitRemoval(id))}
-          className="h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-red-400 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-800 disabled:opacity-50"
+          // Not `disabled`, which would take the focus away.
+          aria-disabled={shown.isRemoving}
+          onClick={({ currentTarget }) => {
+            if (!shown.isRemoving) remove(currentTarget);
+          }}
+          className="h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-red-400 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-800 aria-disabled:opacity-50"
         >
           Remove
         </button>

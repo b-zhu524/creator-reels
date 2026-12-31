@@ -39,7 +39,13 @@ export function FeedFilters({ creators, filter, onChange }: Props) {
             type="button"
             aria-pressed={id === filter.creatorId}
             onClick={() => onChange({ ...filter, creatorId: id })}
-            className="h-11 max-w-60 shrink-0 touch-manipulation truncate rounded-full bg-black/60 px-4 text-sm font-semibold outline-offset-2 backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white active:bg-black/80 aria-pressed:bg-white aria-pressed:text-black"
+            onFocus={({ currentTarget }) => {
+              // Browsers leave a chip that is partly visible where it is. Only for the keyboard, so that
+              // the chip doesn't move away from under a mouse that is about to click it.
+              if (!currentTarget.matches(":focus-visible")) return;
+              currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }}
+            className="h-11 max-w-60 scroll-mx-3 shrink-0 touch-manipulation truncate rounded-full bg-black/60 px-4 text-sm font-semibold outline-offset-2 backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white active:bg-black/80 aria-pressed:bg-white aria-pressed:text-black"
           >
             {name}
           </button>

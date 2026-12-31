@@ -1648,6 +1648,28 @@ Not checked: the real YouTube player, whether it copes with being moved and how 
 faster anything is with real videos and images; a real phone, and whether iPhones have `moveBefore`.
 This plan was written down only at the end of the run, because the first attempt to save it was refused.
 
+### T36 (run-69)
+Goal: fix what a sweep for console errors (A22) and for names, focus and keyboard use (A23) finds
+Files: src/app/icon.svg, src/components/{AddCreatorForm,CreatorCard,FeedEnd,FeedFilters}.tsx, src/app/creators/page.tsx
+Tests first: a throwaway spec for the sweep, since the specs are frozen; the changes have no pure logic to unit-test
+Found: no icon, so real browsers log a 404 for `/favicon.ico` (the headless one never asks for it); the focus is lost after
+"Add creator", "Remove" and "Try again"; a creator chip reached with Tab can stay half off screen
+Risk: a button that is no longer `disabled` while it works must not submit twice
+Choices:
+- After "Remove", the focus goes to the next creator's card (or the one before, or the page's heading), not to its "Remove"
+  button, so that a second Enter doesn't remove another creator.
+- "Add creator" and "Remove" are `aria-disabled` while they work, and ignore further presses.
+- The icon is a white play triangle on violet. Red looked too much like YouTube's logo. Change it as you like.
+Size: about 50 new lines in 6 files, without unit tests, since nothing here is pure logic.
+Checked: a first throwaway spec (not committed) showed the problems above, and that every Tab stop in the feed has a visible
+focus ring. Using `/`, `/creators` and `/stats` in `next dev`, where React reports more, logged no errors or warnings. That
+was before the changes, and not repeated after them. A second one, written after the code, covered each fix, that quick
+repeated presses submit once, a failed removal, and that controls have names in the error states and on a filled `/stats`.
+In a full acceptance run the same 3 specs as in run-68 are red: two for A9 (T13, T23) and one for A23 (see Questions for
+human). After it, only the icon's colour was changed.
+Not checked: the errors YouTube's real player may log, a real screen reader, a real phone, and browsers other than Chromium.
+Note for later runs: `next dev` with its own `NEXT_DIST_DIR` rewrites `tsconfig.json`. Restore it before committing.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1818,3 +1840,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-66 | T33c | PASS | - | 1 | - | clip cards have "Thumbs up" and "Thumbs down" buttons, which are recorded, as is "Watch full video"; events also go out when the page goes to the background; all specs for C10 pass, tested only in Chromium with the fake player; 6 specs are still red in the full acceptance run (T13, T23, T34) |
 | run-67 | T34 | PASS | - | 1 | - | `/stats` compares completion, watch fraction, fast skips and opened full videos per strategy and version, and `/creators` links to it; all specs for C11 and A22 pass; one spec for A23 stays red because it contradicts C10 (see Questions for human), as do two for A9 (T13, T23) |
 | run-68 | T35 | PASS | - | 1 | - | the next image loads early, and neighbouring clips of one video share a player where the browser can move it without a reload; players were already lazy; all specs for A21, C6, C7 and C10 pass, tested only in Chromium with the fake player; the same 3 specs as before are red (A9, A23) |
+| run-69 | T36 | PASS | - | 1 | - | the app has an icon, whose absence logged a 404 in real browsers; the focus is no longer lost after "Add creator", "Remove" and "Try again", and a creator chip reached with Tab is fully visible; only throwaway specs covered this, in Chromium with the fake player; all specs for A22 and three of four for A23 pass, the other contradicts C10 (see Questions for human), and two for A9 are red (T13, T23) |
