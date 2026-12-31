@@ -271,6 +271,7 @@
   loop. As far as I remember, Instagram's oEmbed needs a Meta developer app and its token, perhaps after an app review, and
   since late 2025 no longer gives the author or the image. Default: without `INSTAGRAM_ACCESS_TOKEN` in `.env.local`,
   Instagram URLs give an error that says so, and TikTok works without a token. Missing details are left out.
+  **Answered** by the live check in Decisions: no token is needed. Since F20 (run-90) the app works without one.
 - **REVIEW backlog, run-87: please allow web access for the loop, or check these docs yourself** (nothing is blocked yet)
   WebFetch and WebSearch were denied again. T39 and T27b, both still open, depend on the platforms' docs. To check:
   1. TikTok (developers.tiktok.com/doc/embed-videos): does oEmbed answer short links, and do its image URLs expire?
@@ -1960,6 +1961,19 @@ and 320px, and the page doesn't get wider. In a full acceptance run 80 specs pas
 Questions for human).
 Not checked: a screen reader, a real phone, and browsers other than Chromium.
 
+### F20 (run-90)
+Goal: Instagram URLs work without `INSTAGRAM_ACCESS_TOKEN`, and a token that is set is still sent (A9)
+Files: src/lib/sources/oembed.ts, tests/unit/oembed.test.ts, README.md
+Tests first: asks without a token if it is unset or empty; the error if Instagram wants a token and none is set
+Risk: Meta may ask for a token again, and "didn't accept the INSTAGRAM_ACCESS_TOKEN" would be wrong if none is set
+Choices:
+- If Instagram gives its token error (code 190) and none is set, the message says to set `INSTAGRAM_ACCESS_TOKEN`.
+- The unit test that Instagram isn't asked without a token was replaced, because F20 reverses that behaviour.
+- The repo has no example `.env` file, so the `.env` notes are the Settings table in README.md.
+Checked: `check.sh`, with unit tests on a stubbed `fetch`. In a full acceptance run 80 specs pass, and the one for A23 is still
+red (see Questions for human).
+Not checked: the real API in this run. That it answers without a token comes from the live check in Decisions, of one post.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2239,3 +2253,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-87 | REVIEW backlog | PASS | - | 1 | - | 4 findings, 2 filed as F18 and F19; the worst is that a video pasted under the wrong creator can't be removed or moved; 80 specs pass, and the red one for A23 is known; web access was denied, so the real TikTok and Instagram APIs are still unchecked |
 | run-88 | F18 | PASS | - | 1 | - | each card on `/creators` lists the creator's pasted videos under "Added videos", each with its URL and a "Remove" button; unit tests cover the saving, but only a throwaway spec covered the page, in Chromium; 80 specs pass, and the red one for A23 is known |
 | run-89 | F19 | PASS | - | 1 | - | the "Added ..." message of both add forms takes two lines at most, however long the title is; only a throwaway spec with long titles put into the answer covered this, in Chromium; 80 specs pass, and the red one for A23 is known |
+| run-90 | F20 | PASS | - | 1 | - | Instagram is asked without a token when `INSTAGRAM_ACCESS_TOKEN` isn't set, and with it when it is; only unit tests on a stubbed `fetch` covered this, not the real API; 80 specs pass, and the red one for A23 is known |

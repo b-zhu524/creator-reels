@@ -65,7 +65,11 @@ async function request(ref: PostRef): Promise<Record<string, unknown>> {
   const answer = parseObject(text);
   // The API's own message isn't shown, because it can repeat the token.
   if (!ok && parseErrorCode(answer) === BAD_TOKEN) {
-    throw new Error(`${platform} didn't accept the INSTAGRAM_ACCESS_TOKEN. It may be wrong or expired`);
+    throw new Error(
+      process.env.INSTAGRAM_ACCESS_TOKEN
+        ? `${platform} didn't accept the INSTAGRAM_ACCESS_TOKEN. It may be wrong or expired`
+        : `${platform} asked for an access token. Set INSTAGRAM_ACCESS_TOKEN`,
+    );
   }
   if (!ok) {
     throw new Error(`${platform} gave no details (status ${status}). Check that the video exists and is public`);
@@ -78,9 +82,9 @@ async function request(ref: PostRef): Promise<Record<string, unknown>> {
 async function fetchAnswer({ platform, url }: PostRef): Promise<TextAnswer> {
   if (isFixtureMode()) return oembedFixture(platform, url);
   if (platform === "TikTok") return fetchText(withParams(TIKTOK_API, { url }), platform);
+  // Instagram answers without a token too.
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;
-  if (!token) throw new Error("Instagram videos need an access token. Set INSTAGRAM_ACCESS_TOKEN");
-  return fetchText(withParams(INSTAGRAM_API, { url, access_token: token }), platform);
+  return fetchText(withParams(INSTAGRAM_API, token ? { url, access_token: token } : { url }), platform);
 }
 
 function withParams(api: string, params: Record<string, string>): string {

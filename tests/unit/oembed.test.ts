@@ -115,11 +115,17 @@ describe("with the real APIs", () => {
     expect(Object.fromEntries(requested[0]!.searchParams)).toEqual({ url: INSTAGRAM_URL, access_token: TOKEN });
   });
 
-  test("without a token, Instagram isn't asked, and the error names the setting", async () => {
-    vi.stubEnv("INSTAGRAM_ACCESS_TOKEN", "");
+  test.each([undefined, ""])("asks Instagram without a token if it is set to %j", async (token) => {
+    vi.stubEnv("INSTAGRAM_ACCESS_TOKEN", token);
     const requested = stubAnswer({ html: "<blockquote>" });
-    await expect(readPost(INSTAGRAM_URL)).rejects.toThrow("INSTAGRAM_ACCESS_TOKEN");
-    expect(requested).toEqual([]);
+    expect((await readPost(INSTAGRAM_URL)).id).toBe("instagram:Abc_-1");
+    expect(requested.map((url) => Object.fromEntries(url.searchParams))).toEqual([{ url: INSTAGRAM_URL }]);
+  });
+
+  test("if Instagram wants a token and none is set, the error says to set it", async () => {
+    vi.stubEnv("INSTAGRAM_ACCESS_TOKEN", "");
+    stubAnswer({ error: { message: "Invalid OAuth access token", code: 190 } }, 400);
+    await expect(readPost(INSTAGRAM_URL)).rejects.toThrow("Instagram asked for an access token");
   });
 
   test.each([

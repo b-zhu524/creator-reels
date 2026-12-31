@@ -51,8 +51,7 @@ only.
 To add a single TikTok or Instagram video, paste its full URL under a creator and press **Add video**. It
 goes into the feed as an image with a link to the original, because the app can't play these videos yet.
 **Added videos** under the creator lists them, each with a **Remove** button.
-TikTok's short share links (`vm.tiktok.com/...`) don't work. Instagram also needs an access token from
-Meta, set as `INSTAGRAM_ACCESS_TOKEN` (see [Settings](#settings)).
+TikTok's short share links (`vm.tiktok.com/...`) don't work.
 
 `creators.yaml` is the starting list:
 
@@ -100,7 +99,7 @@ All optional, in `.env.local`. Restart the app after a change.
 | Variable | Default | |
 |---|---|---|
 | `YOUTUBE_API_KEY` | none | Without it, the app runs in limited mode |
-| `INSTAGRAM_ACCESS_TOKEN` | none | Needed to add Instagram videos. It comes from a Meta developer app that may use Instagram's oEmbed API |
+| `INSTAGRAM_ACCESS_TOKEN` | none | Instagram videos work without it. If you set one, from a Meta developer app, it is sent to Instagram's oEmbed API |
 | `CONDENSE_MAX_VIDEOS_PER_SYNC` | `20` | How many videos get clips per sync |
 | `CLIP_STRATEGY` | `heuristic` | How clips are chosen. There is only one strategy so far |
 | `DATABASE_PATH` | `data/app.db` | |
