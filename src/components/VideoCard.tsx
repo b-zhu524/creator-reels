@@ -1,0 +1,71 @@
+import Image from "next/image";
+import { useId } from "react";
+import { Avatar } from "@/components/Avatar";
+import type { FeedItem } from "@/lib/feed-item";
+import { originalLink, posterUrl } from "@/lib/original";
+
+// A fixed language and time zone, so that the server and the browser write the same date.
+const POST_DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+type Props = {
+  item: FeedItem;
+  /** Whether this is the item on screen. The controls of the others can't be used. */
+  isCurrent: boolean;
+};
+
+/** One screen of the feed. */
+export function VideoCard({ item, isCurrent }: Props) {
+  const titleId = useId();
+  const poster = posterUrl(item);
+  return (
+    <article
+      aria-labelledby={titleId}
+      inert={!isCurrent}
+      className="relative h-dvh w-full snap-start snap-always overflow-hidden bg-neutral-950"
+    >
+      {poster && (
+        <Image
+          unoptimized
+          fill
+          src={poster}
+          alt=""
+          loading={isCurrent ? "eager" : "lazy"}
+          className="object-cover"
+        />
+      )}
+      <Overlay item={item} titleId={titleId} />
+    </article>
+  );
+}
+
+function Overlay({ item, titleId }: { item: FeedItem; titleId: string }) {
+  const { creator, publishedAt } = item;
+  const link = originalLink(item);
+  const posted = new Date(publishedAt);
+  return (
+    <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 bg-linear-to-t from-black/90 via-black/70 via-65% to-transparent px-4 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="flex max-w-full items-center gap-3">
+        <Avatar name={creator.name} url={creator.avatarUrl} size={40} />
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{creator.name}</p>
+          <time dateTime={posted.toISOString()} className="block text-sm text-neutral-200">
+            {POST_DATE.format(posted)}
+          </time>
+        </div>
+      </div>
+      <h2 id={titleId} className="line-clamp-3 max-w-full text-lg leading-snug font-medium break-words">
+        {item.kind === "clip" ? item.title : item.videoTitle}
+      </h2>
+      {link && (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noopener"
+          className="flex h-11 items-center rounded-full bg-white/15 px-5 text-sm font-semibold backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white active:bg-white/30"
+        >
+          {link.label}
+        </a>
+      )}
+    </div>
+  );
+}

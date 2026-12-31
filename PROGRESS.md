@@ -1163,6 +1163,32 @@ already text, ready for the `cursor` parameter. Send the same `creator` and `hid
 out when either changes.
 Note for T23: a pasted video's item has no link or platform yet, because `videos` doesn't store them.
 
+### T26 (run-45)
+Goal: `/` shows the first page of the feed as full-screen cards that snap into place, each with an overlay saying who
+made the video, what it is, when and where (A11, A15)
+Files: src/app/page.tsx, src/components/{Feed,VideoCard,Avatar}.tsx, src/lib/original.ts, src/app/creators/page.tsx,
+tests/unit/original.test.ts
+Tests first: the link and its name for a Short, a clip (whole seconds, first segment in play order) and a pasted video
+Risk: the player (T27) and arrow keys (T30) don't exist yet, so parts of the A11 and A15 specs must stay red; dates must
+be the same on the server and in the browser
+Choices:
+- Until the player exists, a card shows YouTube's still image, whose URL is built from the video ID (`i.ytimg.com`),
+  because `videos` doesn't store one. Pasted videos have neither an image nor a link yet (T23).
+- A clip already has its "Watch full video" link, because A15 needs one. T29 still has to add the badge.
+- Post dates are written in English and UTC.
+- `/` and `/creators` now link to each other. With nothing to show, `/` keeps its old welcome text, until T31.
+- `FeedItem` and `itemKey` moved to `src/lib/feed-item.ts`. Importing `feed.ts` in the browser also brought a `Buffer`
+  polyfill along, which made the page's own script 26 kB instead of 4 kB.
+Size: about 170 new lines, 50 of them tests, over the limit and in more than 5 files, but mostly moved code and imports.
+Checked: all specs for A1, A2, A3, A4, A5, A8, A10 and A15 pass, and one of two each for A11 (the other needs the player,
+T27) and C9 (needs the badge, T29). A16, A20 and two of three for C7 were also run and stay red: they need the badge (T29),
+the progress bar (T28), and paging and the empty state (T31). A throwaway spec (not committed) covered real swipes, `inert`,
+a long title and the links between the pages, with screenshots on a pale image. Real YouTube images were never loaded.
+`pnpm screens` still fails on `/stats`, which is a 404 until T34.
+Note for T27: `Feed` knows the item on screen and passes `isCurrent` to its card. Cards that are off screen are `inert`.
+Note for T30: ArrowDown already moves one item in Chromium without a key handler, so A15 passing doesn't prove A12.
+Note for T31: `Feed` gets only the first page. `src/app/page.tsx` drops `nextCursor`.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1258,3 +1284,4 @@ Open questions this settles:
 | run-42 | T22b | PASS | - | 1 | - | `/creators` shows a "Limited mode" badge without an API key, and the error for a handle no longer repeats those words; all specs for A8 pass |
 | run-43 | T24 | PASS | - | 1 | - | `feedPage` orders the feed and cuts it into pages that survive watched items disappearing; it gives the A16 orders on the synced fixtures, but the specs for A16 and C9 were not run, since they need the feed page (T26) |
 | run-44 | T25 | PASS | - | 1 | - | `GET /api/feed` gives the feed page by page, with a creator filter and "Hide watched"; a throwaway spec got the A16 order from it on a production build, but the remaining specs for A3, A5, A16–A19 and C9 stay red until the feed page exists (T26 onwards) |
+| run-45 | T26 | PASS | - | 1 | - | `/` shows the first 10 items as full-screen cards that snap, with creator, title, date and link; all specs for A3, A5 and A15 and one of two for A11 pass, the other needs the player (T27) |

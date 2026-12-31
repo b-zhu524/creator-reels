@@ -1,13 +1,6 @@
 import { describe, expect, test } from "vitest";
-import {
-  encodeCursor,
-  type FeedItem,
-  type FeedPage,
-  feedPage,
-  fitsFeedMix,
-  itemKey,
-  parseCursor,
-} from "@/lib/feed";
+import { encodeCursor, type FeedPage, feedPage, fitsFeedMix, parseCursor } from "@/lib/feed";
+import { type FeedItem, itemKey } from "@/lib/feed-item";
 
 const HOUR = 3_600_000;
 const NOW = Date.parse("2026-12-01T12:00:00Z");

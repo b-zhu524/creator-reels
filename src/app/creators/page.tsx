@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { AddCreatorForm } from "@/components/AddCreatorForm";
+import { Avatar } from "@/components/Avatar";
 import { CreatorCard } from "@/components/CreatorCard";
 import { type Creator, listCreators } from "@/lib/creators";
 import { getDb } from "@/lib/db";
@@ -16,6 +17,12 @@ export default function CreatorsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header className="flex flex-col gap-1">
+        <Link
+          href="/"
+          className="-ml-2 flex h-11 items-center gap-1 self-start rounded-xl px-2 text-sm font-medium text-neutral-300 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-800"
+        >
+          <span aria-hidden="true">←</span> Feed
+        </Link>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-3xl font-bold tracking-tight">Creators</h1>
           {isLimitedMode() && (
@@ -51,7 +58,7 @@ function CreatorRow({ creator }: { creator: Creator }) {
   return (
     <CreatorCard id={id} muted={muted} feedMix={feedMix}>
       <div className="flex items-center gap-4">
-        <Avatar name={name} url={avatarUrl} />
+        <Avatar name={name} url={avatarUrl} size={48} />
         <div className="min-w-0">
           <p className="truncate font-semibold">{name}</p>
           {lastSyncAt === null && <p className="text-sm text-neutral-400">Not synced yet</p>}
@@ -61,17 +68,5 @@ function CreatorRow({ creator }: { creator: Creator }) {
         </div>
       </div>
     </CreatorCard>
-  );
-}
-
-/** The name is always next to it, so screen readers skip it. */
-function Avatar({ name, url }: { name: string; url: string | null }) {
-  const shape = "size-12 shrink-0 rounded-full bg-neutral-800";
-  if (url) return <Image unoptimized src={url} alt="" width={48} height={48} className={`${shape} object-cover`} />;
-  const initial = [...name.replace(/^@/, "")][0]?.toUpperCase();
-  return (
-    <span aria-hidden="true" className={`${shape} flex items-center justify-center text-lg font-semibold`}>
-      {initial}
-    </span>
   );
 }

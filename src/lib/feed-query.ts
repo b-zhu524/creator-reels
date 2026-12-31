@@ -1,14 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "./db/index.ts";
 import { clips, creators, videos } from "./db/schema.ts";
-import {
-  encodeCursor,
-  type FeedCursor,
-  type FeedItem,
-  feedPage,
-  fitsFeedMix,
-  parseCursor,
-} from "./feed.ts";
+import { encodeCursor, type FeedCursor, feedPage, fitsFeedMix, parseCursor } from "./feed.ts";
+import type { FeedItem } from "./feed-item.ts";
 
 export type FeedQuery = {
   /** Null for the first page. */

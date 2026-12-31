@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GET } from "@/app/api/feed/route";
 import { type Db, getDb } from "@/lib/db";
 import { clips, creators, videos } from "@/lib/db/schema";
-import type { FeedItem } from "@/lib/feed";
+import type { FeedItem } from "@/lib/feed-item";
 import { type FeedResponse, loadFeed, parseFeedQuery } from "@/lib/feed-query";
 
 let dir: string;

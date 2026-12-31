@@ -49,7 +49,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 ## Phase 5: Feed
 - [x] T24 `lib/feed.ts`: unified FeedItem (short | clip | embed); newest-first; max-2-same-creator; no adjacent clips of same source; feed-mix filter; cursor pagination; unit tests (A16, C9)
 - [x] T25 `GET /api/feed?cursor&creator&hideWatched`
-- [ ] T26 Full-screen scroll-snap Feed + VideoCard overlay (A11, A15)
+- [x] T26 Full-screen scroll-snap Feed + VideoCard overlay (A11, A15)
 - [ ] T27 Player adapters: YouTube IFrame (whole short) + embed; IntersectionObserver play-only-visible (A13)
 - [ ] T28 SegmentPlayer: plays segments in array order via seekTo + 250ms watcher, pre-seek before cuts, loop, clip-time progress bar, per-segment caption overlay (C6)
 - [ ] T29 Clip badge + "Watch full video" deep link with `&t=` (C7)

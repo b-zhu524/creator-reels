@@ -1,26 +1,5 @@
-import type { Segment } from "./condense/types.ts";
 import type { FeedMix } from "./creators.ts";
-
-type Common = {
-  videoId: string;
-  videoTitle: string;
-  /** Unix time in milliseconds. A clip is as old as its video. */
-  publishedAt: number;
-  watched: boolean;
-  creator: { id: number; name: string; avatarUrl: string | null };
-};
-
-type Clip = {
-  kind: "clip";
-  clipId: number;
-  title: string;
-  hook: string | null;
-  /** In play order. */
-  segments: Segment[];
-};
-
-/** One screen of the feed: a whole Short, a clip from a long video, or a pasted video. */
-export type FeedItem = Common & ({ kind: "short" | "embed" } | Clip);
+import { type FeedItem, itemKey } from "./feed-item.ts";
 
 /** Where an item belongs from newest to oldest: publish time, video ID, clip ID (0 without one). */
 type Position = [publishedAt: number, videoId: string, clipId: number];
@@ -42,11 +21,6 @@ export type FeedPage = {
 };
 
 const PAGE_SIZE = 10;
-
-/** Identifies an item among all others. */
-export function itemKey(item: FeedItem): string {
-  return item.kind === "clip" ? `clip:${item.clipId}` : `video:${item.videoId}`;
-}
 
 /** Pasted videos are neither Shorts nor clips. Someone chose each one, so they always fit. */
 export function fitsFeedMix(kind: FeedItem["kind"], mix: FeedMix): boolean {
