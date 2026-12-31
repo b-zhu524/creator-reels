@@ -7,6 +7,8 @@ const INSTAGRAM_API = "https://graph.facebook.com/instagram_oembed";
 const BAD_TOKEN = 190;
 
 const TIKTOK_PATH = /^\/(@[\w.-]+)\/video\/(\d+)\/?$/;
+/** The path of a short link, such as `/ZMabc123/` on vm.tiktok.com or `/t/ZTabc123/` on tiktok.com. */
+const SHORT_PATH = /^\/(t\/)?(\w+)\/?$/;
 // Instagram's own links sometimes start with the user name.
 const INSTAGRAM_PATH = /^\/(?:[\w.]+\/)?(p|tv|reels?)\/([\w-]+)\/?$/;
 
@@ -47,10 +49,36 @@ export function parsePostUrl(input: string): PostRef | null {
 /** Looks up a TikTok or Instagram video by its URL. Its errors can be shown to the user. */
 export async function readPost(input: string): Promise<Post> {
   const ref = parsePostUrl(input);
-  if (!ref) {
-    throw new Error("Enter the full URL of a TikTok or Instagram video, such as https://www.tiktok.com/@name/video/123");
+  if (ref) return toPost(ref, await request(ref));
+  const shortLink = parseShortLink(input);
+  if (shortLink) return readShortLink(shortLink);
+  throw new Error("Enter the full URL of a TikTok or Instagram video, such as https://www.tiktok.com/@name/video/123");
+}
+
+/** Reads a link that TikTok's "Share" button copies. It doesn't say which video it leads to. */
+function parseShortLink(input: string): string | null {
+  const url = toUrl(input.trim());
+  const [, folder = "", code] = SHORT_PATH.exec(url?.pathname ?? "") ?? [];
+  if (!url || !code) return null;
+  const host = url.hostname.replace(/^(?:www|m)\./, "");
+  if (host === "tiktok.com" && folder) return `https://www.tiktok.com/t/${code}/`;
+  if (/^v[mt]\.tiktok\.com$/.test(host) && !folder) return `https://${host}/${code}/`;
+  return null;
+}
+
+/** TikTok's docs don't mention short links, so an answer only counts if its embed code names a video. */
+async function readShortLink(url: string): Promise<Post> {
+  const { ok, text } = await fetchAnswer({ platform: "TikTok", url });
+  const answer = ok ? parseObject(text) : null;
+  const [, cited = ""] = /\scite="([^"]*)"/.exec(textIn(answer?.html) ?? "") ?? [];
+  const ref = parsePostUrl(cited);
+  if (!answer || ref?.platform !== "TikTok") {
+    throw new Error("TikTok didn't say which video this short link leads to. Open it, then paste the video's full URL");
   }
-  const answer = await request(ref);
+  return toPost(ref, answer);
+}
+
+function toPost(ref: PostRef, answer: Record<string, unknown>): Post {
   return {
     ...ref,
     title: textIn(answer.title) ?? `${ref.platform} video`,
@@ -79,7 +107,7 @@ async function request(ref: PostRef): Promise<Record<string, unknown>> {
   return answer;
 }
 
-async function fetchAnswer({ platform, url }: PostRef): Promise<TextAnswer> {
+async function fetchAnswer({ platform, url }: Pick<PostRef, "platform" | "url">): Promise<TextAnswer> {
   if (isFixtureMode()) return oembedFixture(platform, url);
   if (platform === "TikTok") return fetchText(withParams(TIKTOK_API, { url }), platform);
   // Instagram answers without a token too.

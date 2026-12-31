@@ -106,6 +106,54 @@ describe("with the real APIs", () => {
     expect(Object.fromEntries(requested[0]!.searchParams)).toEqual({ url: TIKTOK_URL });
   });
 
+  describe("a TikTok short link", () => {
+    const SHORT_URL = "https://vm.tiktok.com/ZMabc123/";
+    const html = `<blockquote class="tiktok-embed" cite="${TIKTOK_URL}" data-video-id="7000000000000000001">`;
+
+    test.each([
+      [SHORT_URL, SHORT_URL],
+      [" vm.tiktok.com/ZMabc123?k=1 ", SHORT_URL],
+      ["https://vt.tiktok.com/ZSabc123/", "https://vt.tiktok.com/ZSabc123/"],
+      ["https://www.tiktok.com/t/ZTabc123/", "https://www.tiktok.com/t/ZTabc123/"],
+      ["tiktok.com/t/ZTabc123", "https://www.tiktok.com/t/ZTabc123/"],
+    ])("%j is looked up, and becomes the video it leads to", async (input, asked) => {
+      const requested = stubAnswer({ html, title: "A title" });
+      expect(await readPost(input)).toEqual({
+        platform: "TikTok",
+        id: "tiktok:7000000000000000001",
+        url: TIKTOK_URL,
+        title: "A title",
+        authorName: null,
+        thumbnailUrl: null,
+      });
+      expect(requested.map((url) => Object.fromEntries(url.searchParams))).toEqual([{ url: asked }]);
+    });
+
+    test.each([
+      ["an error", { message: "Something went wrong" }, 400],
+      ["a page that isn't JSON", "<html></html>", 200],
+      ["without an embed", {}, 200],
+      ["an embed that names no post", { html: "<blockquote>" }, 200],
+      ["a photo post", { html: html.replace("/video/", "/photo/") }, 200],
+      ["another site's URL", { html: html.replace("www.tiktok.com", "example.org") }, 200],
+      ["an Instagram post", { html: `<blockquote cite="${INSTAGRAM_URL}">` }, 200],
+    ])("asks for the full URL if the answer is %s", async (_, body, status) => {
+      stubAnswer(body, status);
+      await expect(readPost(SHORT_URL)).rejects.toThrow(/short link.*full URL/);
+    });
+
+    test.each([
+      "https://vm.tiktok.com/",
+      "https://vm.tiktok.com/some/page",
+      "https://www.tiktok.com/t/",
+      "https://vm.tiktok.com.example.org/ZMabc123/",
+    ])("%j isn't one, so nothing is requested", async (input) => {
+      const requested = stubAnswer({ html });
+      await expect(readPost(input)).rejects.toThrow(/Enter the full URL/);
+      expect(requested).toEqual([]);
+    });
+  });
+
   test("asks Instagram with the token", async () => {
     const requested = stubAnswer({ html: "<blockquote>" });
     await readPost(INSTAGRAM_URL);

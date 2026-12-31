@@ -291,6 +291,10 @@
      read its rules. Default: leave it. Alternative: a smaller overlay on Instagram cards, or none.
   2. Tab skips the post, so with the keyboard alone it can only be watched through "Watch on Instagram". Inside the post, the
      arrow keys wouldn't reach the feed. Default: leave it.
+- **T39, run-94: does TikTok answer short links?** (nothing is blocked) Web access was denied again, so nobody has tried it.
+  Please copy a link with TikTok's "Share" button and paste it on `/creators`. If the video is added, remove "which hasn't been
+  tried with the real API yet" from README.md. If the error asks for the full URL, TikTok doesn't answer them. Default: leave the
+  code, which then only gives that error. Alternative: let the server follow the link's redirect, which isn't an official API.
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -2047,6 +2051,22 @@ Space, arrow keys after a tap, Tab, swipes, notches of the wheel, a trackpad, no
 script that brings nothing. In a full acceptance run 80 specs pass, and the one for A23 is still red (see Questions for human).
 Not checked: the real embed, a real phone, a screen reader, and browsers other than Chromium.
 
+### T39 (run-94)
+Goal: a TikTok short share link is accepted if TikTok's oEmbed API says which video it leads to; if not, the error asks for the
+full URL (A9)
+Files: src/lib/sources/oembed.ts, README.md, tests/unit/oembed.test.ts
+Tests first: TikTok is asked for the short link; the video's ID and URL come from the answer; answers that name no video
+Risk: nobody has seen TikTok answer a short link, so in practice the feature may only ever give the error
+Choices:
+- WebFetch and WebSearch were denied, so the docs weren't opened in this run. Decisions says that they don't mention short links.
+  So the app doesn't assume an answer: it asks, and uses the answer only if its embed code names a video.
+- The video is saved under the ID and full URL from the answer, so the same video can't be added twice by its two kinds of link.
+- `vt.tiktok.com` is accepted too. As far as I remember, the "Share" button gives it in some countries.
+- The app doesn't follow the short link's redirect itself, because AGENTS.md allows only the official APIs.
+Checked: `check.sh`, with unit tests on a stubbed `fetch`. In a full acceptance run 83 of 84 specs pass, and the one for A23 is
+still red (see Questions for human).
+Not checked: the real API, so whether any short link works; and the new error message on the page itself.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2330,3 +2350,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-91 | T38 | PASS | - | 1 | - | a creator added on `/creators` gets their videos and clips right away, while the form and the other controls stay usable; unit tests cover the sync of one creator, but only a throwaway spec covered the page, on fixtures in Chromium; 80 specs pass, and the red one for A23 is known |
 | run-92 | T27b | PASS | - | 1 | - | T27b split; a pasted TikTok video plays in its card, muted and only while visible, with tap, Space and the sound button; only unit tests and a throwaway spec with a fake TikTok page covered this, in Chromium, never the real player; 80 specs pass, and the red one for A23 is known; Instagram is T27c |
 | run-93 | T27c | PASS | - | 1 | - | a pasted Instagram video shows in Instagram's own embed while it is on screen, and a tap plays it; swipes, the wheel, arrow keys and Tab still move through the feed; only unit tests and throwaway specs with a fake post covered this, in Chromium, never the real embed; 80 specs pass, and the red one for A23 is known |
+| run-94 | T39 | PASS | - | 1 | - | a TikTok short link is looked up through oEmbed, and added if the answer names its video; otherwise the error asks for the full URL; only unit tests on a stubbed fetch covered this, and web access was denied, so it is unknown if TikTok answers short links at all; 83 of 84 specs pass, and the red one for A23 is known |

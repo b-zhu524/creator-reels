@@ -53,7 +53,8 @@ goes into the feed with a link to the original. TikTok videos play there, in Tik
 videos are shown in Instagram's own embed. The app can't control it, so tap the video to play it. The sound
 button and the Space key don't work on it.
 **Added videos** under the creator lists them, each with a **Remove** button.
-TikTok's short share links (`vm.tiktok.com/...`) don't work.
+TikTok's short share links (`vm.tiktok.com/...`, `tiktok.com/t/...`) only work if TikTok says which video they
+lead to, which hasn't been tried with the real API yet. If it doesn't, open the link and paste the full URL.
 
 `creators.yaml` is the starting list:
 
