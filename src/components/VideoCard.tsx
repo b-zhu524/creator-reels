@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { SegmentPlayer } from "@/components/SegmentPlayer";
 import { ThumbButtons } from "@/components/ThumbButtons";
@@ -38,6 +38,8 @@ type Props = {
   onProgress: (seconds: number, isRoundOver: boolean) => void;
   /** Called when the user rates a clip or opens its full video. */
   onFeedback: (feedback: ClipFeedback) => void;
+  /** Called when a clip can't be played, also before it is on screen, or can again. It should stay the same function. */
+  onClipFailed: (clipId: number, hasFailed: boolean) => void;
 };
 
 /** One screen of the feed. */
@@ -52,9 +54,18 @@ export function VideoCard({
   onBlocked,
   onProgress,
   onFeedback,
+  onClipFailed,
 }: Props) {
   const titleId = useId();
   const [problem, setProblem] = useState<PlayerProblem | null>(null);
+  const clipId = item.kind === "clip" ? item.clipId : null;
+  const changeProblem = useCallback(
+    (changed: PlayerProblem | null) => {
+      setProblem(changed);
+      if (clipId !== null) onClipFailed(clipId, changed !== null);
+    },
+    [clipId, onClipFailed],
+  );
   const poster = posterUrl(item);
   const isPlaying = isCurrent && !isPaused && isPageVisible;
   return (
@@ -82,7 +93,7 @@ export function VideoCard({
           videoId={item.videoId}
           isPlaying={isPlaying}
           onBlocked={onBlocked}
-          onProblem={setProblem}
+          onProblem={changeProblem}
         />
       )}
       {item.kind === "clip" && isNear && (
@@ -92,7 +103,7 @@ export function VideoCard({
           isPlaying={isPlaying}
           sharesPlayer={sharesPlayer}
           onBlocked={onBlocked}
-          onProblem={setProblem}
+          onProblem={changeProblem}
           onProgress={onProgress}
         />
       )}

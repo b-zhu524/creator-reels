@@ -10,12 +10,14 @@ const queue = new ClipEventQueue();
 
 /**
  * Records how the user views the clips that come on screen. `item` is the one on screen now.
- * Returns the functions to call when that clip has played on, and when the user has used its buttons
- * or its link. They always stay the same.
+ * Returns the functions to call when that clip has played on, when the user has used its buttons or its
+ * link, and when any clip can't be played or can again. They always stay the same.
  */
 export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolean) {
   /** Null while no clip is on screen. */
   const viewing = useRef<ClipViewing | null>(null);
+  /** The clips that can't be played. One can fail before it comes on screen, because its player loads early. */
+  const failedClips = useRef(new Set<number>());
   const clipId = item?.kind === "clip" ? item.clipId : null;
 
   useEffect(() => {
@@ -27,7 +29,8 @@ export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolea
     if (clipId === null || viewing.current || !isPageVisible) return;
     // Not right away, because in development React runs each effect twice when the feed appears.
     const timer = setTimeout(() => {
-      viewing.current = startViewing(clipId, (event) => queue.add(event));
+      const hasFailed = () => failedClips.current.has(clipId);
+      viewing.current = startViewing(clipId, (event) => queue.add(event), hasFailed);
     });
     return () => clearTimeout(timer);
   }, [clipId, isPageVisible]);
@@ -60,5 +63,9 @@ export function useClipViewing(item: FeedItem | undefined, isPageVisible: boolea
   const addFeedback = useCallback<ClipViewing["addFeedback"]>((feedback) => {
     viewing.current?.addFeedback(feedback);
   }, []);
-  return { addProgress, addFeedback };
+  const setFailed = useCallback((failedId: number, hasFailed: boolean) => {
+    if (hasFailed) failedClips.current.add(failedId);
+    else failedClips.current.delete(failedId);
+  }, []);
+  return { addProgress, addFeedback, setFailed };
 }

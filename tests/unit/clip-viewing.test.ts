@@ -10,13 +10,57 @@ afterEach(() => void vi.useRealTimers());
 /** A viewing of clip 7, and the events it has recorded so far. */
 function view() {
   const events: ClipEvent[] = [];
-  return { events, viewing: startViewing(7, (event) => events.push(event)) };
+  const player = { hasFailed: false };
+  const viewing = startViewing(7, (event) => events.push(event), () => player.hasFailed);
+  return { events, viewing, player };
 }
 
 const names = (events: ClipEvent[]) => events.map(({ event }) => event);
 
-test("a viewing starts with an impression", () => {
-  expect(view().events).toEqual([{ clipId: 7, event: "impression", valueSec: null, at: START }]);
+test("the impression is recorded once the clip plays, with the time the viewing started", () => {
+  const { events, viewing } = view();
+  vi.advanceTimersByTime(300);
+  expect(events).toEqual([]);
+  viewing.addProgress(0, false);
+  expect(events).toEqual([{ clipId: 7, event: "impression", valueSec: null, at: START }]);
+  viewing.addProgress(0.25, false);
+  expect(events).toHaveLength(1);
+});
+
+test.each(["swipeAway", "leave"] as const)("a clip that can't be played records nothing (%s)", (end) => {
+  const { events, viewing, player } = view();
+  viewing.addFeedback("open_full");
+  player.hasFailed = true;
+  viewing.addFeedback("open_full");
+  viewing[end]();
+  expect(events).toEqual([]);
+});
+
+test("a rating is recorded even if the clip can't be played", () => {
+  const { events, viewing, player } = view();
+  player.hasFailed = true;
+  viewing.addFeedback("thumb_down");
+  viewing.leave();
+  expect(names(events)).toEqual(["thumb_down"]);
+});
+
+test("a clip that plays after a failure counts", () => {
+  const { events, viewing, player } = view();
+  player.hasFailed = true;
+  vi.advanceTimersByTime(5000);
+  player.hasFailed = false;
+  viewing.addProgress(1, false);
+  viewing.swipeAway();
+  expect(names(events)).toEqual(["impression", "watch"]);
+  expect(events[0]?.at).toBe(START);
+});
+
+test("a clip that fails while it plays isn't blamed for how the viewing ends", () => {
+  const { events, viewing, player } = view();
+  viewing.addProgress(1, false);
+  player.hasFailed = true;
+  viewing.swipeAway();
+  expect(names(events)).toEqual(["impression"]);
 });
 
 test("swiping away within 2 seconds is a fast skip", () => {
@@ -55,6 +99,7 @@ test("the seconds played are never negative, because the server would refuse the
 
 test("feedback is recorded when it is given, and doesn't end the viewing", () => {
   const { events, viewing } = view();
+  viewing.addProgress(0, false);
   vi.advanceTimersByTime(500);
   viewing.addFeedback("thumb_up");
   viewing.addFeedback("open_full");

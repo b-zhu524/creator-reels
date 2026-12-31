@@ -1720,6 +1720,30 @@ readable at 390x844.
 Not checked: YouTube's real script, including what a half-loaded one leaves behind (used from memory); a real ad blocker, a real
 phone, and browsers other than Chromium.
 
+### F13 (run-79)
+Goal: a clip that couldn't be played doesn't count in the rates on `/stats` (C10, C11)
+Files: src/lib/clip-viewing.ts, src/components/{useClipViewing.ts,Feed.tsx,VideoCard.tsx}, tests/unit/clip-viewing.test.ts
+Tests first: a clip that fails before it plays records nothing; the impression waits for the first playback or the end of the
+viewing, but has the time of its start; a clip that plays after a failure counts; a failure midway adds no `watch`
+Risk: the clip next to the one on screen can fail before its viewing starts; an impression that was sent can't be taken back
+Choices:
+- The impression is held back until the clip plays or the viewing ends, and is dropped if the player has failed by then. It keeps
+  the time the viewing started, as CONTRACT.md says.
+- `open_full` isn't recorded either while the clip can't be played. It is one of the rates, and the link is then the only way to
+  see the video. Ratings are recorded, because no rate uses them.
+- If the clip plays after a failure, for example after a tap to load the player again, the viewing counts. The task's text could
+  also mean that it shouldn't, but by then the user has seen the clip.
+- A clip that fails after it has started keeps its impression, but gets no `watch` or `skip_fast`. It thus still lowers the
+  completion rate a little.
+- Swiping away before the player has failed counts as before. A script that hangs counts as failed only after 10 seconds (F12).
+Size: about 60 new lines plus 45 of tests, in 5 files.
+Checked: five unit tests failed before the change. Two older ones were adapted because the impression now comes later. A
+throwaway spec (not committed, written after the code) covered clips that never play, including ones that failed while they
+were next to the one on screen, a failure after a second, and a blocked script with and without a retry that works. In a full
+acceptance run 78 specs pass and the same 3 as before are red: two for A9 (T13, T23) and one for A23 (see Questions for
+human). `pnpm screens` was not run, since nothing looks different.
+Not checked: errors from the real YouTube player, a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1951,3 +1975,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-70 | T37 | PASS | - | 1 | - | README.md covers setup, the YouTube key, adding creators, cron and labelling the golden set, with a tested command that drafts its lines; the API key steps are from memory, and cron and a fresh clone were not tried |
 | run-77 | REVIEW final | PASS | - | 1 | - | 6 findings, filed as F12–F17; the worst is that a card stays dead without a message if YouTube's player script can't be loaded; 78 specs pass, and the 3 red ones are known: two for A9 (T13, T23) and one for A23 that contradicts C10; nothing has been tried with the real YouTube or a phone yet |
 | run-78 | F12 | PASS | - | 1 | - | a card whose player script is blocked, or not ready after 10 seconds, says so, and a tap or Space tries again; only a throwaway spec with a faked script covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
+| run-79 | F13 | PASS | - | 1 | - | a clip that couldn't be played no longer counts in any rate on `/stats`, because its impression waits until it plays or the viewing ends; only unit tests and a throwaway spec with a faked error covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
