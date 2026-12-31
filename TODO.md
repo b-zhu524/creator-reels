@@ -34,7 +34,12 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T19 Strategy registry (`CLIP_STRATEGY`, default `heuristic`) + wire into sync: version-skip, `--force`, per-sync cap, failed status (C1, C5, C8)
 - [x] T20a (split from T20) Eval scoring: read a golden file, run a strategy over it, compute hit rate, coverage, boundary error and score (CLIPPING.md §5); ships with a 3-video SAMPLE golden file for its own tests (real golden set is human-made)
 - [x] T20b (split from T20) `pnpm eval:clips --strategy <name>`: prints the T20a numbers for `eval/golden.jsonl` and appends strategy, version, score and commit to `eval/results.tsv`; clear errors for an unknown strategy and for a golden set that doesn't exist yet
-- [ ] REVIEW backend: T9–T20 (sources, sync, condenser), see program-review.md
+- [x] REVIEW backend: T9–T20 (sources, sync, condenser), see program-review.md
+- [ ] F1 A plain sync retries a `failed` video if `CLIP_STRATEGY` or the strategy's version has changed since it failed (remember which strategy failed it); one that failed with the current strategy still waits for `--force` (C4, C5) (from REVIEW backend)
+- [ ] F2 When a sync finds a new length for a saved video, queue it again if it is long, without keeping clips that end after the video does, and delete its clips if it is now a Short (A7, C4) (from REVIEW backend)
+- [ ] F3 Report why a video couldn't be condensed (unknown strategy, the strategy's error, no valid reels) in the sync result, and print it in `pnpm sync` (C4) (from REVIEW backend)
+- [ ] F4 Turn network failures and timeouts in `sources/youtube.ts` and `sources/rss.ts` into messages a user understands, without the request URL (A4, A10) (from REVIEW backend)
+- [ ] F5 `parseChapters` also reads lines that start with a symbol or a number (`▶ 1:00 Topic`, `1. 1:00 Topic`), and lists with the time at the end of every line (`Topic 1:00`), without taking other lines for chapters (C2) (from REVIEW backend)
 
 ## Phase 4: Creators UI
 - [ ] T21 `/creators` list + add form with validation and errors (A1, A2, A4)

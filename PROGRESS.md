@@ -226,6 +226,17 @@
   3. The golden format has no title or description. Default: both are optional. Consider filling them in
      when you label videos (H1), because L2 (`llm-metadata`) will read them.
 
+- **REVIEW backend, run-34: three things only you can decide or do** (nothing is blocked; the defaults below apply
+  until you decide):
+  1. CLIPPING.md §2 and C4 together leave some videos without any clip. If every usable chapter is 20–22s long, the
+     lead-in makes each clip shorter than 20s, all are dropped, and the video is `failed`, although C1 asks for 1–3
+     reels. This is the worst case of T4's first question (run-12). Default: leave it. Suggestion: raise the minimum
+     chapter length to 23s, so that such a video gets the fixed positions instead.
+  2. The YouTube API and the RSS feed have only been tested with fixtures and a stubbed `fetch`. Please run `pnpm sync`
+     once with a real key in `.env.local`, and once without one, before relying on the sources.
+  3. `program.md` says to split tasks over about 150 lines, but 8 of the 13 backend plans went over, mostly because of
+     tests. Default: builders keep noting it. Suggestion: count only lines outside `tests/`.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -964,8 +975,60 @@ Choices:
 Checked: the C1 spec still passes, since the registry changed. The real command was only run up to its two errors
 (no golden set, unknown strategy); full runs were on the sample file, in the tests' throwaway repositories.
 
+### REVIEW backend (run-34)
+Goal: review T9a–T20b (sources, sync, condenser) as `program-review.md` says, and file tasks for what needs fixing
+Files: TODO.md, PROGRESS.md
+Checks: `check.sh`, `loop-stats.sh`, the specs for A6–A8, A10, C1–C5 and C8, and the frozen paths since T7c
+Risk: reporting problems that only look real, so each suspected bug is reproduced first
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
+
+### REVIEW backend (run-34)
+Scope: T9a–T20b (`git diff b8fe1ce^ dd50a05`), for A6, A7, A8, A10, C1–C5 and C8.
+Checks: `check.sh` passes (276 unit tests). Of the 18 specs in scope, 15 pass. The other 3 (two for A8, one for
+A10) need `/creators` (T21, T22, T22b). The frozen paths are unchanged since T7c. Findings 1–6 were reproduced with
+a throwaway script (not committed) on temporary databases with a stubbed `fetch`.
+
+Findings, most severe first:
+1. **A failed video stays failed after its cause is fixed** (src/lib/condense/queue.ts:85-91). `requeue` only picks
+   up `done` videos with outdated clips. After one sync with a typo in `CLIP_STRATEGY`, the queued videos (up to the
+   cap) are `failed`, and syncing with the right name condenses none of them. A new strategy version doesn't retry
+   them either. The only way out is `--force`, which also replaces every good clip and so resets "watched". → F1
+2. **Clips aren't updated when a video's length changes** (src/lib/sync.ts:95-101). Creators can trim a video after
+   uploading it. A 20 min video cut to 8 min stayed `done` with clips at 600s and 900s, past its end, which breaks
+   C4. Cut to 2 min, it became a `short` that still has its 3 clips, so the feed would show both. → F2
+3. **Nobody can see why condensing failed** (src/lib/condense/queue.ts:71). The empty `catch` drops the error, and
+   `pnpm sync` prints only a count. A bug in a strategy, a database error and an unknown `CLIP_STRATEGY` all look
+   the same. → F3
+4. **Network failures are recorded as just "fetch failed"** (src/lib/sources/youtube.ts:95, rss.ts:39). A10 shows
+   that text on `/creators`, and T21 will show it in the add form. → F4
+5. **Common chapter styles aren't read** (src/lib/condense/signals.ts:6-7). `▶ 1:00 Topic`, `1. 1:00 Topic` and
+   `Topic 1:00` are all ignored, so such a video gets the "basically random" fixed positions instead of its
+   chapters. T16 chose this for times at the end of a line; symbols and numbering weren't considered. → F5
+6. **Two syncs at once can condense the same video twice** (src/lib/condense/queue.ts:43-55). The queue is read once,
+   and a video's status isn't checked again before its clips are replaced. Reproduced only with a strategy that waits.
+   The heuristic never waits, so today the window is tiny. No task: fix it together with the first slow strategy (L2).
+7. **A video whose usable chapters are all under about 22s gets no clips** and is marked `failed`, although C1 asks
+   for 1–3 reels. It follows from CLIPPING.md as written, so it is under Questions for human.
+
+Rubric:
+- Spec fit: findings 1, 2 and 7. The rest matches, including the cap, `--force` and limited mode.
+- Test honesty: ok. No special cases for fixtures in `src`, and fixture mode replaces only the request itself. The
+  real API and feed have never been called, though (see Questions for human).
+- Design: ok. No function over 50 lines. The condenser logic is pure apart from `queue.ts`, which does the saving.
+- Robustness: findings 1, 3, 4 and 6. Requests have a timeout, and a failing creator doesn't stop the others.
+- Security/ToS: ok. Network calls are only in `src/lib/sources/`, no error the code writes includes the API key, and
+  nothing is scraped or downloaded.
+- UI: not in this phase.
+- Loop health: all 8 failures and retries are `env-tooling`, and the 7 FAILs are all from before run-9. But 8 of the
+  13 plans say they went over the size limit, mostly because of tests (see Questions for human).
+
+Open questions this settles:
+- T4 (run-12), item 2: the title pattern stays as written, because C1 says "exactly as CLIPPING.md §2 describes".
+- T6a (run-15), items 1 and 3: built and tested as the defaults say.
+- T6a (run-15), item 2: F1 narrows the default. A plain sync retries a failed video only if the strategy or its
+  version has changed since.
 
 ## Log
 | Run | Task | Result | Category | Attempts | Commit | Note |
@@ -1002,3 +1065,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-31 | T19 | PASS | - | 1 | - | sync now condenses the queue with the strategy `CLIP_STRATEGY` names, up to the cap, and `--force` works; all specs for C1–C5, C8, A6 and A7 pass; 3 specs for A8 and A10 stay red until `/creators` exists (T21, T22, T22b) |
 | run-32 | T20a | PASS | - | 1 | - | T20 split; `evaluate` scores a strategy against a golden file, and gives the heuristic 0.549 on the made-up sample, as worked out by hand; no spec covers the eval, but C1 and C4 still pass; three scoring questions logged |
 | run-33 | T20b | PASS | - | 1 | - | `pnpm eval:clips --strategy <name>` prints the scores and adds a row to `eval/results.tsv`; tested on the sample file, since the real golden set doesn't exist yet (H1); no spec covers the eval, but C1 still passes |
+| run-34 | REVIEW backend | PASS | - | 1 | - | 7 findings, 5 filed as F1–F5; the worst is that a failed video stays failed after its cause is fixed; 15 of the 18 specs in scope pass, the other 3 need `/creators` (T21, T22, T22b) |
