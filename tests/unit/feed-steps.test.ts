@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { keyStep, nextIndex, wheelStep } from "@/lib/feed-steps";
+import { isPauseKey, keyStep, nextIndex, wheelStep } from "@/lib/feed-steps";
 
 const key = (name: string, changes = {}) => ({
   key: name,
@@ -21,6 +21,20 @@ describe("keyStep", () => {
     expect(keyStep(key(" "))).toBe(0);
     for (const modifier of ["altKey", "ctrlKey", "metaKey", "shiftKey"]) {
       expect(keyStep(key("ArrowDown", { [modifier]: true })), modifier).toBe(0);
+    }
+  });
+});
+
+describe("isPauseKey", () => {
+  test("Space pauses", () => {
+    expect(isPauseKey(key(" "))).toBe(true);
+  });
+
+  test("other keys and shortcuts don't pause", () => {
+    expect(isPauseKey(key("Enter"))).toBe(false);
+    expect(isPauseKey(key("ArrowDown"))).toBe(false);
+    for (const modifier of ["altKey", "ctrlKey", "metaKey", "shiftKey"]) {
+      expect(isPauseKey(key(" ", { [modifier]: true })), modifier).toBe(false);
     }
   });
 });

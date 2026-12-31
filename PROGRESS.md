@@ -1268,6 +1268,29 @@ Note for T30b: `useFeedSteps` ignores Space, so its handler can be separate. It 
 Note for T31: `useFeedSteps` counts the scroller's children on each step, so items loaded later need nothing. A "caught up"
 screen after the last item is a child too, and can then be reached with the keys and the wheel.
 
+### T30b (run-51)
+Goal: a tap on the video or the Space key pauses it, and another resumes it where it stopped (first half of A14)
+Files: src/lib/feed-steps.ts, src/components/{usePauseKey.ts,Feed.tsx,VideoCard.tsx}, tests/unit/feed-steps.test.ts
+Tests first: which key presses pause
+Risk: Space must neither scroll the feed nor act twice on a focused control; a tap on a link must not pause
+Choices:
+- T30b is split again. With sound, it would touch about 11 files. Sound is now T30c.
+- Moving to another item forgets the pause. So the next video plays, and so does the paused one after coming back to it.
+- A tap anywhere on the item counts, also on its title or creator, but not on a link or button.
+- While a link has the focus, Space does nothing. The browser would scroll to the next item. Enter opens the link.
+- A paused video shows a play icon in the middle. It catches no taps.
+Checked: all specs for A3, A5, A11, A12, A13, A15, A21, C6, C7 and C9 pass, two of four for A14 (the others need sound,
+T30c) and two of three for A16 (the other stays red until T31). All of A23 stays red until sound (T30c), the filters
+(T32), the thumb buttons (T33) and `/stats` (T34) exist; its Space spec gets as far as the sound button. A throwaway spec
+(not committed) covered a tap on the title, a held key, Space on a focused link, a tap on a link, swiping away from a
+paused video and back, and a paused clip, with a screenshot. `pnpm screens` still fails on `/stats` until T34.
+Not checked: the real YouTube player, which may show its own suggestions while paused. If a browser blocks autoplay, the
+app still thinks the video plays, so it takes two taps to start it.
+Note for T30c: every player starts with `mute: 1`, so the sound needs `unMute`, applied before `playVideo`. After a reload
+the first video stays muted even if the sound was left on, and the button then says "Unmute" (CONTRACT.md). `Feed`
+already notices when another item becomes current; that is the moment to bring the sound back.
+Note for T30c, T32 and T33: `isOnControl` keeps taps and Space on a link, button or field from pausing the video.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1368,3 +1391,4 @@ Open questions this settles:
 | run-48 | T28 | PASS | - | 1 | - | clips play their segments in array order and loop, with captions and a progress bar in clip time, tested only with the fake player; all specs for C6 and A21 pass, and two of three for C7, the other needs the badge (T29) |
 | run-49 | T29 | PASS | - | 1 | - | clip cards have a "Clip · from <video title>" badge, and the link to the full video existed since T26; all specs for C7 and C9 pass, and two of three for A16, the other needs infinite scroll (T31) |
 | run-50 | T30a | PASS | - | 1 | - | T30 split; an arrow key or a turn of the wheel moves exactly one item, also when pressed quickly or held down; all specs for A12 and A13 pass, tested only in Chromium; tapping and sound (A14) are now T30b |
+| run-51 | T30b | PASS | - | 1 | - | T30b split; a tap or Space pauses the video on screen and resumes it where it stopped, and the next one plays anyway; two of four specs for A14 pass, the others need the sound button, which is now T30c |

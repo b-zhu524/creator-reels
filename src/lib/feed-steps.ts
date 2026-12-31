@@ -1,4 +1,5 @@
-// Decides which item a key press or a turn of the wheel leads to. Pure: `useFeedSteps` does the scrolling.
+// Decides what a key press or a turn of the wheel does in the feed. Pure: `useFeedSteps` does the scrolling,
+// and `usePauseKey` the pausing.
 
 /** One item on, one item back, or stay. */
 export type Step = 1 | -1 | 0;
@@ -8,12 +9,18 @@ const TURN_GAP_MS = 300;
 
 type Key = Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey">;
 
-export function keyStep({ key, altKey, ctrlKey, metaKey, shiftKey }: Key): Step {
-  if (altKey || ctrlKey || metaKey || shiftKey) return 0;
-  if (key === "ArrowDown") return 1;
-  if (key === "ArrowUp") return -1;
+const isShortcut = ({ altKey, ctrlKey, metaKey, shiftKey }: Key): boolean =>
+  altKey || ctrlKey || metaKey || shiftKey;
+
+export function keyStep(press: Key): Step {
+  if (isShortcut(press)) return 0;
+  if (press.key === "ArrowDown") return 1;
+  if (press.key === "ArrowUp") return -1;
   return 0;
 }
+
+/** Whether this key pauses or resumes the video. */
+export const isPauseKey = (press: Key): boolean => press.key === " " && !isShortcut(press);
 
 /** Only the first event of a turn moves the feed. `previousAt` is the time of the event before, if any. */
 export function wheelStep(

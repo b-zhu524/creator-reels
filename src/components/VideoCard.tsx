@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useId } from "react";
 import { Avatar } from "@/components/Avatar";
 import { SegmentPlayer } from "@/components/SegmentPlayer";
+import { isOnControl } from "@/components/usePauseKey";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import type { FeedItem } from "@/lib/feed-item";
 import { originalLink, posterUrl } from "@/lib/original";
@@ -15,17 +16,26 @@ type Props = {
   isCurrent: boolean;
   /** Whether this item or the one before or after it is on screen. Only then does it have a player. */
   isNear: boolean;
+  /** Whether the user paused this item. */
+  isPaused: boolean;
+  /** Called for a tap anywhere but on a control. */
+  onTap: () => void;
 };
 
 /** One screen of the feed. */
-export function VideoCard({ item, isCurrent, isNear }: Props) {
+export function VideoCard({ item, isCurrent, isNear, isPaused, onTap }: Props) {
   const titleId = useId();
   const poster = posterUrl(item);
+  const isPlaying = isCurrent && !isPaused;
   return (
+    // For the keyboard, `usePauseKey` does the same as a tap.
     <article
       aria-labelledby={titleId}
       inert={!isCurrent}
-      className="relative h-dvh w-full snap-start snap-always overflow-hidden bg-neutral-950"
+      onClick={({ target }) => {
+        if (!isOnControl(target)) onTap();
+      }}
+      className="relative h-dvh w-full touch-manipulation snap-start snap-always overflow-hidden bg-neutral-950"
     >
       {poster && (
         <Image
@@ -38,13 +48,27 @@ export function VideoCard({ item, isCurrent, isNear }: Props) {
         />
       )}
       {item.kind === "short" && isNear && (
-        <YouTubePlayer videoId={item.videoId} isPlaying={isCurrent} />
+        <YouTubePlayer videoId={item.videoId} isPlaying={isPlaying} />
       )}
       {item.kind === "clip" && isNear && (
-        <SegmentPlayer videoId={item.videoId} segments={item.segments} isPlaying={isCurrent} />
+        <SegmentPlayer videoId={item.videoId} segments={item.segments} isPlaying={isPlaying} />
       )}
+      {isPaused && <PausedIcon />}
       <Overlay item={item} titleId={titleId} />
     </article>
+  );
+}
+
+function PausedIcon() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 m-auto flex size-20 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm"
+    >
+      <svg viewBox="0 0 24 24" className="ml-1 size-10 fill-white">
+        <path d="M6 4v16l14-8z" />
+      </svg>
+    </div>
   );
 }
 
