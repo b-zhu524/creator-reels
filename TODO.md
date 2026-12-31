@@ -72,7 +72,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T33b (split from T33) Send clip events from the feed to the T33a endpoint in batches, every 5s + on pagehide; record the start of each viewing (`impression`) and a swipe within 2s (`skip_fast`) (part of C10)
 - [x] T33d (split from T33b) Record what the player played in each viewing: `watch` when it ends (also on pagehide, before the last batch goes out), `complete` and `loop` (part of C10)
 - [x] T33c (split from T33) "Thumbs up" and "Thumbs down" buttons on clip cards; record them and `open_full` (rest of C10, A23)
-- [ ] T34 `/stats` page per strategy+version (C11)
+- [x] T34 `/stats` page per strategy+version (C11)
 
 ## Phase 6: Polish
 - [ ] T35 Performance: preload next thumbnail, lazy iframes, reuse one player for consecutive clips of same video (A21)

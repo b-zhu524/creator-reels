@@ -256,6 +256,12 @@
   ends when the user "leaves the page". Default: only closing or leaving it counts, so a user who comes back is still in the
   same viewing. The price: if a phone closes the app in the background, that viewing's `watch` event is lost. Ending it in
   the background would save the event, but count one more impression for each return, also after "Watch full video".
+- **T34, run-67: the A23 spec "every control has an accessible name" contradicts C10** (it stays red until you decide). It
+  opens the feed, where a clip is the first item, and then expects "No clip feedback yet" on `/stats`. By C10 that clip
+  has just left an `impression`, and CONTRACT.md shows the text only without any events. It could pass only if the events
+  arrived too late, so by luck. Default: the app follows C10 and CONTRACT.md, and the spec is unchanged. Suggestion: in
+  `tests/acceptance/a23-names-and-keyboard.spec.ts`, open `/stats` before the feed, or expect the table instead of the text.
+  This has to be fixed before `check.sh --lock` (H0), because `check.sh` runs every acceptance spec from then on.
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -1598,6 +1604,25 @@ acceptance run 75 specs pass and 6 are red: A9 (T13, T23), and C11, one for A22 
 Screenshots of the buttons at 390x844 and 320x568 look right. `pnpm screens` still fails on `/stats` (T34).
 Not checked: the real YouTube player, a real phone, and browsers other than Chromium.
 
+### T34 (run-67)
+Goal: `/stats` shows the four rates of CLIPPING.md §4 per strategy and version, or "No clip feedback yet" (C11)
+Files: src/lib/clip-stats.ts, src/app/stats/page.tsx, src/app/creators/page.tsx (a link), tests/unit/clip-stats.test.ts
+Tests first: rates per strategy and version, a viewing counts as at most 100% watched, no impressions, no `watch`, no
+events at all
+Risk: six columns with long headers at 390px; dividing by zero impressions
+Choices:
+- `/creators` links to `/stats` ("Clip stats"), because nothing else led to the page. The feed doesn't, to keep it clear.
+- A rate without any impressions, or a watch fraction without any `watch`, shows "–" instead of 0%.
+- The open-full rate can go over 100%, because CONTRACT.md counts events and one viewing can open the video twice.
+- The table doesn't say how many impressions a rate is based on. After few viewings the rates mean little.
+Size: about 135 new lines plus 85 of tests, in 4 files.
+Checked: the unit tests failed before the change. Both specs for C11 and the one for A22 pass. In a full acceptance run,
+before a last change to the table's spacing and text size, 3 specs were red: two for A9 (T13, T23), and one for A23, which
+looks wrong itself (see Questions for human). After that change the specs for C11, A22, A1 and A8 were run again and pass.
+A throwaway spec (not committed) covered six long strategy names at 390px and 320px, the link from `/creators`, and that
+the only control on a filled `/stats` has a name. `pnpm screens` now saves all three pages.
+Not checked: a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1766,3 +1791,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-64 | T33b | PASS | - | 1 | - | T33b split; the feed sends events in batches, with `impression` and `skip_fast` so far, checked in Chromium with a throwaway spec; all four specs for C10 stay red until `watch`, `complete` and `loop` (T33d) and the buttons (T33c) exist |
 | run-65 | T33d | PASS | - | 1 | - | each viewing records the seconds of the clip played, reaching its end, and each replay, tested only in Chromium with the fake player; three of four specs for C10 pass, the other needs the thumb buttons (T33c); 8 specs are still red in the full acceptance run, down from 11 |
 | run-66 | T33c | PASS | - | 1 | - | clip cards have "Thumbs up" and "Thumbs down" buttons, which are recorded, as is "Watch full video"; events also go out when the page goes to the background; all specs for C10 pass, tested only in Chromium with the fake player; 6 specs are still red in the full acceptance run (T13, T23, T34) |
+| run-67 | T34 | PASS | - | 1 | - | `/stats` compares completion, watch fraction, fast skips and opened full videos per strategy and version, and `/creators` links to it; all specs for C11 and A22 pass; one spec for A23 stays red because it contradicts C10 (see Questions for human), as do two for A9 (T13, T23) |

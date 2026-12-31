@@ -17,12 +17,20 @@ export default function CreatorsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header className="flex flex-col gap-1">
-        <Link
-          href="/"
-          className="-ml-2 flex h-11 items-center gap-1 self-start rounded-xl px-2 text-sm font-medium text-neutral-300 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-800"
-        >
-          <span aria-hidden="true">←</span> Feed
-        </Link>
+        <nav className="-mx-2 flex justify-between text-sm font-medium text-neutral-300">
+          <Link
+            href="/"
+            className="flex h-11 items-center gap-1 rounded-xl px-2 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-800"
+          >
+            <span aria-hidden="true">←</span> Feed
+          </Link>
+          <Link
+            href="/stats"
+            className="flex h-11 items-center rounded-xl px-2 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-800"
+          >
+            Clip stats
+          </Link>
+        </nav>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-3xl font-bold tracking-tight">Creators</h1>
           {isLimitedMode() && (
