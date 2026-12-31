@@ -65,7 +65,8 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
    * The screen after the last item counts as one.
    */
   const [current, setCurrent] = useState({ index: 0, isPaused: false });
-  const { items, end, loadMore } = useFeedPages(firstPage, filter, current.index);
+  const isPageVisible = usePageVisible();
+  const { items, end, loadMore } = useFeedPages(firstPage, filter, current.index, isPageVisible);
   /** The same index, for the observer. */
   const lastIndex = useRef(0);
   const togglePause = useCallback(
@@ -76,7 +77,6 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
   );
   /** Shows the play icon, so that the next tap starts the video. */
   const pause = useCallback(() => setCurrent(({ index }) => ({ index, isPaused: true })), []);
-  const isPageVisible = usePageVisible();
   useFeedSteps(scroller);
   usePauseKey(togglePause);
   useWatched(items[current.index]);

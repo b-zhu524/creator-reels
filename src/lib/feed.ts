@@ -60,6 +60,29 @@ export function feedPage(
   return { items: page, nextCursor: { last: last.slice(-2), reached, passedOver } };
 }
 
+/** What the browser has loaded of the feed, and where new items should go. */
+export type LoadedFeed = {
+  /** The keys of the loaded items, in the order shown. */
+  known: string[];
+  /** How many of them come before the new items. */
+  insertAt: number;
+  /** For the next page. Null after the last one. */
+  cursor: FeedCursor | null;
+};
+
+/** The items that are neither loaded nor still to come, in the order to show them. */
+export function newItems(items: FeedItem[], { known, insertAt, cursor }: LoadedFeed): FeedItem[] {
+  const loaded = new Set(known);
+  const added = items.filter(
+    (item) => !loaded.has(itemKey(item)) && !(cursor && isStillToCome(item, cursor)),
+  );
+  const last = known
+    .slice(Math.max(insertAt - 2, 0), insertAt)
+    .flatMap((key) => items.find((item) => itemKey(item) === key) ?? [])
+    .map(({ creator, videoId }): FeedCursor["last"][number] => [creator.id, videoId]);
+  return feedPage(added, { last, reached: {}, passedOver: [] }, Infinity).items;
+}
+
 /**
  * The newest item that isn't by the creator of the last two or from the last one's video. If there
  * is none, the newest from another video, and otherwise the newest. `left` is newest first.

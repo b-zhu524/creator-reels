@@ -1764,6 +1764,32 @@ In a full acceptance run 78 specs pass and the same 3 as before are red: two for
 Questions for human). No spec covers the deletion. `pnpm screens` was not run, since nothing looks different.
 Not checked: the real YouTube API, including that it leaves out deleted and private videos (used from memory).
 
+### F15 (run-81)
+Goal: look for new videos when the user comes back to "You're all caught up" or to the page (A17)
+Files: src/lib/{feed,feed-query,feed-pages}.ts, src/app/api/feed/route.ts, src/components/{useFeedPages.ts,Feed.tsx},
+tests/unit/{feed,feed-query,feed-pages}.test.ts
+Tests first: what is new next to what is loaded and what the cursor still brings; the order after the item on screen;
+the request, its body and a body that can't be read
+Risk: showing an item twice; the item on screen changing or starting over when others are added
+Choices:
+- "New" is what is neither loaded nor still to come through the cursor. The browser sends the keys of its items for that in
+  the body of a `POST /api/feed`, because hundreds of them don't fit in a URL. The publish date alone wouldn't do, because
+  clips can be made long after their video came out.
+- New videos come right after the item on screen, also in the middle of the feed, so that they aren't behind everything
+  that is still to come. The item on screen stays. On "You're all caught up", the first one takes that screen's place.
+- All new ones come at once, not 10 at a time. Only the cards next to the one on screen load a player.
+- If looking fails, nothing is said, because nothing the user asked for is missing. The next return tries again.
+- The feed also looks once when it opens, because the browser's Back button can bring back an old first page.
+Size: about 110 new lines in `src` plus 130 of tests, in 9 files. Not split, because no part is of use alone.
+Checked: the new unit tests failed before the change. A throwaway spec (not committed, written after the code) covered coming
+back to the page on "You're all caught up", in the middle of a feed with more pages to come, and with nothing synced yet,
+and coming back to that screen from the item before it. It also covered a failed request: the screen stayed as it was, and
+the next return found the videos. The spec counted as failed there, only because Chromium logs the aborted request as a
+console error. In a full acceptance run 78 specs pass and the same 3 as before are red: two for A9 (T13, T23) and one for
+A23 (see Questions for human). `pnpm screens` was not run, but a screenshot of a new video on screen looks right.
+Not checked: going back with the browser's Back button, a real background tab (the spec faked it), new videos arriving during
+a swipe, a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1997,3 +2023,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-78 | F12 | PASS | - | 1 | - | a card whose player script is blocked, or not ready after 10 seconds, says so, and a tap or Space tries again; only a throwaway spec with a faked script covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-79 | F13 | PASS | - | 1 | - | a clip that couldn't be played no longer counts in any rate on `/stats`, because its impression waits until it plays or the viewing ends; only unit tests and a throwaway spec with a faked error covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-80 | F14 | PASS | - | 1 | - | a sync with an API key deletes saved videos that are gone from YouTube, after looking each one up by its ID; only unit tests covered this, on fixtures and a stubbed `fetch`, not the real API; the full acceptance run has the same 3 red specs as before (A9, A23) |
+| run-81 | F15 | PASS | - | 1 | - | coming back to the page or to "You're all caught up" adds new videos right after the item on screen; only unit tests and a throwaway spec with a faked background covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |

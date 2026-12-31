@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { fetchPage, isPageDue } from "@/lib/feed-pages";
+import { fetchNewItems, fetchPage, isPageDue } from "@/lib/feed-pages";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -50,5 +50,25 @@ describe("fetchPage", () => {
   test("an error status is an error, not a page", async () => {
     vi.stubGlobal("fetch", async () => Response.json({ error: "no" }, { status: 500 }));
     await expect(fetchPage("abc", everything)).rejects.toThrow("500");
+  });
+});
+
+describe("fetchNewItems", () => {
+  const query = { creatorId: 3, hideWatched: true, cursor: "abc", known: ["video:a"], insertAt: 1 };
+
+  test("sends what is loaded in the body", async () => {
+    const answer = { items: [], nextCursor: null };
+    const fetchMock = vi.fn(async () => Response.json(answer));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchNewItems(query)).toEqual(answer);
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/feed",
+      expect.objectContaining({ method: "POST", body: JSON.stringify(query) }),
+    );
+  });
+
+  test("an error status is an error", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ error: "no" }, { status: 500 }));
+    await expect(fetchNewItems(query)).rejects.toThrow("500");
   });
 });

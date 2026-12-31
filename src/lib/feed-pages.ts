@@ -1,5 +1,5 @@
 // Loads the feed page by page in the browser.
-import type { FeedFilter, FeedResponse } from "./feed-query.ts";
+import type { FeedFilter, FeedResponse, NewItemsQuery, NewItemsResponse } from "./feed-query.ts";
 
 /** The next page is requested once this many items or fewer follow the one on screen. */
 const ITEMS_AHEAD = 5;
@@ -19,9 +19,16 @@ export async function fetchPage(
   if (cursor !== null) params.set("cursor", cursor);
   if (creatorId !== null) params.set("creator", String(creatorId));
   if (hideWatched) params.set("hideWatched", "1");
-  const response = await fetch(`/api/feed?${params}`, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  return requestFeed(`/api/feed?${params}`);
+}
+
+/** Asks for what was added to the feed since the browser loaded its part of it. */
+export async function fetchNewItems(query: NewItemsQuery): Promise<NewItemsResponse> {
+  return requestFeed("/api/feed", { method: "POST", body: JSON.stringify(query) });
+}
+
+async function requestFeed(url: string, init?: RequestInit) {
+  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!response.ok) throw new Error(`The feed answered with status ${response.status}`);
   return response.json();
 }

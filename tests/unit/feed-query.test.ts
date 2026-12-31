@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { GET } from "@/app/api/feed/route";
+import { GET, POST } from "@/app/api/feed/route";
 import { type Db, getDb } from "@/lib/db";
 import { clips, creators, videos } from "@/lib/db/schema";
 import type { FeedItem } from "@/lib/feed-item";
@@ -264,5 +264,72 @@ describe("GET /api/feed", () => {
     const response = await get({ cursor: "broken" });
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: expect.stringMatching(/cursor/) });
+  });
+});
+
+describe("POST /api/feed", () => {
+  const NOTHING_LOADED = { ...EVERYTHING, known: [], insertAt: 0 };
+  const post = (body: unknown) =>
+    POST(new Request("http://localhost/api/feed", { method: "POST", body: JSON.stringify(body) }));
+  const look = async (query: object = {}) => {
+    const response = await post({ ...NOTHING_LOADED, ...query });
+    expect(response.status).toBe(200);
+    return (await response.json()) as FeedResponse;
+  };
+
+  test("gives only what isn't loaded, all at once", async () => {
+    addVideo("old", 1, 1);
+    for (let index = 10; index < 25; index++) addVideo(`v${index}`, 1 + (index % 2), index);
+    const { items } = await look({ known: ["video:old"], insertAt: 1 });
+    expect(items).toHaveLength(15);
+    expect(names(items)).not.toContain("old");
+  });
+
+  test("leaves out what the cursor still brings", async () => {
+    for (let index = 10; index < 25; index++) addVideo(`v${index}`, 1, index);
+    const first = loadFeed(db, EVERYTHING);
+    addVideo("new", 1, 99);
+    const known = first.items.map(({ videoId }) => `video:${videoId}`);
+    const { items } = await look({ known, insertAt: 1, cursor: first.nextCursor });
+    expect(names(items)).toEqual(["new"]);
+  });
+
+  test("keeps to the filter", async () => {
+    addVideo("a", 1, 3);
+    addVideo("b", 2, 2);
+    addVideo("seen", 1, 1, { watched: true });
+    expect(names((await look({ creatorId: 1 })).items)).toEqual(["a", "seen"]);
+    expect(names((await look({ creatorId: 1, hideWatched: true })).items)).toEqual(["a"]);
+  });
+
+  test("counts the hidden items on screen for the order", async () => {
+    addVideo("a", 1, 1, { watched: true });
+    addVideo("b", 1, 2, { watched: true });
+    addVideo("new", 1, 9);
+    addVideo("other", 2, 8);
+    const known = ["video:b", "video:a"];
+    const { items } = await look({ hideWatched: true, known, insertAt: 2 });
+    expect(names(items)).toEqual(["other", "new"]);
+  });
+
+  test("says why there is still nothing, but only if nothing is loaded", async () => {
+    expect((await look()).emptyReason).toBe("never-synced");
+    expect((await look({ known: ["video:gone"], insertAt: 1 })).emptyReason).toBeUndefined();
+    addVideo("a", 1, 1);
+    expect((await look()).emptyReason).toBeUndefined();
+  });
+
+  test.each([
+    ["no object", null],
+    ["no known items", { ...NOTHING_LOADED, known: undefined }],
+    ["known items that aren't text", { ...NOTHING_LOADED, known: [1] }],
+    ["a position outside the known items", { ...NOTHING_LOADED, insertAt: 1 }],
+    ["a broken cursor", { ...NOTHING_LOADED, cursor: "broken" }],
+    ["a creator that isn't an ID", { ...NOTHING_LOADED, creatorId: "1" }],
+    ["a switch that is neither on nor off", { ...NOTHING_LOADED, hideWatched: 1 }],
+  ])("answers %s with a 400", async (_, body) => {
+    const response = await post(body);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: expect.any(String) });
   });
 });

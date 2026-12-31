@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { encodeCursor, type FeedPage, feedPage, fitsFeedMix, parseCursor } from "@/lib/feed";
+import { encodeCursor, type FeedPage, feedPage, fitsFeedMix, newItems, parseCursor } from "@/lib/feed";
 import { type FeedItem, itemKey } from "@/lib/feed-item";
 
 const HOUR = 3_600_000;
@@ -193,6 +193,46 @@ describe("pages", () => {
       expect(encodeCursor(page.nextCursor).length).toBeLessThan(500);
       page = nextPage(items, page, 500);
     }
+  });
+});
+
+describe("new items", () => {
+  const keys = (items: FeedItem[]) => items.map(itemKey);
+
+  test("none, if everything is loaded", () => {
+    const items = [short(1, "a", 1), ...clipsOf(2, "b", 2, [1, 2])];
+    expect(newItems(items, { known: keys(items), insertAt: 1, cursor: null })).toEqual([]);
+    expect(newItems([], { known: [], insertAt: 0, cursor: null })).toEqual([]);
+  });
+
+  test("newer videos and later clips of older ones, newest first", () => {
+    const loaded = [short(1, "a", 5), short(2, "b", 6)];
+    const items = [...loaded, ...clipsOf(3, "old", 90, [1]), short(4, "new", 1)];
+    const added = newItems(items, { known: keys(loaded), insertAt: 2, cursor: null });
+    expect(names(added)).toEqual(["new", "old/1"]);
+  });
+
+  test("no third in a row by the creator of the two items before them", () => {
+    const loaded = [short(1, "a", 5), short(1, "b", 6), short(2, "c", 7)];
+    const items = [...loaded, short(1, "new", 1), short(3, "d", 9)];
+    const after = (insertAt: number) =>
+      names(newItems(items, { known: keys(loaded), insertAt, cursor: null }));
+    expect(after(2)).toEqual(["d", "new"]);
+    expect(after(3)).toEqual(["new", "d"]);
+  });
+
+  test.each(SEEDS)("with the pages still to come, each item is shown once (feed %i)", (seed) => {
+    const all = randomFeed(seed);
+    const random = randomNumbers(seed + 100);
+    const first = feedPage(all.filter(() => random() < 0.7), null);
+    const { nextCursor: cursor } = first;
+    const added = newItems(all, { known: keys(first.items), insertAt: 1, cursor });
+    const shown = [...first.items, ...added];
+    for (let page = first; page.nextCursor; ) {
+      page = nextPage(all, page);
+      shown.push(...page.items);
+    }
+    expect(keys(shown).toSorted()).toEqual(keys(all).toSorted());
   });
 });
 
