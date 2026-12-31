@@ -1395,6 +1395,22 @@ Files: TODO.md, PROGRESS.md
 Checks: `check.sh`, `loop-stats.sh`, `pnpm screens`, every acceptance spec, and the frozen paths since T7c
 Risk: reporting problems that only look real, so each suspected bug is reproduced first
 
+### F6 (run-57)
+Goal: a failed request to add a creator shows an inline error and keeps what the user typed (A4)
+Files: src/components/AddCreatorForm.tsx, src/app/creators/actions.ts
+Tests first: a throwaway spec (not committed, since the specs are frozen since T7c) with an unreachable server and with a
+database that refuses to save, which must fail before the fix
+Risk: React resets the form after each submit; the error must also show again after a second failure in a row
+Choices:
+- The browser catches both failures in one place, as `CreatorCard` does, with one message for both.
+- The form's action is now a function in the browser, so the form no longer works without JavaScript. The feed needs
+  JavaScript anyway.
+Checked: all specs for A1–A5, A8 and A10 pass. One for A22 and two for A23 are red, only because `/stats` (T34) and the
+thumb buttons (T33) don't exist yet. In the throwaway spec the page crashed before the fix. After it, the error shows, twice
+in a row too, the input stays, and a retry adds the creator. That spec still ended red on the browser's own log line for the
+failed request, which the app can't prevent. A screenshot of the error at 390x844 looks right. `pnpm screens` was not run.
+Not checked: a server that never answers, where the button stays disabled until the browser gives up.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1553,3 +1569,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-54 | T32a | PASS | - | 1 | - | T32 split; an item on screen for 2 seconds in a row is saved as watched and has a "Watched" mark from the next load on; one of four specs for A18 passes, the others need the "Hide watched" switch, which is now T32b |
 | run-55 | T32b | PASS | - | 1 | - | a "Hide watched" switch and a chip per creator start the feed over with only those items; all specs for A18 and A19 pass, and two of four for A23, the others need thumb buttons (T33) and `/stats` (T34); tested only in Chromium |
 | run-56 | REVIEW feed | PASS | - | 1 | - | 7 findings, 6 filed as F6–F11; the worst is that adding a creator while the server is unreachable crashes `/creators`; all specs in scope pass, the 11 red ones need T13, T23, T33 and T34; whether YouTube allows the overlay is a question for the human |
+| run-57 | F6 | PASS | - | 1 | - | the add form shows an inline error and keeps the input when the server can't be reached or saving fails; all specs for A1–A5, A8 and A10 pass, but only a throwaway spec covered the failures |

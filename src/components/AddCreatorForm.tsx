@@ -2,9 +2,23 @@
 
 import { useActionState } from "react";
 import { submitCreator } from "@/app/creators/actions";
+import type { AddResult } from "@/lib/creators";
+
+/** What the user typed is part of the result, so that they can correct it after an error. */
+type FormState = { input: string; result: AddResult } | null;
+
+async function submit(_: FormState, form: FormData): Promise<FormState> {
+  const input = String(form.get("channel") ?? "");
+  try {
+    return { input, result: await submitCreator(input) };
+  } catch {
+    // The server can't be reached, or it failed to save. Uncaught, this would replace the whole page.
+    return { input, result: { error: "That creator couldn't be added. Please try again." } };
+  }
+}
 
 export function AddCreatorForm() {
-  const [state, action, isPending] = useActionState(submitCreator, null);
+  const [state, action, isPending] = useActionState(submit, null);
   // Hidden while a new answer is on its way, so that screen readers announce the same error again.
   const result = isPending ? undefined : state?.result;
   const error = result && "error" in result ? result.error : null;
