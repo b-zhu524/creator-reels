@@ -1,7 +1,8 @@
 "use client";
 
 import { type ReactNode, startTransition, useId, useOptimistic, useState } from "react";
-import { submitFeedMix, submitMuted, submitRemoval } from "@/app/creators/actions";
+import { submitFeedMix, submitMuted, submitPastedVideo, submitRemoval } from "@/app/creators/actions";
+import { AddForm } from "@/components/AddForm";
 import type { Creator, FeedMix } from "@/lib/creators";
 
 const FEED_MIXES: Record<FeedMix, string> = {
@@ -113,6 +114,14 @@ export function CreatorCard({ id, muted, feedMix, children }: Props) {
           That change couldn&apos;t be saved. Please try again.
         </p>
       )}
+      <AddForm
+        label="TikTok or Instagram URL"
+        placeholder="Paste a video's URL"
+        button="Add video"
+        failure="That video couldn't be added. Please try again."
+        aboutId={aboutId}
+        submit={(input) => submitPastedVideo(id, input)}
+      />
     </li>
   );
 }

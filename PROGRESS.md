@@ -1875,6 +1875,23 @@ be empty), a real phone, and browsers other than Chromium.
 Notes for T23b: call `addPastedVideo(getDb(), id, input)` from a server action. It returns errors like `addCreator` does.
 Note for T27b: a pasted video has no player yet, but a tap on its card still shows the play icon.
 
+### T23b (run-86)
+Goal: each creator on `/creators` has a "TikTok or Instagram URL" box and an "Add video" button, with inline errors (rest of A9)
+Files: src/components/{AddForm (new),AddCreatorForm,CreatorCard}.tsx, src/app/creators/actions.ts, README.md
+Tests first: none new. Both specs for A9 exist and are red, and T23a's unit tests cover the errors
+Risk: two add forms that drift apart, so they share one component; cards that get too long
+Choices:
+- "YouTube channel" and "TikTok or Instagram URL" are the same form, `AddForm`. The one on a card is smaller and has a grey
+  button, so that "Add creator" stays the page's main action.
+- The box is always visible, because CONTRACT.md asks for it. Each creator takes about 80px more height.
+- The box and button have the same names on every card, so each is described by its creator's name, like the other controls.
+Checked: `check.sh`, and a throwaway spec (not committed, written after the code) for a refused URL, an unreachable server, a
+video added after that, and the same video under a second creator. All its steps passed; the run itself was red, only because
+the request it blocked on purpose logs a console error. Screenshots of these states look right at 390 and 320px. In a full
+acceptance run 80 specs pass, now with both for A9. The one for A23 is still red (see Questions for human).
+Not checked: the real TikTok and Instagram APIs, so nor the message for a missing Instagram token on the page; a real phone;
+browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2113,3 +2130,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-83 | F17 | PASS | - | 1 | - | a page that cannot be rendered shows an error page in the style of the app, and "Try again" reloads it; only a throwaway spec with a missing creators file and a missing table covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-84 | T13 | PASS | - | 1 | - | `readPost` reads a TikTok or Instagram video's title, author and image through the official oEmbed APIs; only fixtures and a stubbed `fetch` covered this, and the APIs' details are from memory, since web access wasn't allowed; Instagram needs a token; both specs for A9 stay red until T23 adds the form |
 | run-85 | T23a | PASS | - | 1 | - | T23 split; `addPastedVideo` saves a TikTok or Instagram video under a creator, and its feed card has its image, the date it was added and a link to the original; only unit tests and a throwaway spec on fixtures covered this, in Chromium; both specs for A9 stay red until T23b adds the form, and one for A23 as before |
+| run-86 | T23b | PASS | - | 1 | - | each creator on `/creators` has a "TikTok or Instagram URL" box and an "Add video" button with inline errors, which share a component with the "Add creator" form; both specs for A9 pass, so only the one for A23 that contradicts C10 is still red; tested only on fixtures, in Chromium, never with the real APIs |

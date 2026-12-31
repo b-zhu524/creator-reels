@@ -89,7 +89,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 ## Phase 7: TikTok/Instagram (was Backlog; now in scope, see PROGRESS.md Decisions)
 - [x] T13 `sources/oembed.ts` for TikTok/Instagram URLs
 - [x] T23a (split from T23) Save a TikTok/Instagram video under a creator (`addPastedVideo`), and show it in the feed with its image and a link to the original (first half of A9)
-- [ ] T23b (split from T23) "TikTok or Instagram URL" box and "Add video" button for each creator on `/creators`, with inline errors; `INSTAGRAM_ACCESS_TOKEN` in README.md (rest of A9)
+- [x] T23b (split from T23) "TikTok or Instagram URL" box and "Add video" button for each creator on `/creators`, with inline errors; `INSTAGRAM_ACCESS_TOKEN` in README.md (rest of A9)
 - [ ] REVIEW backlog: T13, T23 (oEmbed sources, manual add, A9), plus a full run of every acceptance spec
 - [ ] T38 Fetch a new creator's videos right after they are added on `/creators`, without making the form wait for it, so that they don't stay out of the feed until the next sync (A2, A6) (from T21)
 - [ ] T27b (split from T27) Embed player for pasted TikTok/Instagram videos that plays only while visible, as far as each platform's embed allows; needs the URLs that T13 and T23 store (A9, A13)
