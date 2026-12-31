@@ -1143,6 +1143,26 @@ that don't pass `fitsFeedMix` and, if asked, other creators and watched items. `
 cursor, which should be a 400. `FeedItem` has a creator without `muted` or `feedMix`, so don't send those along.
 Note for T25: a clip that a sync replaces while the user scrolls is a new item with a new ID, so it can be shown again.
 
+### T25 (run-44)
+Goal: `GET /api/feed?cursor&creator&hideWatched` answers with one page of the feed (A3, A5, A16–A19, C9)
+Files: src/lib/feed-query.ts, src/app/api/feed/route.ts, tests/unit/feed-query.test.ts
+Tests first: what each kind of item holds; muted creators, long videos without clips, feed mix, creator filter and
+watched items; pages with "Hide watched" on; bad parameters; the route itself
+Risk: `watched` is on the video for a Short but on the clip for a clip; parameters come from the browser
+Choices:
+- `creator` is `creators.id`, and `hideWatched` is `1` or `0`. A parameter that can't be read is a 400 with an `error`,
+  because ignoring it would show the wrong feed. A creator who was removed or muted gives an empty feed.
+- "Hide watched" also leaves out watched pasted videos. CONTRACT.md only names Shorts and clips, but A18 says videos.
+- A long video's clips show whatever its `condenseStatus` is, since a queued video can still have good clips (F2).
+Size: about 105 lines plus 220 of tests, over the limit, but the route is no use without the query, so not split.
+Checked: a throwaway spec (not committed) called the route on a production build with the synced fixtures. Its two pages
+had the order the first A16 spec expects, muting a creator took effect at once, and a damaged cursor was a 400. The specs
+for A3, A5, A16–A19 and C9 were run: the first ones for A3, A5 and C9 pass, the others need the feed page (T26 onwards).
+Note for T26: `loadFeed` in `src/lib/feed-query.ts` gives the page the first items without a request. `nextCursor` is
+already text, ready for the `cursor` parameter. Send the same `creator` and `hideWatched` with it, and leave the cursor
+out when either changes.
+Note for T23: a pasted video's item has no link or platform yet, because `videos` doesn't store them.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1237,3 +1257,4 @@ Open questions this settles:
 | run-41 | T22 | PASS | - | 1 | - | creators can be removed or muted and have a feed mix, and a failed sync shows its error; all specs for A1, A2, A4 and A10 and one of two each for A3, A5 and C9 pass, the others need the feed (T24–T26) |
 | run-42 | T22b | PASS | - | 1 | - | `/creators` shows a "Limited mode" badge without an API key, and the error for a handle no longer repeats those words; all specs for A8 pass |
 | run-43 | T24 | PASS | - | 1 | - | `feedPage` orders the feed and cuts it into pages that survive watched items disappearing; it gives the A16 orders on the synced fixtures, but the specs for A16 and C9 were not run, since they need the feed page (T26) |
+| run-44 | T25 | PASS | - | 1 | - | `GET /api/feed` gives the feed page by page, with a creator filter and "Hide watched"; a throwaway spec got the A16 order from it on a production build, but the remaining specs for A3, A5, A16–A19 and C9 stay red until the feed page exists (T26 onwards) |
