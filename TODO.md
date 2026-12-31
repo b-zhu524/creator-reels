@@ -68,7 +68,9 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] F11 With nothing to show, the line below "You're all caught up" fits the reason: every creator is muted, or nothing has been synced yet (A17) (from REVIEW feed)
 
 ## Phase 5b: Feedback
-- [ ] T33 Record clip_events from the feed (batch POST every 5s + on pagehide); optional thumb buttons on clip cards (C10)
+- [x] T33a (split from T33) `POST /api/clip-events` saves a batch of clip events, with strategy, version and length copied from the clip (first part of C10)
+- [ ] T33b (split from T33) Record each viewing of a clip in the feed: `impression`, `watch`, `complete`, `loop`, `skip_fast`; send them to the T33a endpoint every 5s + on pagehide (C10)
+- [ ] T33c (split from T33) "Thumbs up" and "Thumbs down" buttons on clip cards; record them and `open_full` (rest of C10, A23)
 - [ ] T34 `/stats` page per strategy+version (C11)
 
 ## Phase 6: Polish

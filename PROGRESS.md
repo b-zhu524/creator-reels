@@ -1505,6 +1505,24 @@ wrongly expected the end of a feed with more than 10 items on the first page. In
 the 11 red ones are the same as in F9 (T13, T23, T33, T34). Screenshots of both new lines at 390x844 look right.
 `pnpm screens` still fails on `/stats` (T34).
 
+### T33a (run-63)
+Goal: the server saves a batch of clip events sent by the browser (first part of C10)
+Files: src/lib/clip-events.ts, src/app/api/clip-events/route.ts, tests/unit/clip-events.test.ts
+Tests first: strategy, version and length copied from the clip, a clip that is gone, bad batches, the route's answers
+Risk: the values come from the browser, so one bad event must not leave half a batch behind
+Split: T33 needs this endpoint, a queue in the browser, the tracking of viewings, and buttons, in about 9 files. T33b does
+the queue and the viewings, T33c the buttons and "Watch full video".
+Choices:
+- The browser sends only the clip's ID, the event, its time, and the seconds watched. The server looks up the rest.
+- Each event has its own time from the browser's clock, because a batch can arrive 5 seconds late.
+- Events of a clip that a sync has just replaced are dropped, because its strategy and length are gone with it.
+Checked: the new unit tests, which couldn't load before the code existed. All specs for C7 and A18 pass on a production
+build. All four for C10 are red, as expected, since nothing sends events before T33b and T33c.
+Not checked: a request from a real browser. Only unit tests call the route so far. The other acceptance specs were not run.
+Note for T33b: a batch with one invalid event is refused as a whole with status 400, so don't send that one again. `at` has
+to be a whole number, and `watch` needs `valueSec`. The route ignores the content type, so `sendBeacon` can send a string.
+The older notes for T33 (under T6c, T28 and T32b) are now for T33b.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1669,3 +1687,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-60 | F9 | PASS | - | 1 | - | a card whose video YouTube can't play says so above its link; the full acceptance run has the same 11 red specs as before, but only a throwaway spec with a faked error covered the change, and YouTube's event for it is used from memory |
 | run-61 | F10 | PASS | - | 1 | - | arrow keys and the wheel move from the item on screen, also after a press at either end or Tab during a glide; the full acceptance run has the same 11 red specs as before, but only a throwaway spec covered the change, in Chromium |
 | run-62 | F11 | PASS | - | 1 | - | an empty feed says if every creator is muted or nothing has been synced yet, also for a chosen creator; unit tests cover the reasons, but only a throwaway spec covered the text on screen; the full acceptance run has the same 11 red specs as before |
+| run-63 | T33a | PASS | - | 1 | - | T33 split; `POST /api/clip-events` saves a batch of events with strategy, version and length from the clip, tested only with unit tests; all four specs for C10 stay red until the feed sends events (T33b, T33c) |
