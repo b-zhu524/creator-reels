@@ -38,7 +38,7 @@ RSS feeds, which differ in four ways:
 
 - Creators need a channel ID (`UC...`) or a `youtube.com/channel/UC...` URL. Handles don't work, and the
   `creators.yaml` in this repo lists handles. A creator that was synced with a key before keeps working.
-- Only the latest 15 videos are fetched, instead of 50.
+- Only the latest 15 videos are fetched, instead of going back to older ones.
 - Video lengths are unknown, so videos play whole and new ones get no clips.
 - Videos that are deleted from YouTube stay in the feed.
 
@@ -75,7 +75,12 @@ creator fails, the others still sync, and the error is shown on `/creators`. `PO
 same on a running app, and `POST /api/sync?creator=<id>` fetches only that creator's videos.
 
 With an API key, a sync also removes saved videos that are gone from YouTube. It only notices this for
-videos as recent as the creator's latest 50.
+videos as recent as the oldest one that the sync fetched.
+
+With an API key, each sync goes back through a creator's uploads until it has 50 long videos, or has looked
+at 1,000 uploads. The Shorts it passes on the way are saved too. Every 50 uploads cost 2 units of the API's
+daily quota (10,000 by default), so a creator costs between 3 and 41 units per sync. Keep that in mind
+if you sync often with many creators.
 
 Each sync makes clips from at most 20 videos, newest first. The rest wait for the next sync.
 `pnpm sync --force` makes new clips for videos that already have them, within the same limit. Plain syncs

@@ -84,6 +84,17 @@ describe("with the real API", () => {
 
   const uploads = (...ids: string[]) =>
     Response.json({ items: ids.map((videoId) => ({ contentDetails: { videoId } })) });
+  const page = (nextPageToken: string, videoId: string) =>
+    Response.json({ nextPageToken, items: [{ contentDetails: { videoId } }] });
+  /** Answers as a channel that always has another page, with one video of this length on each. */
+  function stubEndlessApi(duration: string): URL[] {
+    return stubApi(
+      ...Array.from({ length: 25 }, (_, i) => [
+        page(`p${i}`, `v${i}`),
+        Response.json({ items: [video(`v${i}`, duration)] }),
+      ]).flat(),
+    );
+  }
   const video = (id: string, duration?: string) => ({
     id,
     snippet: { title: id, description: "", publishedAt: "2026-11-20T15:00:00Z" },
@@ -133,11 +144,11 @@ describe("with the real API", () => {
       Response.json({
         items: [published("a", "2026-11-20T00:00:00Z"), published("b", "2026-11-10T00:00:00Z")],
       });
-    const firstPage = (videoId: string) =>
-      Response.json({ nextPageToken: "more", items: [{ contentDetails: { videoId } }] });
 
-    test("starts at its oldest video if there are more pages", async () => {
-      stubApi(firstPage("a"), found());
+    test("starts at its oldest video if it stops before the last page", async () => {
+      const longOnes = Array.from({ length: 49 }, (_, index) => video(`v${index}`, "PT10M"));
+      const oldest = { ...published("old", "2026-11-10T00:00:00Z"), contentDetails: { duration: "PT10M" } };
+      stubApi(page("more", "a"), Response.json({ items: [...longOnes, oldest] }));
       expect((await listVideos(channel)).since).toBe(Date.UTC(2026, 10, 10));
     });
 
@@ -146,9 +157,43 @@ describe("with the real API", () => {
       expect((await listVideos(channel)).since).toBe(0);
     });
 
-    test("is empty if there are more pages but this one has no usable video", async () => {
-      stubApi(firstPage("live"), Response.json({ items: [video("live", "P0D")] }));
+    test("is empty if there are more pages but none so far has a usable video", async () => {
+      stubEndlessApi("P0D");
       expect((await listVideos(channel)).since).toBe(Infinity);
+    });
+  });
+
+  describe("going back to older uploads", () => {
+    test("goes on until 50 videos are long, not counting Shorts", async () => {
+      const lengths = (prefix: string, long: number) =>
+        Response.json({
+          items: Array.from({ length: 50 }, (_, i) => video(`${prefix}${i}`, i < long ? "PT10M" : "PT1M")),
+        });
+      const requested = stubApi(
+        page("p2", "a"), lengths("a", 0),
+        page("p3", "b"), lengths("b", 49),
+        page("p4", "c"), lengths("c", 1),
+      );
+      expect((await listVideos(channel)).videos).toHaveLength(150);
+      const lists = requested.filter((url) => url.pathname.endsWith("playlistItems"));
+      expect(lists.map((url) => url.searchParams.get("pageToken"))).toEqual([null, "p2", "p3"]);
+    });
+
+    test("stops at the last page", async () => {
+      const requested = stubApi(
+        page("p2", "a"), Response.json({ items: [video("a", "PT10M")] }),
+        uploads("b"), Response.json({ items: [video("b", "PT10M")] }),
+      );
+      const { videos, since } = await listVideos(channel);
+      expect(videos.map(({ id }) => id)).toEqual(["a", "b"]);
+      expect(since).toBe(0);
+      expect(requested).toHaveLength(4);
+    });
+
+    test("gives up after 20 pages", async () => {
+      const requested = stubEndlessApi("PT1M");
+      expect((await listVideos(channel)).videos).toHaveLength(20);
+      expect(requested).toHaveLength(40);
     });
   });
 

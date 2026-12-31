@@ -101,6 +101,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] F21 TikTok short links: real answers have no `cite` and no user name, only `embed_product_id` and an iframe to `/player/v1/<id>`, so `readShortLink` can never succeed. Take the post ID from there too, and save a full URL that works without the user name (A9) (from the live test in PROGRESS.md Decisions)
 - [x] F22 A temporary TikTok error (`onPlayerError` 2000-2999, such as 2009 `rate_limited`) must not say "This video can't be played here": say that it couldn't be loaded, and let a tap or Space try again (A9, A15) (from the live test)
 - [x] F23 Centre Instagram's embed: at 390px it is 326px wide and sits against the left edge (A9) (from the live test)
+- [x] F24 A sync with an API key goes back through a creator's uploads until it has 50 long videos (at most 1,000 uploads), because the latest 50 can all be Shorts (A6, C1) (asked for by the human)
 
 ## Human tasks (not for the loop)
 - [ ] H0 (was T8) Review tests/acceptance + tests/fixtures and `## Questions for human`, then run `./scripts/check.sh --lock`

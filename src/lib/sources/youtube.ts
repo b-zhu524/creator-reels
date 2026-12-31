@@ -7,6 +7,10 @@ import { isFixtureMode, youtubeFixture } from "./fixtures.ts";
 const API_URL = "https://www.googleapis.com/youtube/v3/";
 /** The most that one request can list or look up. */
 const MAX_RESULTS = 50;
+/** Listing a channel's uploads stops once it has this many long videos. */
+const LONG_VIDEOS_WANTED = 50;
+/** Or after this many pages of 50 uploads. Each page costs 2 units of the API's daily quota. */
+const MAX_PAGES = 20;
 
 export type Channel = {
   id: string;
@@ -65,17 +69,27 @@ export async function resolveChannel(source: string): Promise<Channel> {
   };
 }
 
-/** A channel's latest uploads, at most 50. Leaves out videos that are live or haven't started. */
+/**
+ * A channel's latest uploads, going back until 50 of them are long. Shorts don't count, because a
+ * channel can have hundreds in a row. Leaves out videos that are live or haven't started.
+ */
 export async function listVideos(channel: Channel): Promise<VideoList> {
-  const uploads = await request<ApiPlaylistItem>("playlistItems", {
-    part: "contentDetails",
-    playlistId: channel.uploadsPlaylistId,
-    maxResults: String(MAX_RESULTS),
-  });
-  const ids = (uploads.items ?? []).map((item) => item.contentDetails.videoId);
-  const videos = (await lookUp(ids)).flatMap(toSourceVideo);
-  const oldest = Math.min(...videos.map(({ publishedAt }) => publishedAt));
-  return { videos, since: uploads.nextPageToken ? oldest : 0 };
+  const videos: SourceVideo[] = [];
+  let pageToken: string | undefined;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const uploads = await request<ApiPlaylistItem>("playlistItems", {
+      part: "contentDetails",
+      playlistId: channel.uploadsPlaylistId,
+      maxResults: String(MAX_RESULTS),
+      ...(pageToken && { pageToken }),
+    });
+    const ids = (uploads.items ?? []).map((item) => item.contentDetails.videoId);
+    videos.push(...(await lookUp(ids)).flatMap(toSourceVideo));
+    pageToken = uploads.nextPageToken;
+    if (!pageToken) return { videos, since: 0 };
+    if (videos.filter(({ kind }) => kind === "long").length >= LONG_VIDEOS_WANTED) break;
+  }
+  return { videos, since: Math.min(...videos.map(({ publishedAt }) => publishedAt)) };
 }
 
 /** Which of these videos YouTube no longer has, or no longer shows to others. */

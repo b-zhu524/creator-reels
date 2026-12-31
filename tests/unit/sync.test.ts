@@ -185,14 +185,13 @@ describe("a saved video that isn't in YouTube's list", () => {
   const list = (ids: string[], nextPageToken?: string) =>
     Response.json({ nextPageToken, items: ids.map((videoId) => ({ contentDetails: { videoId } })) });
 
+  const detail = (id: string, publishedAt: number, duration = "PT1M") => ({
+    id,
+    snippet: { title: id, description: "", publishedAt: new Date(publishedAt) },
+    contentDetails: { duration },
+  });
   const details = (...ids: string[]) =>
-    Response.json({
-      items: ids.map((id) => ({
-        id,
-        snippet: { title: id, description: "", publishedAt: new Date(saved(id).publishedAt) },
-        contentDetails: { duration: "PT1M" },
-      })),
-    });
+    Response.json({ items: ids.map((id) => detail(id, saved(id).publishedAt)) });
 
   test("is deleted with its clips if it is gone", async () => {
     addVideo("gone", { kind: "long", durationSec: 600, condenseStatus: "done" });
@@ -221,10 +220,15 @@ describe("a saved video that isn't in YouTube's list", () => {
   test("stays if it is older than a list with more pages", async () => {
     addVideo("older", { publishedAt: saved(LONG).publishedAt - HOUR });
     addVideo("newer", { publishedAt: saved(LONG).publishedAt + HOUR });
-    stubApi(list([LONG], "more"), details(LONG), details());
+    // 50 long videos, so that the sync doesn't go on to the next page.
+    const { publishedAt } = saved(LONG);
+    const listed = Array.from({ length: 50 }, (_, i) => detail(i ? `new${i}` : LONG, publishedAt, "PT10M"));
+    stubApi(list([LONG], "more"), Response.json({ items: listed }), details());
 
     expect(await syncCreators(db)).toEqual({ synced: 1, failed: [] });
-    expect(videoRows().map(({ id }) => id)).toEqual(["older", SHORT, LONG]);
+    expect(videoRow("older")).toBeDefined();
+    expect(videoRow(SHORT)).toBeDefined();
+    expect(videoRow("newer")).toBeUndefined();
   });
 
   test("stays if YouTube still finds it by its ID", async () => {
