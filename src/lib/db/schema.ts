@@ -1,4 +1,5 @@
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { Segment } from "../condense/types.ts";
 
 // After changing this file, run `pnpm db:generate` to write a migration, and commit both.
 // All times are Unix time in milliseconds.
@@ -45,7 +46,7 @@ export const clips = sqliteTable("clips", {
   title: text("title").notNull(),
   hook: text("hook"),
   /** The segments in play order, see CLIPPING.md §1. */
-  segmentsJson: text("segments_json", { mode: "json" }).notNull(),
+  segmentsJson: text("segments_json", { mode: "json" }).$type<Segment[]>().notNull(),
   strategy: text("strategy").notNull(),
   strategyVersion: integer("strategy_version").notNull(),
   confidence: real("confidence"),

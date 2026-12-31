@@ -27,7 +27,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T14 `scripts/sync.ts` + `POST /api/sync`: idempotent upsert, per-creator error isolation, queue long videos (A6, A7, A8, A10)
 
 ## Phase 3: Condenser (follow CLIPPING.md exactly)
-- [ ] T15 `condense/types.ts` (Segment, Reel, ClipStrategy, VideoSignals, TranscriptProvider no-op) exactly as CLIPPING.md §1
+- [x] T15 `condense/types.ts` (Segment, Reel, ClipStrategy, VideoSignals, TranscriptProvider no-op) exactly as CLIPPING.md §1
 - [ ] T16 `condense/signals.ts`: chapter parser (handles `0:00`, `00:00`, `1:02:03`, `[0:00]`, `0:00 - Title`; needs ≥2 chapters starting at 0:00) + unit tests
 - [ ] T17 `condense/validate.ts`: clamp, merge overlaps, drop <5s, total 20–90s, preserve array order; never throws; unit tests (C4)
 - [ ] T18 `strategies/heuristic.ts` v1: chapter path + no-chapter path; unit tests for every rule in CLIPPING.md §2 (C2, C3)

@@ -835,6 +835,18 @@ one for A10) need `/creators`: T21, T22 and T22b.
 Note for T19: `syncCreators` only queues. Condense after its loop, so that videos queued earlier are included.
 `scripts/sync.ts` ignores its arguments so far, so `--force` does nothing yet.
 
+### T15 (run-27)
+Goal: the condenser contract from CLIPPING.md §1, a no-op `TranscriptProvider`, and typed `segmentsJson`
+Files: src/lib/condense/types.ts, src/lib/db/schema.ts, tests/unit/condense-types.test.ts
+Tests first: the no-op provider has no transcript; the condenser fixtures fit `VideoSignals`
+Risk: `schema.ts` gets a local import, and both drizzle-kit and plain Node must still load it
+Choices:
+- CLIPPING.md mentions `TranscriptProvider` only in §3, without a shape. It gets one method,
+  `getTranscript(videoId)`, which gives the lines as `VideoSignals.transcript` has them, or undefined
+  if there are none.
+Checked: `pnpm db:generate` finds nothing to migrate, and both A6 specs pass, so `pnpm sync` still loads the
+schema in plain Node.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -866,3 +878,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-24 | T11 | PASS | - | 1 | - | resolves channels and lists their latest 50 videos, tested on fixtures and a stubbed `fetch`, not the real API; no acceptance spec run, since they need sync (T14) and `/creators` (T21) |
 | run-25 | T12 | PASS | - | 1 | - | `readFeed` gives a channel and its latest 15 videos without an API key, tested on fixtures and a stubbed `fetch`, not the real feed; no acceptance spec run, since A8 needs sync (T14) and the badge (T22b) |
 | run-26 | T14 | PASS | - | 1 | - | `pnpm sync` and `POST /api/sync` upsert every creator's videos and record failures per creator; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b) |
+| run-27 | T15 | PASS | - | 1 | - | condenser contract from CLIPPING.md §1, a no-op `TranscriptProvider`, and `clips.segmentsJson` typed as `Segment[]` without a migration; both A6 specs still pass |
