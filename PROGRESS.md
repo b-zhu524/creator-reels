@@ -752,6 +752,18 @@ seeded it from `creators.yaml`. A1 stays red until `/creators` exists (T21).
 Note for T14: this replaces T9a's note about `index.ts` having no local imports. Node still runs it, and
 `scripts/sync.ts` should call `getDb()`, which seeds, instead of `openDatabase`.
 
+### T10 (run-23)
+Goal: pure helpers `parseIsoDuration` and `classifyVideo` (≤ 180s is a Short), for A7 and A8
+Files: src/lib/sources/duration.ts, tests/unit/duration.test.ts
+Tests first: missing parts (`PT4M`, `PT1H5S`), days, `P0D`, malformed text; 180s against 181s; unknown length
+Risk: a live or upcoming video has no real length yet, and must not be taken for a Short
+Choices:
+- Text that isn't a duration gives null, not an error, so one odd video can't fail a creator's sync.
+- An unknown length (null) is a `short`, as CONTRACT.md says for limited mode.
+Note for T11: YouTube gives `P0D` (0 seconds here) for a video that is live or upcoming, and
+`classifyVideo` would call it a Short. With an API key, skip videos whose length is 0 or null; a later
+sync picks them up once they have one.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -779,3 +791,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-20 | T7c | PASS | - | 1 | - | A21–A23 specs written, 6 red as expected until the features exist; every spec now fails on console errors; checked against a throwaway stub app and 41 deliberate bugs |
 | run-21 | T9a | PASS | env-tooling | 2 | - | T9 split; schema, first migration and opening the database; the first check.sh failed only on types Next had generated for a temporary route, and a rebuild cleared them |
 | run-22 | T9b | PASS | - | 1 | - | `getDb` seeds a new database once from `CREATORS_FILE`; a bad file is an error and seeds nothing; A1 stays red until `/creators` exists (T21) |
+| run-23 | T10 | PASS | - | 1 | - | `parseIsoDuration` and `classifyVideo` with unit tests; no acceptance spec run, since A7 needs sync (T14) |
