@@ -1670,6 +1670,22 @@ human). After it, only the icon's colour was changed.
 Not checked: the errors YouTube's real player may log, a real screen reader, a real phone, and browsers other than Chromium.
 Note for later runs: `next dev` with its own `NEXT_DIST_DIR` rewrites `tsconfig.json`. Restore it before committing.
 
+### T37 (run-70)
+Goal: a README for setup, the YouTube key, adding creators, syncing with cron, and labelling `eval/golden.jsonl`
+Files: README.md
+Tests first: none, since it is only text. The commands in it are run by hand, against throwaway databases
+Risk: a claim that isn't true of the code; describing TikTok/Instagram (T13, T23) or T38 as if they were built
+Choices:
+- A sync log goes to `data/sync.log`, not `logs/`, which a fresh clone doesn't have. `data/` exists after the first sync.
+- Labelling starts from a pasted `node` command that drafts a line from the synced database, so that only `good` is typed by
+  hand. A real script would be more than this task asks for.
+Checked: the drafting command as written in the README, on a throwaway database synced from fixtures; that the eval rejects an
+unfilled line and reads a filled one; a sync with a key and one in limited mode, where all three creators in creators.yaml
+fail, since they are handles; the example list, the links and the names of the scripts.
+Not checked: the steps for the API key and the daily quota, because Google's pages could not be opened in this run (the steps are
+from memory, and the README links to the guide and names no quota figure); the setup in a fresh clone, because cloning was denied;
+the cron lines; `pnpm build` and `pnpm start`; anything with the real YouTube.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1841,3 +1857,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-67 | T34 | PASS | - | 1 | - | `/stats` compares completion, watch fraction, fast skips and opened full videos per strategy and version, and `/creators` links to it; all specs for C11 and A22 pass; one spec for A23 stays red because it contradicts C10 (see Questions for human), as do two for A9 (T13, T23) |
 | run-68 | T35 | PASS | - | 1 | - | the next image loads early, and neighbouring clips of one video share a player where the browser can move it without a reload; players were already lazy; all specs for A21, C6, C7 and C10 pass, tested only in Chromium with the fake player; the same 3 specs as before are red (A9, A23) |
 | run-69 | T36 | PASS | - | 1 | - | the app has an icon, whose absence logged a 404 in real browsers; the focus is no longer lost after "Add creator", "Remove" and "Try again", and a creator chip reached with Tab is fully visible; only throwaway specs covered this, in Chromium with the fake player; all specs for A22 and three of four for A23 pass, the other contradicts C10 (see Questions for human), and two for A9 are red (T13, T23) |
+| run-70 | T37 | PASS | - | 1 | - | README.md covers setup, the YouTube key, adding creators, cron and labelling the golden set, with a tested command that drafts its lines; the API key steps are from memory, and cron and a fresh clone were not tried |
