@@ -981,6 +981,24 @@ Files: TODO.md, PROGRESS.md
 Checks: `check.sh`, `loop-stats.sh`, the specs for A6–A8, A10, C1–C5 and C8, and the frozen paths since T7c
 Risk: reporting problems that only look real, so each suspected bug is reproduced first
 
+### F1 (run-35)
+Goal: a plain sync retries a `failed` video once `CLIP_STRATEGY` or the strategy's version has changed (C4, C5)
+Files: src/lib/db/schema.ts, src/lib/db/migrations/ (generated), src/lib/condense/queue.ts,
+tests/unit/condense-queue.test.ts
+Tests first: another version; another strategy; an unknown name, then a known one; still waiting for `--force` with
+the strategy that failed; going back to the strategy that made the clips a failed video still has
+Risk: a retry must not replace clips that are already current, because that resets "watched" (C5)
+Choices:
+- Two new nullable columns on `videos` hold the name and version of the strategy that failed last. They only mean
+  something while the video is `failed`.
+- With an unknown `CLIP_STRATEGY` both are null, so any real strategy retries the video. Videos that failed before
+  this change are null too, and get one retry.
+- A failed video that still has clips from the current strategy goes back to `done` without a retry.
+- Only the last failure is remembered. A video that fails with both A and B is tried again on every switch.
+Checked: the specs for C1–C5, C8, A6 and A7 pass. A throwaway script (not committed) made a database with only the
+first migration and a failed video; `pnpm sync` upgraded it and made the video's clips.
+Note for F3: `condense` in `queue.ts` now builds the whole failure in one place, so a reason can go there.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1066,3 +1084,4 @@ Open questions this settles:
 | run-32 | T20a | PASS | - | 1 | - | T20 split; `evaluate` scores a strategy against a golden file, and gives the heuristic 0.549 on the made-up sample, as worked out by hand; no spec covers the eval, but C1 and C4 still pass; three scoring questions logged |
 | run-33 | T20b | PASS | - | 1 | - | `pnpm eval:clips --strategy <name>` prints the scores and adds a row to `eval/results.tsv`; tested on the sample file, since the real golden set doesn't exist yet (H1); no spec covers the eval, but C1 still passes |
 | run-34 | REVIEW backend | PASS | - | 1 | - | 7 findings, 5 filed as F1–F5; the worst is that a failed video stays failed after its cause is fixed; 15 of the 18 specs in scope pass, the other 3 need `/creators` (T21, T22, T22b) |
+| run-35 | F1 | PASS | - | 1 | - | a plain sync retries failed videos once the strategy or its version has changed; the failing strategy is saved in two new `videos` columns; all specs for C1–C5, C8, A6 and A7 pass, and a database from before the change upgrades |

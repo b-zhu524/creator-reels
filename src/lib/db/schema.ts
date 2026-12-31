@@ -33,6 +33,9 @@ export const videos = sqliteTable("videos", {
   kind: text("kind", { enum: ["short", "long", "embed"] }).notNull(),
   /** Null for videos that are never condensed. */
   condenseStatus: text("condense_status", { enum: ["queued", "done", "failed"] }),
+  /** The strategy that made a `failed` video fail. Null if `CLIP_STRATEGY` named an unknown one. */
+  failedStrategy: text("failed_strategy"),
+  failedStrategyVersion: integer("failed_strategy_version"),
   publishedAt: integer("published_at").notNull(),
   watched: integer("watched", { mode: "boolean" }).notNull().default(false),
 });

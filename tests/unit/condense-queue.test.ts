@@ -216,7 +216,7 @@ describe("failures", () => {
     expect(clipRows()).toMatchObject([{ videoId: "good" }]);
   });
 
-  test("a failed video is only tried again with force", async () => {
+  test("a video that failed with the current strategy is only tried again with force", async () => {
     addVideo("a");
     await condenseQueue(db, { strategy: fakeStrategy(1, async () => []) });
     await condenseQueue(db, { strategy: fakeStrategy(1) });
@@ -225,11 +225,39 @@ describe("failures", () => {
     expect(status("a")).toBe("done");
   });
 
-  test("an unknown CLIP_STRATEGY fails the queued videos", async () => {
+  test.each<[string, ClipStrategy]>([
+    ["version", fakeStrategy(2)],
+    ["strategy", { ...fakeStrategy(1), name: "other" }],
+  ])("a failed video is tried once with another %s", async (_, changed) => {
+    addVideo("a");
+    await condenseQueue(db, { strategy: fakeStrategy(1, async () => []) });
+    const broken = { ...changed, generate: async () => [] };
+    expect(await condenseQueue(db, { strategy: broken })).toEqual({ condensed: 0, failed: 1 });
+    expect(await condenseQueue(db, { strategy: changed })).toEqual({ condensed: 0, failed: 0 });
+    await condenseQueue(db, { strategy: fakeStrategy(3) });
+    expect(status("a")).toBe("done");
+    expect(clipRows()).toMatchObject([{ title: "v3" }]);
+  });
+
+  test("a failed video whose clips are current again keeps them", async () => {
+    addVideo("a");
+    await condenseQueue(db, { strategy: fakeStrategy(1) });
+    const before = clipRows();
+    await condenseQueue(db, { strategy: fakeStrategy(2, async () => []) });
+    await condenseQueue(db, { strategy: fakeStrategy(1) });
+    expect(status("a")).toBe("done");
+    expect(clipRows()).toEqual(before);
+  });
+
+  test("an unknown CLIP_STRATEGY fails the queued videos until it is fixed", async () => {
     vi.stubEnv("CLIP_STRATEGY", "no-such-strategy");
     addVideo("a");
     expect(await condenseQueue(db)).toEqual({ condensed: 0, failed: 1 });
     expect(status("a")).toBe("failed");
+    expect(await condenseQueue(db)).toEqual({ condensed: 0, failed: 0 });
+    vi.stubEnv("CLIP_STRATEGY", "");
+    expect(await condenseQueue(db)).toEqual({ condensed: 1, failed: 0 });
+    expect(status("a")).toBe("done");
   });
 
   test("a video removed while it is being condensed is skipped", async () => {
