@@ -14,13 +14,15 @@ type Props = {
   segments: Segment[];
   /** Otherwise the player only gets ready, or pauses if it was playing. */
   isPlaying: boolean;
+  /** Called when the browser doesn't let the video play. It should stay the same function. */
+  onBlocked: () => void;
 };
 
 /** Plays a clip's segments one after the other in a loop, with their captions and a progress bar. */
-export function SegmentPlayer({ videoId, segments, isPlaying }: Props) {
+export function SegmentPlayer({ videoId, segments, isPlaying, onBlocked }: Props) {
   // Rounded up, so that nothing before the clip plays.
   const start = Math.ceil(segments[0]?.start ?? 0);
-  const { frame, player, hasStarted } = useYouTubePlayer({ videoId, start, isPlaying });
+  const { frame, player, hasStarted } = useYouTubePlayer({ videoId, start, isPlaying, onBlocked });
   const position = useRef(CLIP_START);
   const [shown, setShown] = useState({ index: 0, seconds: 0 });
 

@@ -59,7 +59,10 @@ type FeedItemsProps = {
 /** One full-screen item at a time, starting from the first. */
 function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
   const scroller = useRef<HTMLDivElement>(null);
-  /** The item on screen, and whether the user paused it. The screen after the last item counts as one. */
+  /**
+   * The item on screen, and whether the user paused it or the browser didn't let it play.
+   * The screen after the last item counts as one.
+   */
   const [current, setCurrent] = useState({ index: 0, isPaused: false });
   const { items, end, loadMore } = useFeedPages(firstPage, filter, current.index);
   /** The same index, for the observer. */
@@ -70,6 +73,8 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
       setCurrent(({ index, isPaused }) => ({ index, isPaused: index < items.length && !isPaused })),
     [items.length],
   );
+  /** Shows the play icon, so that the next tap starts the video. */
+  const pause = useCallback(() => setCurrent(({ index }) => ({ index, isPaused: true })), []);
   const isPageVisible = usePageVisible();
   useFeedSteps(scroller);
   usePauseKey(togglePause);
@@ -111,6 +116,7 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
           isPaused={index === current.index && current.isPaused}
           isPageVisible={isPageVisible}
           onTap={togglePause}
+          onBlocked={pause}
         />
       ))}
       {/* A new one for each page. The browser would keep the old one on screen and so skip the new items. */}

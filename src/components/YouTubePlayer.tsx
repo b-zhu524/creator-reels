@@ -9,13 +9,21 @@ type Props = {
   videoId: string;
   /** Otherwise the player only gets ready, or pauses if it was playing. */
   isPlaying: boolean;
+  /** Called when the browser doesn't let the video play. It should stay the same function. */
+  onBlocked: () => void;
 };
 
 const playAgain = (player: Player) => player.seekTo(0, true);
 
 /** Plays a whole YouTube video in a loop. */
-export function YouTubePlayer({ videoId, isPlaying }: Props) {
-  const { frame, hasStarted } = useYouTubePlayer({ videoId, start: 0, isPlaying, onEnded: playAgain });
+export function YouTubePlayer({ videoId, isPlaying, onBlocked }: Props) {
+  const { frame, hasStarted } = useYouTubePlayer({
+    videoId,
+    start: 0,
+    isPlaying,
+    onBlocked,
+    onEnded: playAgain,
+  });
   return <PlayerFrame ref={frame} hasStarted={hasStarted} />;
 }
 

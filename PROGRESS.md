@@ -248,6 +248,11 @@
   2. The feed has only been tested in Chromium with a fake player. Please open `/` once on a phone with real videos, and
      check starting, sound, the cuts inside a clip and what YouTube shows while a video is paused.
 
+- **F8, run-59: does one tap start a blocked video on a real phone?** (nothing is blocked) Please open `/` on an iPhone in
+  Low Power Mode. The play icon should show, and one tap should start the video. If the icon doesn't show, YouTube's
+  `onAutoplayBlocked` event doesn't work as I remember it. If it keeps coming back, the phone wants the tap inside YouTube's
+  own player, which is `inert` because CONTRACT.md says so. Default: leave it as built.
+
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 - **2026-12-30: YouTube-only for now.** TikTok/Instagram oEmbed support (A9 in
@@ -1427,6 +1432,25 @@ still fails on `/stats`.
 Not checked: a real background tab or phone, since the spec only faked `document.hidden`, and the real YouTube player. A
 browser that refuses to resume with sound leaves a still video without a play icon, which is F8's case.
 
+### F8 (run-59)
+Goal: when the browser blocks autoplay, the card shows the play icon, and one tap or Space starts the video (A13, A14)
+Files: src/lib/youtube-api.ts, src/components/{useYouTubePlayer.ts,YouTubePlayer.tsx,SegmentPlayer.tsx,VideoCard.tsx,Feed.tsx}
+Tests first: a throwaway spec (not committed, since the specs are frozen since T7c) with a player that refuses to play and
+says so, for a Short and a clip, by tap and by Space; it must fail before the fix
+Risk: a late report about an item the user has left must not pause the one on screen
+Choices:
+- The player's `onAutoplayBlocked` event sets the same `isPaused` as a tap, so the icon, tap and Space need nothing new.
+- Six files, one more than the limit, but each changes by only a few lines.
+- A tap that is refused as well brings the icon back, so the next tap tries again.
+Checked: in the throwaway spec, four of five tests failed before the fix (the late report already did no harm) and all pass
+after it. All specs for A3, A5, A11–A21, C6, C7 and C9 pass. One for A22 and two for A23 are red, only because `/stats` (T34)
+and the thumb buttons (T33) don't exist yet. Screenshots of a blocked Short and a blocked clip look right. `pnpm screens` was
+not run.
+Not checked: the real YouTube player. The name and meaning of `onAutoplayBlocked` are from memory, because this run had no
+access to YouTube's API reference. If the event doesn't come, everything is as before the fix. A phone may also refuse a
+start that comes from the page and not from a tap inside YouTube's iframe. The icon would then keep coming back (see
+Questions for human).
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1587,3 +1611,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-56 | REVIEW feed | PASS | - | 1 | - | 7 findings, 6 filed as F6–F11; the worst is that adding a creator while the server is unreachable crashes `/creators`; all specs in scope pass, the 11 red ones need T13, T23, T33 and T34; whether YouTube allows the overlay is a question for the human |
 | run-57 | F6 | PASS | - | 1 | - | the add form shows an inline error and keeps the input when the server can't be reached or saving fails; all specs for A1–A5, A8 and A10 pass, but only a throwaway spec covered the failures |
 | run-58 | F7 | PASS | - | 1 | - | the video pauses while the page is in the background and resumes on return, unless the user had paused it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked background covered the change |
+| run-59 | F8 | PASS | - | 1 | - | a video the browser blocks shows the play icon, and one tap or Space starts it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked block covered the change, and YouTube's event for it is used from memory |

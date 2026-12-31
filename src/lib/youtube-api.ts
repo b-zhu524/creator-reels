@@ -22,6 +22,8 @@ type PlayerOptions = {
   events: {
     onReady: () => void;
     onStateChange: (event: { data: number }) => void;
+    /** The browser refused to start the video, whether by itself or with `playVideo`. */
+    onAutoplayBlocked: () => void;
   };
 };
 

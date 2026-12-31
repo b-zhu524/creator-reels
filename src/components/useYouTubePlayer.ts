@@ -22,13 +22,17 @@ type Options = {
   start: number;
   /** Otherwise the player only gets ready, or pauses if it was playing. */
   isPlaying: boolean;
+  /** Called when the browser doesn't let the video play. It should stay the same function. */
+  onBlocked: () => void;
   /** Called at the end of the video. A new function makes a new player, so define it outside the component. */
   onEnded?: (player: Player) => void;
 };
 
 /** Puts a YouTube player into the element that gets the `frame` ref. */
-export function useYouTubePlayer({ videoId, start, isPlaying, onEnded }: Options) {
+export function useYouTubePlayer({ videoId, start, isPlaying, onBlocked, onEnded }: Options) {
   const frame = useRef<HTMLDivElement>(null);
+  /** Whether the video was told to play, and not to pause since. */
+  const shouldPlay = useRef(false);
   /** Null until it can be controlled. */
   const [player, setPlayer] = useState<Player | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
@@ -43,8 +47,12 @@ export function useYouTubePlayer({ videoId, start, isPlaying, onEnded }: Options
   // Before the effect that destroys the player, because React cleans up in this order.
   useEffect(() => {
     if (!player || !isPlaying) return;
+    shouldPlay.current = true;
     player.playVideo();
-    return () => player.pauseVideo();
+    return () => {
+      shouldPlay.current = false;
+      player.pauseVideo();
+    };
   }, [player, isPlaying]);
 
   useEffect(() => {
@@ -69,6 +77,10 @@ export function useYouTubePlayer({ videoId, start, isPlaying, onEnded }: Options
               if (data === PLAYER_STATE.PLAYING) setHasStarted(true);
               if (data === PLAYER_STATE.ENDED) onEnded?.(player);
             },
+            onAutoplayBlocked: () => {
+              // The report can come late, when another video is already on screen.
+              if (shouldPlay.current) onBlocked();
+            },
           },
         });
         created = player;
@@ -81,7 +93,7 @@ export function useYouTubePlayer({ videoId, start, isPlaying, onEnded }: Options
       created?.destroy();
       parent.replaceChildren();
     };
-  }, [videoId, start, onEnded]);
+  }, [videoId, start, onBlocked, onEnded]);
 
   return { frame, player, hasStarted };
 }

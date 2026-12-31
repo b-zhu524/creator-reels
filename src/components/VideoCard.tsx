@@ -16,16 +16,26 @@ type Props = {
   isCurrent: boolean;
   /** Whether this item or the one before or after it is on screen. Only then does it have a player. */
   isNear: boolean;
-  /** Whether the user paused this item. */
+  /** Whether the user paused this item, or the browser didn't let it play. */
   isPaused: boolean;
   /** Nothing plays while the page is in the background. */
   isPageVisible: boolean;
   /** Called for a tap anywhere but on a control. */
   onTap: () => void;
+  /** Called when the browser doesn't let this item play. It should stay the same function. */
+  onBlocked: () => void;
 };
 
 /** One screen of the feed. */
-export function VideoCard({ item, isCurrent, isNear, isPaused, isPageVisible, onTap }: Props) {
+export function VideoCard({
+  item,
+  isCurrent,
+  isNear,
+  isPaused,
+  isPageVisible,
+  onTap,
+  onBlocked,
+}: Props) {
   const titleId = useId();
   const poster = posterUrl(item);
   const isPlaying = isCurrent && !isPaused && isPageVisible;
@@ -50,10 +60,15 @@ export function VideoCard({ item, isCurrent, isNear, isPaused, isPageVisible, on
         />
       )}
       {item.kind === "short" && isNear && (
-        <YouTubePlayer videoId={item.videoId} isPlaying={isPlaying} />
+        <YouTubePlayer videoId={item.videoId} isPlaying={isPlaying} onBlocked={onBlocked} />
       )}
       {item.kind === "clip" && isNear && (
-        <SegmentPlayer videoId={item.videoId} segments={item.segments} isPlaying={isPlaying} />
+        <SegmentPlayer
+          videoId={item.videoId}
+          segments={item.segments}
+          isPlaying={isPlaying}
+          onBlocked={onBlocked}
+        />
       )}
       {isPaused && <PausedIcon />}
       <Overlay item={item} titleId={titleId} />
