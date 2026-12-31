@@ -1310,6 +1310,30 @@ Not checked: the real YouTube player, and browsers other than Chromium. iPhones 
 video that gets it without a tap of its own. The app would then still think it plays, as in the note for T30b.
 Note for T32: the top 56px have the sound button on the left and "Creators" on the right. The filters fit below them.
 
+### T31 (run-53)
+Goal: the next 10 items load before the user reaches the end, the end says "You're all caught up" (A17), and `/` without
+creators links to `/creators` (A20)
+Files: src/lib/feed-pages.ts, src/components/{useFeedPages.ts,FeedEnd.tsx,Feed.tsx}, src/app/page.tsx,
+tests/unit/feed-pages.test.ts
+Tests first: when the next page is due, the request for it, an error status
+Risk: when items load while the user is already on the screen after the last one, the first new item must appear there
+Choices:
+- The next page is requested once at most 5 items follow the one on screen, so that it is there by the third-last.
+- One screen follows the last item. It says that more is loading, that loading failed (with "Try again"), or that the
+  user is all caught up. Moving to another item also retries.
+- With creators but no videos, `/` shows that same "caught up" screen. Only an empty list gets "No creators yet".
+Size: about 150 new lines, 40 of them tests, in 6 files. Not split, because A17 and A20 share the "caught up" screen.
+Checked: all specs for A3, A5, A11, A12, A13, A14, A15, A16, A17, A20, A21, C6, C7 and C9 pass, and one of four for A23.
+The other three need the filters (T32), the thumb buttons (T33) and `/stats` (T34). A throwaway spec (not committed)
+covered reaching the end while a page is still loading, a failed load with "Try again" by tap and by Space, and quick
+presses through 23 items and back, with screenshots. Another covered Space on the "Loading" screen, which must not pause
+the video that then appears there.
+`pnpm screens` still fails on `/stats` until T34.
+Not checked: browsers other than Chromium. Safari may keep its scroll position differently when items load while the
+"Loading" screen is showing.
+Note for T32: `Feed` reads `firstPage` only when it is created, and `fetchPage` sends only the cursor. A filter needs a
+new `key` on the part that holds the pages, and its parameters in `fetchPage`.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1412,3 +1436,4 @@ Open questions this settles:
 | run-50 | T30a | PASS | - | 1 | - | T30 split; an arrow key or a turn of the wheel moves exactly one item, also when pressed quickly or held down; all specs for A12 and A13 pass, tested only in Chromium; tapping and sound (A14) are now T30b |
 | run-51 | T30b | PASS | - | 1 | - | T30b split; a tap or Space pauses the video on screen and resumes it where it stopped, and the next one plays anyway; two of four specs for A14 pass, the others need the sound button, which is now T30c |
 | run-52 | T30c | PASS | - | 1 | - | one button turns the sound of every video on or off, and the choice survives a reload, where the first video still starts muted; all specs for A14 pass, tested only in Chromium with the fake player |
+| run-53 | T31 | PASS | - | 1 | - | the next 10 items load ahead of time, a last screen says "You're all caught up" or offers to try again, and `/` without creators links to `/creators`; all specs for A16, A17 and A20 pass, tested only in Chromium |

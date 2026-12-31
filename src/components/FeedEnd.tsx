@@ -1,0 +1,42 @@
+import type { FeedEndState } from "@/components/useFeedPages";
+
+const TEXTS: Record<FeedEndState, { title: string; hint?: string }> = {
+  loading: { title: "Loading more videos…" },
+  failed: { title: "Couldn't load more videos", hint: "Check your connection and try again." },
+  "caught-up": {
+    title: "You're all caught up",
+    hint: "New videos from your creators show up here after the next sync.",
+  },
+};
+
+type Props = {
+  state: FeedEndState;
+  /** Whether this is on screen. Otherwise its button can't be used. */
+  isCurrent: boolean;
+  onRetry: () => void;
+};
+
+/** The screen after the last loaded item. */
+export function FeedEnd({ state, isCurrent, onRetry }: Props) {
+  const { title, hint } = TEXTS[state];
+  return (
+    <section
+      inert={!isCurrent}
+      className="flex h-dvh w-full snap-start snap-always flex-col items-center justify-center gap-2 px-8 text-center"
+    >
+      <div role="status" className="flex flex-col gap-2">
+        <p className="text-2xl font-bold tracking-tight">{title}</p>
+        {hint && <p className="text-neutral-400">{hint}</p>}
+      </div>
+      {state === "failed" && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-4 flex h-11 items-center rounded-full bg-white px-6 font-semibold text-black outline-offset-2 focus-visible:outline-2 focus-visible:outline-white active:bg-neutral-300"
+        >
+          Try again
+        </button>
+      )}
+    </section>
+  );
+}

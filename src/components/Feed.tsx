@@ -1,22 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FeedEnd } from "@/components/FeedEnd";
 import { SoundButton, SoundContext, useSound } from "@/components/Sound";
+import { useFeedPages } from "@/components/useFeedPages";
 import { useFeedSteps } from "@/components/useFeedSteps";
 import { usePauseKey } from "@/components/usePauseKey";
 import { VideoCard } from "@/components/VideoCard";
-import { type FeedItem, itemKey } from "@/lib/feed-item";
+import { itemKey } from "@/lib/feed-item";
+import type { FeedResponse } from "@/lib/feed-query";
 
 /** The feed, one full-screen item at a time. */
-export function Feed({ items }: { items: FeedItem[] }) {
+export function Feed({ firstPage }: { firstPage: FeedResponse }) {
   const scroller = useRef<HTMLDivElement>(null);
-  /** The item on screen, and whether the user paused it. */
+  /** The item on screen, and whether the user paused it. The screen after the last item counts as one. */
   const [current, setCurrent] = useState({ index: 0, isPaused: false });
+  const { items, end, loadMore } = useFeedPages(firstPage, current.index);
   /** The same index, for the observer. */
   const lastIndex = useRef(0);
   const togglePause = useCallback(
-    () => setCurrent(({ index, isPaused }) => ({ index, isPaused: !isPaused })),
-    [],
+    // The screen after the last item has nothing to pause. An item that loads there later has to play.
+    () =>
+      setCurrent(({ index, isPaused }) => ({ index, isPaused: index < items.length && !isPaused })),
+    [items.length],
   );
   const { isOn: hasSound, toggle: toggleSound, restore: restoreSound } = useSound();
   useFeedSteps(scroller);
@@ -61,6 +67,13 @@ export function Feed({ items }: { items: FeedItem[] }) {
             onTap={togglePause}
           />
         ))}
+        {/* A new one for each page. The browser would keep the old one on screen and so skip the new items. */}
+        <FeedEnd
+          key={items.length}
+          state={end}
+          isCurrent={current.index === items.length}
+          onRetry={loadMore}
+        />
       </div>
     </SoundContext>
   );

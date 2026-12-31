@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Feed } from "@/components/Feed";
+import { listCreators } from "@/lib/creators";
 import { getDb } from "@/lib/db";
 import { loadFeed } from "@/lib/feed-query";
 
@@ -7,8 +8,9 @@ import { loadFeed } from "@/lib/feed-query";
 export const dynamic = "force-dynamic";
 
 export default function HomePage() {
-  const { items } = loadFeed(getDb(), { cursor: null, creatorId: null, hideWatched: false });
-  if (items.length === 0) return <Welcome />;
+  const db = getDb();
+  if (listCreators(db).length === 0) return <NoCreators />;
+  const firstPage = loadFeed(db, { cursor: null, creatorId: null, hideWatched: false });
   return (
     <main className="relative">
       <h1 className="sr-only">CreatorReels</h1>
@@ -18,21 +20,21 @@ export default function HomePage() {
       >
         Creators
       </Link>
-      <Feed items={items} />
+      <Feed firstPage={firstPage} />
     </main>
   );
 }
 
-function Welcome() {
+function NoCreators() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-2 px-6 text-center">
-      <h1 className="text-3xl font-bold tracking-tight">CreatorReels</h1>
-      <p className="text-neutral-400">Short videos from only the creators you pick.</p>
+      <h1 className="text-3xl font-bold tracking-tight">No creators yet</h1>
+      <p className="text-neutral-400">Your feed shows short videos from only the creators you pick.</p>
       <Link
         href="/creators"
         className="mt-4 flex h-11 items-center rounded-full bg-white px-6 font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:bg-neutral-300"
       >
-        Creators
+        Add creators
       </Link>
     </main>
   );
