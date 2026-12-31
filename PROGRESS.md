@@ -1806,6 +1806,25 @@ overlay's shade dims its last line slightly in the longest case. In a full accep
 before are red: two for A9 (T13, T23) and one for A23 (see Questions for human).
 Not checked: a long hook together with a player error message, a real phone, and browsers other than Chromium.
 
+### F17 (run-83)
+Goal: an error page in the app's own style with a "Try again" button, for when a page can't be rendered (REVIEW final, finding 6)
+Files: src/app/error.tsx
+Tests first: none. There is no logic to unit-test, so a throwaway spec covers it in the browser
+Risk: "Try again" must fetch the page from the server again, not only render the same failed answer once more
+Choices:
+- One page for all routes. No `global-error.tsx`, because that is for errors in the root layout, which does nothing that can
+  fail.
+- "Try again" reloads the page. Next's own `reset` alone would only render the failed answer again.
+- The page doesn't show the error itself, which Next hides from the browser in production. It points to the server's log.
+Size: 23 new lines in 1 file. They were written just before this plan.
+Checked: a throwaway spec (not committed, written after the code) opened all three pages with a missing `CREATORS_FILE`, and
+followed a link to `/stats` with its table gone. "Try again" shows the error page again while the cause is there, and the
+real page once it is fixed, by click and with Tab and Enter. The answer still has status 500. The screenshots look right. In a
+full acceptance run 78 specs pass and the same 3 as before are red: two for A9 (T13, T23) and one for A23 (see Questions for
+human). `pnpm screens` was not run, because the three pages themselves didn't change.
+Not checked: a component that fails in the browser instead of on the server, "Try again" while the server is down (the browser
+then shows its own error page), a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2041,3 +2060,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-80 | F14 | PASS | - | 1 | - | a sync with an API key deletes saved videos that are gone from YouTube, after looking each one up by its ID; only unit tests covered this, on fixtures and a stubbed `fetch`, not the real API; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-81 | F15 | PASS | - | 1 | - | coming back to the page or to "You're all caught up" adds new videos right after the item on screen; only unit tests and a throwaway spec with a faked background covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-82 | F16 | PASS | - | 1 | - | a clip card shows the clip's hook below its title, up to two lines; no strategy makes hooks yet, so only a throwaway spec with hooks put into the database covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
+| run-83 | F17 | PASS | - | 1 | - | a page that cannot be rendered shows an error page in the style of the app, and "Try again" reloads it; only a throwaway spec with a missing creators file and a missing table covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |

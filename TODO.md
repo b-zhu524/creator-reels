@@ -84,7 +84,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] F14 A sync with an API key deletes a creator's saved YouTube videos that are gone from YouTube, judged only within the time span its answer covers, and never pasted videos or videos that are merely older than the latest 50 (A6) (from REVIEW final)
 - [x] F15 Look for new videos when the user comes back to "You're all caught up" or to the page, instead of only after a reload (A17) (from REVIEW final)
 - [x] F16 Show a clip's `hook` on its card when it has one, as CLIPPING.md §1 says (C7) (from REVIEW final)
-- [ ] F17 Add an error page in the app's own style with a "Try again" button, for when a page can't be rendered (from REVIEW final)
+- [x] F17 Add an error page in the app's own style with a "Try again" button, for when a page can't be rendered (from REVIEW final)
 
 ## Phase 7: TikTok/Instagram (was Backlog; now in scope, see PROGRESS.md Decisions)
 - [ ] T13 `sources/oembed.ts` for TikTok/Instagram URLs
