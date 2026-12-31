@@ -154,6 +154,9 @@ function Overlay({ item, titleId, problem, onFeedback }: OverlayProps) {
       <h2 id={titleId} className="line-clamp-3 max-w-full text-lg leading-snug font-medium break-words">
         {item.kind === "clip" ? item.title : item.videoTitle}
       </h2>
+      {item.kind === "clip" && item.hook && (
+        <p className="line-clamp-2 max-w-full text-sm leading-snug break-words text-neutral-200">{item.hook}</p>
+      )}
       {problem && (
         <p role="alert" className="text-sm font-medium text-red-400">
           {PROBLEM_TEXTS[problem]}

@@ -1790,6 +1790,22 @@ A23 (see Questions for human). `pnpm screens` was not run, but a screenshot of a
 Not checked: going back with the browser's Back button, a real background tab (the spec faked it), new videos arriving during
 a swipe, a real phone, and browsers other than Chromium.
 
+### F16 (run-82)
+Goal: a clip card shows the clip's `hook` when it has one (C7, CLIPPING.md §1)
+Files: src/components/VideoCard.tsx
+Tests first: none. The feed already delivers the hook, so this only touches the card
+Risk: a long hook under a long title can push the overlay up into a segment's caption
+Choices:
+- The hook is below the title, smaller, and cut off after two lines, since it is meant to be one line.
+- The card's accessible name stays the title alone.
+Size: 3 new lines in 1 file. They were written just before this plan.
+Checked: a throwaway spec (not committed, written after the code) put hooks into the database, because `heuristic` makes none.
+It covered no hook, an empty one, a short one, and a long one with HTML in it under a three-line title. HTML shows as plain
+text. The screenshots of the last two look right: the caption stays about 60px clear of the creator's name, though the
+overlay's shade dims its last line slightly in the longest case. In a full acceptance run 78 specs pass and the same 3 as
+before are red: two for A9 (T13, T23) and one for A23 (see Questions for human).
+Not checked: a long hook together with a player error message, a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2024,3 +2040,4 @@ biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 f
 | run-79 | F13 | PASS | - | 1 | - | a clip that couldn't be played no longer counts in any rate on `/stats`, because its impression waits until it plays or the viewing ends; only unit tests and a throwaway spec with a faked error covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-80 | F14 | PASS | - | 1 | - | a sync with an API key deletes saved videos that are gone from YouTube, after looking each one up by its ID; only unit tests covered this, on fixtures and a stubbed `fetch`, not the real API; the full acceptance run has the same 3 red specs as before (A9, A23) |
 | run-81 | F15 | PASS | - | 1 | - | coming back to the page or to "You're all caught up" adds new videos right after the item on screen; only unit tests and a throwaway spec with a faked background covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
+| run-82 | F16 | PASS | - | 1 | - | a clip card shows the clip's hook below its title, up to two lines; no strategy makes hooks yet, so only a throwaway spec with hooks put into the database covered this, in Chromium; the full acceptance run has the same 3 red specs as before (A9, A23) |
