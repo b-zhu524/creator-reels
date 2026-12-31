@@ -49,7 +49,8 @@ fetched right away, which can take a few seconds. Until then the creator says "N
 same page you can mute or remove a creator, or choose Shorts only or clips only.
 
 To add a single TikTok or Instagram video, paste its full URL under a creator and press **Add video**. It
-goes into the feed as an image with a link to the original, because the app can't play these videos yet.
+goes into the feed with a link to the original. TikTok videos play there, in TikTok's own player. Instagram
+videos can't be played in the app yet, and only show their image if Instagram gives one.
 **Added videos** under the creator lists them, each with a **Remove** button.
 TikTok's short share links (`vm.tiktok.com/...`) don't work.
 

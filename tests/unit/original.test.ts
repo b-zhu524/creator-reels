@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { FeedItem } from "@/lib/feed-item";
-import { originalLink, posterUrl } from "@/lib/original";
+import { originalLink, posterUrl, tiktokPostId } from "@/lib/original";
 
 const common = {
   videoId: "abc123DEF_-",
@@ -57,6 +57,12 @@ describe("originalLink", () => {
   test("a pasted video without a URL has no link", () => {
     expect(originalLink(embed("tiktok"))).toBeNull();
   });
+});
+
+test("only a pasted TikTok video has a TikTok ID", () => {
+  expect(tiktokPostId(embed("tiktok"))).toBe("123");
+  expect(tiktokPostId(embed("instagram"))).toBeNull();
+  expect(tiktokPostId(short)).toBeNull();
 });
 
 describe("posterUrl", () => {

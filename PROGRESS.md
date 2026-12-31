@@ -280,6 +280,10 @@
      the video itself. Alternative: an optional title box next to the URL.
   Then paste one real URL per platform on `/creators`. The fixtures are made up, not recorded, so they prove nothing
   about the real answers.
+- **T27b, run-92: please try one real TikTok video** (nothing is blocked) The player was only tried with a fake TikTok page.
+  Paste a public video on `/creators`, open the feed, and check that it starts by itself without sound, that a tap pauses it,
+  that "Unmute" gives sound, and that it starts again at its end. Default: the code follows the protocol under Decisions.
+  Web access is still denied to the loop, which T27c and T39 would need too.
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -1992,6 +1996,26 @@ form work while the sync is held up, leaving the page at once still syncs, and a
 acceptance run 80 specs pass, and the one for A23 is still red (see Questions for human).
 Not checked: the real API and how long it takes, a real phone, and browsers other than Chromium.
 
+### T27b (run-92)
+Goal: a pasted TikTok video plays in its card, muted and only while visible, with tap, Space and the sound button (A9, A13, A14)
+Files: src/lib/tiktok-player.ts (new), src/components/{TikTokPlayer (new),VideoCard}.tsx, src/lib/original.ts, README.md,
+tests/unit/{tiktok-player (new),original}.test.ts
+Tests first: the player's address, commands in TikTok's message format, events only from the player's own iframe and origin
+Risk: TikTok reports neither a blocked autoplay nor a page that didn't load; a ready message that comes before anyone listens
+Choices:
+- T27b is split. TikTok's player can be controlled from the page, but Instagram's embed can't, so a tap has to reach its
+  iframe, which conflicts with swipes, keys and Tab. That needs its own solution: T27c.
+- The protocol is the one under Decisions. WebFetch was denied in this run, so the docs weren't opened again.
+- TikTok's page is loaded with its own controls off, `inert`, and invisible until the video plays, like YouTube's.
+- A player that isn't ready after 10 seconds counts as not loaded, with a message, and a tap or Space loads it again. One that is
+  ready but doesn't start within 10 seconds shows the play icon, as a blocked autoplay looks like that. On a very slow
+  connection this can also pause a video that would still have started; one tap goes on.
+- The unit tests were written together with `tiktok-player.ts`, not before it, so nobody saw them fail first.
+Checked: `check.sh`, and a throwaway spec (not committed) with a fake TikTok page: play, pause by tap and Space, sound, moving away
+and back without a reload, no player while the item is far away, an error, a page that never gets ready, and a blocked start.
+In a full acceptance run 80 specs pass, and the one for A23 is still red (see Questions for human).
+Not checked: the real TikTok player, a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2273,3 +2297,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-89 | F19 | PASS | - | 1 | - | the "Added ..." message of both add forms takes two lines at most, however long the title is; only a throwaway spec with long titles put into the answer covered this, in Chromium; 80 specs pass, and the red one for A23 is known |
 | run-90 | F20 | PASS | - | 1 | - | Instagram is asked without a token when `INSTAGRAM_ACCESS_TOKEN` isn't set, and with it when it is; only unit tests on a stubbed `fetch` covered this, not the real API; 80 specs pass, and the red one for A23 is known |
 | run-91 | T38 | PASS | - | 1 | - | a creator added on `/creators` gets their videos and clips right away, while the form and the other controls stay usable; unit tests cover the sync of one creator, but only a throwaway spec covered the page, on fixtures in Chromium; 80 specs pass, and the red one for A23 is known |
+| run-92 | T27b | PASS | - | 1 | - | T27b split; a pasted TikTok video plays in its card, muted and only while visible, with tap, Space and the sound button; only unit tests and a throwaway spec with a fake TikTok page covered this, in Chromium, never the real player; 80 specs pass, and the red one for A23 is known; Instagram is T27c |

@@ -3,20 +3,22 @@ import { useCallback, useId, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { SegmentPlayer } from "@/components/SegmentPlayer";
 import { ThumbButtons } from "@/components/ThumbButtons";
+import { TikTokPlayer } from "@/components/TikTokPlayer";
 import { isOnControl } from "@/components/usePauseKey";
 import type { PlayerProblem } from "@/components/useYouTubeApi";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import type { ClipFeedback } from "@/lib/clip-viewing";
 import type { FeedItem } from "@/lib/feed-item";
-import { originalLink, posterUrl } from "@/lib/original";
+import { originalLink, posterUrl, tiktokPostId } from "@/lib/original";
 
 // A fixed language and time zone, so that the server and the browser write the same date.
 const POST_DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
-const PROBLEM_TEXTS: Record<PlayerProblem, string> = {
-  video: "This video can’t be played here.",
-  player: "Couldn’t load YouTube’s player. Tap or press Space to try again.",
-};
+function problemText(problem: PlayerProblem, item: FeedItem): string {
+  if (problem === "video") return "This video can’t be played here.";
+  const platform = tiktokPostId(item) === null ? "YouTube" : "TikTok";
+  return `Couldn’t load ${platform}’s player. Tap or press Space to try again.`;
+}
 
 type Props = {
   item: FeedItem;
@@ -70,6 +72,7 @@ export function VideoCard({
   const [hasPosterFailed, setHasPosterFailed] = useState(false);
   const poster = hasPosterFailed ? null : posterUrl(item);
   const isPlaying = isCurrent && !isPaused && isPageVisible;
+  const tiktokId = tiktokPostId(item);
   return (
     // For the keyboard, `usePauseKey` does the same as a tap.
     <article
@@ -109,6 +112,9 @@ export function VideoCard({
           onProblem={changeProblem}
           onProgress={onProgress}
         />
+      )}
+      {tiktokId !== null && isNear && (
+        <TikTokPlayer postId={tiktokId} isPlaying={isPlaying} onBlocked={onBlocked} onProblem={changeProblem} />
       )}
       {isPaused && problem !== "video" && <PausedIcon />}
       <Overlay item={item} titleId={titleId} problem={problem} onFeedback={onFeedback} />
@@ -166,7 +172,7 @@ function Overlay({ item, titleId, problem, onFeedback }: OverlayProps) {
       )}
       {problem && (
         <p role="alert" className="text-sm font-medium text-red-400">
-          {PROBLEM_TEXTS[problem]}
+          {problemText(problem, item)}
         </p>
       )}
       <div className="flex items-center gap-3">

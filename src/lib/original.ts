@@ -1,9 +1,17 @@
 import type { FeedItem } from "./feed-item.ts";
 
+const TIKTOK = "tiktok:";
+
+/** TikTok's own ID of a pasted video. Null for any other item. */
+export function tiktokPostId(item: FeedItem): string | null {
+  if (item.kind !== "embed" || !item.videoId.startsWith(TIKTOK)) return null;
+  return item.videoId.slice(TIKTOK.length);
+}
+
 /** Where to watch the original of a feed item. Null for a pasted video that was saved without its URL. */
 export function originalLink(item: FeedItem): { label: string; href: string } | null {
   if (item.kind === "embed") {
-    const platform = item.videoId.startsWith("tiktok:") ? "TikTok" : "Instagram";
+    const platform = tiktokPostId(item) === null ? "Instagram" : "TikTok";
     return item.originalUrl === null ? null : { label: `Watch on ${platform}`, href: item.originalUrl };
   }
   const href = `https://www.youtube.com/watch?v=${item.videoId}`;
