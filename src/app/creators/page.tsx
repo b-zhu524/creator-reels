@@ -4,6 +4,7 @@ import { AddCreatorForm } from "@/components/AddCreatorForm";
 import { CreatorCard } from "@/components/CreatorCard";
 import { type Creator, listCreators } from "@/lib/creators";
 import { getDb } from "@/lib/db";
+import { isLimitedMode } from "@/lib/sources/rss";
 
 export const metadata: Metadata = { title: "Creators · CreatorReels" };
 
@@ -15,8 +16,20 @@ export default function CreatorsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Creators</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold tracking-tight">Creators</h1>
+          {isLimitedMode() && (
+            <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-medium text-amber-300">
+              Limited mode
+            </span>
+          )}
+        </div>
         <p className="text-neutral-400">Your feed shows only these creators.</p>
+        {isLimitedMode() && (
+          <p className="text-sm text-neutral-400">
+            Without a YouTube API key you get each creator&apos;s latest 15 videos, played whole.
+          </p>
+        )}
       </header>
       <AddCreatorForm />
       {creators.length === 0 ? (

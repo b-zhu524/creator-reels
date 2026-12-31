@@ -14,15 +14,20 @@ export type Feed = {
   videos: SourceVideo[];
 };
 
+/** Whether there is no API key, so that the feeds have to do. Read at runtime, not when building. */
+export function isLimitedMode(): boolean {
+  return !process.env.YOUTUBE_API_KEY;
+}
+
 /**
- * Limited mode, for use without an API key: a channel and its latest videos, at most 15. The feed has
- * no avatar and no video lengths. Errors can be shown to the user.
+ * For limited mode: a channel and its latest videos, at most 15. The feed has no avatar and no video
+ * lengths. Errors can be shown to the user.
  */
 export async function readFeed(source: string): Promise<Feed> {
   const ref = parseChannelRef(source);
   if (!ref) throw new Error("Enter a YouTube channel ID or a channel URL that contains one");
   if ("handle" in ref) {
-    throw new Error(`Can't look up ${ref.handle} in limited mode. Use its channel ID, or set YOUTUBE_API_KEY`);
+    throw new Error(`Can't look up ${ref.handle} without an API key. Use its channel ID, or set YOUTUBE_API_KEY`);
   }
   const xml = await request(ref.id);
   // Everything before the first entry is about the channel itself.

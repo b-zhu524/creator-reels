@@ -100,7 +100,8 @@ describe("a creator who is already in the list isn't added again", () => {
 test("in limited mode a channel ID works, and a handle is an error that says what to do", async () => {
   vi.stubEnv("YOUTUBE_API_KEY", "");
   expect(await addCreator(db, "@smallchannel")).toEqual({
-    error: expect.stringContaining("limited mode"),
+    // Doesn't say "limited mode", which only the badge on `/creators` may.
+    error: "Can't look up @smallchannel without an API key. Use its channel ID, or set YOUTUBE_API_KEY",
   });
   expect(names()).toEqual([]);
   expect(await addCreator(db, SMALL)).toEqual({ added: "Fixture Small Channel" });

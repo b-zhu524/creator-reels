@@ -1,11 +1,20 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { readFeed } from "@/lib/sources/rss";
+import { isLimitedMode, readFeed } from "@/lib/sources/rss";
 
 const CHANNEL_ID = "UCdddddddddddddddddddd04";
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+test.each([
+  [undefined, true],
+  ["", true],
+  ["some-key", false],
+])("with the API key %j, limited mode is %j", (key, expected) => {
+  vi.stubEnv("YOUTUBE_API_KEY", key);
+  expect(isLimitedMode()).toBe(expected);
 });
 
 describe("with fixtures", () => {

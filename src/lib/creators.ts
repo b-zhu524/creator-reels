@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "./db/index.ts";
 import { creators } from "./db/schema.ts";
 import { parseChannelRef } from "./sources/channel-ref.ts";
-import { type Feed, readFeed } from "./sources/rss.ts";
+import { type Feed, isLimitedMode, readFeed } from "./sources/rss.ts";
 import { resolveChannel } from "./sources/youtube.ts";
 
 export type Creator = typeof creators.$inferSelect;
@@ -52,7 +52,7 @@ export function setFeedMix(db: Db, id: number, feedMix: FeedMix): void {
 }
 
 async function findChannel(source: string): Promise<Feed["channel"]> {
-  return process.env.YOUTUBE_API_KEY ? resolveChannel(source) : (await readFeed(source)).channel;
+  return isLimitedMode() ? (await readFeed(source)).channel : resolveChannel(source);
 }
 
 /** A creator from creators.yaml has no channel ID until their first sync, only what the file says. */

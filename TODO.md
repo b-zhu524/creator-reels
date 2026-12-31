@@ -44,7 +44,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 ## Phase 4: Creators UI
 - [x] T21 `/creators` list + add form with validation and errors (A1, A2, A4)
 - [x] T22 Remove + mute toggle (A3, A5); last sync error (A10); feed-mix setting (C9)
-- [ ] T22b Limited-mode badge (A8)
+- [x] T22b Limited-mode badge (A8)
 
 ## Phase 5: Feed
 - [ ] T24 `lib/feed.ts`: unified FeedItem (short | clip | embed); newest-first; max-2-same-creator; no adjacent clips of same source; feed-mix filter; cursor pagination; unit tests (A16, C9)

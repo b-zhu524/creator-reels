@@ -1106,6 +1106,20 @@ keyboard, failed saves of all three controls and the width at 390px, with screen
 Note for T24: `creators.muted` and `creators.feedMix` are saved, but nothing reads them yet.
 Note for T23: the "Add video" form belongs in `src/components/CreatorCard.tsx`.
 
+### T22b (run-42)
+Goal: `/creators` shows a small "Limited mode" badge when there is no API key (A8)
+Files: src/lib/sources/rss.ts, src/lib/{sync,creators}.ts, src/app/creators/page.tsx, tests/unit/{rss,creators}.test.ts
+Tests first: an empty or unset key is limited mode, any other isn't; the error for a handle doesn't say "limited mode"
+Risk: CONTRACT.md allows the text "Limited mode" once on the page, and never with a key, but the saved error for a
+handle contains it, and `creators.yaml` lists handles
+Choices:
+- That error now says "without an API key". An error saved with the old words stays until the next sync.
+- A line under the heading says what is limited, since the badge alone doesn't explain itself.
+- `isLimitedMode()` in `rss.ts` is now the one place that decides it, for sync, the add form and the badge.
+Checked: all three A8 specs pass, as do all those for A1, A2, A4, A6, A7 and A10. One each for A3, A5 and C9 still
+needs the feed (T24–T26). A throwaway spec (not committed) covered the badge next to a failed handle, with a screenshot.
+`pnpm screens` still fails on `/stats`, which is a 404 until T34.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1198,3 +1212,4 @@ Open questions this settles:
 | run-39 | F5 | PASS | - | 1 | - | chapters are also read after a symbol or number, and from lists with the time at the end of every line; all specs for C1–C5 and C8 pass, but only unit tests cover the new styles |
 | run-40 | T21 | PASS | - | 1 | - | `/creators` lists the creators, and its form adds one by handle, URL or ID with inline errors; all specs for A2 and A4 and one of two for A1 pass, the other needs the "Remove" button (T22) |
 | run-41 | T22 | PASS | - | 1 | - | creators can be removed or muted and have a feed mix, and a failed sync shows its error; all specs for A1, A2, A4 and A10 and one of two each for A3, A5 and C9 pass, the others need the feed (T24–T26) |
+| run-42 | T22b | PASS | - | 1 | - | `/creators` shows a "Limited mode" badge without an API key, and the error for a handle no longer repeats those words; all specs for A8 pass |

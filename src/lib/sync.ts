@@ -3,7 +3,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { type CondenseOptions, type CondenseResult, condenseQueue } from "./condense/queue.ts";
 import type { Db } from "./db/index.ts";
 import { clips, creators, videos } from "./db/schema.ts";
-import { type Feed, readFeed } from "./sources/rss.ts";
+import { type Feed, isLimitedMode, readFeed } from "./sources/rss.ts";
 import { listVideos, resolveChannel, type SourceVideo } from "./sources/youtube.ts";
 
 type Creator = typeof creators.$inferSelect;
@@ -49,15 +49,15 @@ async function syncCreator(db: Db, creator: Creator): Promise<string | null> {
   // Unlike a handle, the ID never changes, and limited mode can use it too.
   const source = creator.channelId ?? creator.source;
   try {
-    if (process.env.YOUTUBE_API_KEY) {
+    if (isLimitedMode()) {
+      const feed = await readFeed(source);
+      saveChannel(db, creator.id, feed.channel);
+      saveVideos(db, creator.id, feed.videos);
+    } else {
       const channel = await resolveChannel(source);
       // Saved first, so that the creator has a name even if listing the videos fails.
       saveChannel(db, creator.id, channel);
       saveVideos(db, creator.id, await listVideos(channel));
-    } else {
-      const feed = await readFeed(source);
-      saveChannel(db, creator.id, feed.channel);
-      saveVideos(db, creator.id, feed.videos);
     }
     return null;
   } catch (error) {
