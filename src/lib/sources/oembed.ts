@@ -6,7 +6,8 @@ const INSTAGRAM_API = "https://graph.facebook.com/instagram_oembed";
 /** What Meta's API gives as `code` when it doesn't accept the access token. */
 const BAD_TOKEN = 190;
 
-const TIKTOK_PATH = /^\/(@[\w.-]+)\/video\/(\d+)\/?$/;
+// The user name can be missing: TikTok opens `/@/video/123` too.
+const TIKTOK_PATH = /^\/(@[\w.-]*)\/video\/(\d+)\/?$/;
 /** The path of a short link, such as `/ZMabc123/` on vm.tiktok.com or `/t/ZTabc123/` on tiktok.com. */
 const SHORT_PATH = /^\/(t\/)?(\w+)\/?$/;
 // Instagram's own links sometimes start with the user name.
@@ -66,16 +67,24 @@ function parseShortLink(input: string): string | null {
   return null;
 }
 
-/** TikTok's docs don't mention short links, so an answer only counts if its embed code names a video. */
+/** TikTok's docs don't mention short links, so an answer only counts if it names a video. */
 async function readShortLink(url: string): Promise<Post> {
   const { ok, text } = await fetchAnswer({ platform: "TikTok", url });
   const answer = ok ? parseObject(text) : null;
-  const [, cited = ""] = /\scite="([^"]*)"/.exec(textIn(answer?.html) ?? "") ?? [];
-  const ref = parsePostUrl(cited);
+  const ref = answer && parsePostUrl(tiktokUrlIn(answer));
   if (!answer || ref?.platform !== "TikTok") {
     throw new Error("TikTok didn't say which video this short link leads to. Open it, then paste the video's full URL");
   }
   return toPost(ref, answer);
+}
+
+/** The URL of the post in TikTok's answer, without the user name if the answer has only the post's ID. */
+function tiktokUrlIn(answer: Record<string, unknown>): string {
+  const html = textIn(answer.html) ?? "";
+  const [, cited] = /\scite="([^"]*)"/.exec(html) ?? [];
+  if (cited !== undefined) return cited;
+  const [, played = ""] = /\ssrc="https:\/\/www\.tiktok\.com\/player\/v1\/(\d+)[?"]/.exec(html) ?? [];
+  return `https://www.tiktok.com/@/video/${textIn(answer.embed_product_id) ?? played}`;
 }
 
 function toPost(ref: PostRef, answer: Record<string, unknown>): Post {

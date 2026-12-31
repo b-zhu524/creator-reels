@@ -2079,6 +2079,22 @@ Checked: `check.sh`, with unit tests on a stubbed `fetch`. In a full acceptance 
 still red (see Questions for human).
 Not checked: the real API, so whether any short link works; and the new error message on the page itself.
 
+### F21 (run-95)
+Goal: a TikTok short link is accepted if the answer names its video only by `embed_product_id` or by the player's iframe, as real
+answers do, and is saved with a full URL that works without the user name (A9)
+Files: src/lib/sources/oembed.ts, tests/unit/oembed.test.ts
+Tests first: an answer with only the ID, only the iframe, or both; IDs and iframes that aren't TikTok's; `/@/video/<id>` as input
+Risk: no real short link has been tried, so TikTok may still answer them all with an error
+Choices:
+- The saved URL is then `https://www.tiktok.com/@/video/<id>`, which answered 200 in the live test. The app also accepts it as
+  input now, since it is the link that a user finds on the card.
+- A `cite` still comes first, because it has the user name and tells a photo post from a video. Without one, a photo post
+  can't be told apart, so it would be saved as a video.
+- README.md stays as it is: its note that short links haven't been tried with the real API is still true.
+Checked: `check.sh`, with unit tests on a stubbed `fetch`, shaped after the answer noted under Decisions. In a full acceptance
+run 83 of 84 specs pass, and the one for A23 is still red (see Questions for human).
+Not checked: the real API, as a request to it was denied. So the question from T39 about real short links is still open.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2363,3 +2379,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-92 | T27b | PASS | - | 1 | - | T27b split; a pasted TikTok video plays in its card, muted and only while visible, with tap, Space and the sound button; only unit tests and a throwaway spec with a fake TikTok page covered this, in Chromium, never the real player; 80 specs pass, and the red one for A23 is known; Instagram is T27c |
 | run-93 | T27c | PASS | - | 1 | - | a pasted Instagram video shows in Instagram's own embed while it is on screen, and a tap plays it; swipes, the wheel, arrow keys and Tab still move through the feed; only unit tests and throwaway specs with a fake post covered this, in Chromium, never the real embed; 80 specs pass, and the red one for A23 is known |
 | run-94 | T39 | PASS | - | 1 | - | a TikTok short link is looked up through oEmbed, and added if the answer names its video; otherwise the error asks for the full URL; only unit tests on a stubbed fetch covered this, and web access was denied, so it is unknown if TikTok answers short links at all; 83 of 84 specs pass, and the red one for A23 is known |
+| run-95 | F21 | PASS | - | 1 | - | a TikTok short link also works if the answer has only the post's ID or its player, and is saved with a URL without the user name; only unit tests on a stubbed fetch covered this, never a real short link; 83 of 84 specs pass, and the red one for A23 is known |

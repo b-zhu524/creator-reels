@@ -3,7 +3,8 @@ import { parsePostUrl, readPost } from "@/lib/sources/oembed";
 
 const TOKEN = "123|secret-token";
 const TIKTOK_URL = "https://www.tiktok.com/@some.one/video/7000000000000000001";
-const INSTAGRAM_URL = "https://www.instagram.com/reel/Abc_-1/";
+const NAMELESS_URL = "https://www.tiktok.com/@/video/7000000000000000001";
+const INSTAGRAM_URL ="https://www.instagram.com/reel/Abc_-1/";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -19,6 +20,7 @@ describe("parsePostUrl", () => {
     [`  ${TIKTOK_URL}/?is_from_webapp=1&lang=en#top `, tiktok],
     ["m.tiktok.com/@some.one/video/7000000000000000001", tiktok],
     ["http://TikTok.com/@some.one/video/7000000000000000001", tiktok],
+    [NAMELESS_URL, { ...tiktok, url: NAMELESS_URL }],
     [INSTAGRAM_URL, instagram],
     ["instagram.com/reel/Abc_-1?igsh=abc", instagram],
     ["https://www.instagram.com/reels/Abc_-1/", instagram],
@@ -129,8 +131,34 @@ describe("with the real APIs", () => {
       expect(requested.map((url) => Object.fromEntries(url.searchParams))).toEqual([{ url: asked }]);
     });
 
+    const embed_product_id = "7000000000000000001";
+    const player = `<iframe src="https://www.tiktok.com/player/v1/${embed_product_id}?rel=0" width="340"></iframe>`;
+
+    test.each([
+      ["the post's ID and a player", { embed_product_id, html: player }],
+      ["only the post's ID", { embed_product_id }],
+      ["only a player", { html: player }],
+      ["a player without parameters", { html: player.replace("?rel=0", "") }],
+    ])("gets a URL without the user name if the answer has %s", async (_, body) => {
+      stubAnswer(body);
+      expect(await readPost(SHORT_URL)).toMatchObject({
+        id: "tiktok:7000000000000000001",
+        url: NAMELESS_URL,
+        title: "TikTok video",
+      });
+    });
+
+    test("keeps the user name if the answer has it", async () => {
+      stubAnswer({ html, embed_product_id });
+      expect((await readPost(SHORT_URL)).url).toBe(TIKTOK_URL);
+    });
+
     test.each([
       ["an error", { message: "Something went wrong" }, 400],
+      ["an error with an ID", { embed_product_id }, 400],
+      ["an ID that isn't a number", { embed_product_id: `../${embed_product_id}` }, 200],
+      ["another site's player", { html: player.replace("www.tiktok.com", "example.org") }, 200],
+      ["a photo post with its ID", { html: html.replace("/video/", "/photo/"), embed_product_id }, 200],
       ["a page that isn't JSON", "<html></html>", 200],
       ["without an embed", {}, 200],
       ["an embed that names no post", { html: "<blockquote>" }, 200],
