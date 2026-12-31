@@ -1924,6 +1924,26 @@ Files: TODO.md, PROGRESS.md
 Checks: `check.sh`, `loop-stats.sh`, `pnpm screens`, every acceptance spec, and a throwaway spec for suspected problems
 Risk: the platforms' real answers are unknown, so what depends on them must not be reported as a fact
 
+### F18 (run-88)
+Goal: each card on `/creators` lists the creator's pasted videos, each with a "Remove" button that takes it out of the feed (A9)
+Files: src/lib/pasted-videos.ts, src/components/{PastedVideos (new),focus-neighbour (new),CreatorCard}.tsx,
+src/app/creators/{actions.ts,page.tsx}, tests/unit/pasted-videos.test.ts, README.md
+Tests first: lists only the creator's pasted videos, last added first; removes one, which can then be added elsewhere; never
+removes a YouTube video
+Risk: CONTRACT.md wants exactly one list item per creator, and nested `<li>`s would count; long cards; focus lost after "Remove"
+Choices:
+- The videos are folded away under "Added videos (3)", so that many of them don't bury the next creator. They are a named group
+  and not a list, because of the risk above.
+- Each row shows the video's URL below its title and links to the original, because the live check (see Decisions) found that
+  the real APIs give no titles. Every such video is just called "TikTok video" or "Instagram video".
+- No confirmation, like "Remove" for a creator. A video can be added again, but then counts as new and unwatched.
+- After a removal the focus goes to the next row, or else the one before, or else the creator's card.
+Checked: `check.sh`, and a throwaway spec (not committed) for adding, removing by tap and keyboard, a refused request, and adding
+the video under the right creator afterwards, which puts it into the feed there. Screenshots look right at 390 and 320px. In a
+full acceptance run 80 specs pass, and the one for A23 is still red (see Questions for human).
+Not checked: a real phone, and browsers other than Chromium.
+Tip: `pnpm exec playwright test --project=mobile --fully-parallel --workers=6` runs every acceptance spec in about 70 seconds.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2201,3 +2221,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-85 | T23a | PASS | - | 1 | - | T23 split; `addPastedVideo` saves a TikTok or Instagram video under a creator, and its feed card has its image, the date it was added and a link to the original; only unit tests and a throwaway spec on fixtures covered this, in Chromium; both specs for A9 stay red until T23b adds the form, and one for A23 as before |
 | run-86 | T23b | PASS | - | 1 | - | each creator on `/creators` has a "TikTok or Instagram URL" box and an "Add video" button with inline errors, which share a component with the "Add creator" form; both specs for A9 pass, so only the one for A23 that contradicts C10 is still red; tested only on fixtures, in Chromium, never with the real APIs |
 | run-87 | REVIEW backlog | PASS | - | 1 | - | 4 findings, 2 filed as F18 and F19; the worst is that a video pasted under the wrong creator can't be removed or moved; 80 specs pass, and the red one for A23 is known; web access was denied, so the real TikTok and Instagram APIs are still unchecked |
+| run-88 | F18 | PASS | - | 1 | - | each card on `/creators` lists the creator's pasted videos under "Added videos", each with its URL and a "Remove" button; unit tests cover the saving, but only a throwaway spec covered the page, in Chromium; 80 specs pass, and the red one for A23 is known |

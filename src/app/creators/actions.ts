@@ -10,7 +10,7 @@ import {
   setMuted,
 } from "@/lib/creators";
 import { getDb } from "@/lib/db";
-import { addPastedVideo } from "@/lib/pasted-videos";
+import { addPastedVideo, removePastedVideo } from "@/lib/pasted-videos";
 
 export async function submitCreator(input: string): Promise<AddResult> {
   const result = await addCreator(getDb(), input);
@@ -20,8 +20,13 @@ export async function submitCreator(input: string): Promise<AddResult> {
 
 export async function submitPastedVideo(creatorId: number, input: string): Promise<AddResult> {
   const result = await addPastedVideo(getDb(), creatorId, input);
-  if ("added" in result) revalidatePath("/");
+  if ("added" in result) revalidatePath("/creators");
   return result;
+}
+
+export async function submitPastedVideoRemoval(id: string): Promise<void> {
+  removePastedVideo(getDb(), id);
+  revalidatePath("/creators");
 }
 
 export async function submitRemoval(id: number): Promise<void> {

@@ -50,6 +50,7 @@ only.
 
 To add a single TikTok or Instagram video, paste its full URL under a creator and press **Add video**. It
 goes into the feed as an image with a link to the original, because the app can't play these videos yet.
+**Added videos** under the creator lists them, each with a **Remove** button.
 TikTok's short share links (`vm.tiktok.com/...`) don't work. Instagram also needs an access token from
 Meta, set as `INSTAGRAM_ACCESS_TOKEN` (see [Settings](#settings)).
 

@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { CreatorCard } from "@/components/CreatorCard";
 import { type Creator, listCreators } from "@/lib/creators";
 import { getDb } from "@/lib/db";
+import { listPastedVideos } from "@/lib/pasted-videos";
 import { isLimitedMode } from "@/lib/sources/rss";
 
 export const metadata: Metadata = { title: "Creators · CreatorReels" };
@@ -67,7 +68,7 @@ export default function CreatorsPage() {
 function CreatorRow({ creator }: { creator: Creator }) {
   const { id, name, avatarUrl, muted, feedMix, lastSyncAt, lastError } = creator;
   return (
-    <CreatorCard id={id} muted={muted} feedMix={feedMix}>
+    <CreatorCard id={id} muted={muted} feedMix={feedMix} pastedVideos={listPastedVideos(getDb(), id)}>
       <div className="flex items-center gap-4">
         <Avatar name={name} url={avatarUrl} size={48} />
         <div className="min-w-0">

@@ -3,7 +3,10 @@
 import { type ReactNode, startTransition, useId, useOptimistic, useState } from "react";
 import { submitFeedMix, submitMuted, submitPastedVideo, submitRemoval } from "@/app/creators/actions";
 import { AddForm } from "@/components/AddForm";
+import { focusNeighbour } from "@/components/focus-neighbour";
+import { PastedVideos } from "@/components/PastedVideos";
 import type { Creator, FeedMix } from "@/lib/creators";
+import type { PastedVideo } from "@/lib/pasted-videos";
 
 const FEED_MIXES: Record<FeedMix, string> = {
   both: "Shorts + clips",
@@ -14,20 +17,13 @@ const FEED_MIXES: Record<FeedMix, string> = {
 type Settings = { muted: boolean; feedMix: FeedMix; isRemoving: boolean };
 
 type Props = Pick<Creator, "id" | "muted" | "feedMix"> & {
+  pastedVideos: PastedVideo[];
   /** Says who the creator is. */
   children: ReactNode;
 };
 
-/** Moves the focus to the card after this one, or else the one before, or else the page's heading. */
-function focusNeighbour(element: HTMLElement) {
-  const card = element.closest("li");
-  const next =
-    card?.nextElementSibling ?? card?.previousElementSibling ?? document.querySelector("h1");
-  if (next instanceof HTMLElement) next.focus({ preventScroll: true });
-}
-
 /** One creator in the list, with their settings. Changes show at once, and are undone if saving fails. */
-export function CreatorCard({ id, muted, feedMix, children }: Props) {
+export function CreatorCard({ id, muted, feedMix, pastedVideos, children }: Props) {
   const [shown, showChange] = useOptimistic(
     { muted, feedMix, isRemoving: false },
     (settings: Settings, change: Partial<Settings>) => ({ ...settings, ...change }),
@@ -52,7 +48,9 @@ export function CreatorCard({ id, muted, feedMix, children }: Props) {
     save({ isRemoving: true }, async () => {
       await submitRemoval(id);
       // This card is about to go away, and the focus with it, unless the user has moved on.
-      if (document.activeElement === button) focusNeighbour(button);
+      if (document.activeElement === button) {
+        focusNeighbour(button.closest("li"), document.querySelector("h1"));
+      }
     });
 
   return (
@@ -122,6 +120,7 @@ export function CreatorCard({ id, muted, feedMix, children }: Props) {
         aboutId={aboutId}
         submit={(input) => submitPastedVideo(id, input)}
       />
+      <PastedVideos videos={pastedVideos} aboutId={aboutId} />
     </li>
   );
 }
