@@ -1,11 +1,22 @@
 import type { FeedItem } from "./feed-item.ts";
 
 const TIKTOK = "tiktok:";
+const INSTAGRAM = "instagram:";
 
 /** TikTok's own ID of a pasted video. Null for any other item. */
 export function tiktokPostId(item: FeedItem): string | null {
   if (item.kind !== "embed" || !item.videoId.startsWith(TIKTOK)) return null;
   return item.videoId.slice(TIKTOK.length);
+}
+
+/** The URL of a pasted Instagram video. Null for any other item, and for one that was saved without its URL. */
+export function instagramUrl(item: FeedItem): string | null {
+  return item.kind === "embed" && item.videoId.startsWith(INSTAGRAM) ? item.originalUrl : null;
+}
+
+/** Whether the page can play and pause this item. Instagram's embed can only be used by hand. */
+export function hasPlayer(item: FeedItem): boolean {
+  return item.kind !== "embed" || tiktokPostId(item) !== null;
 }
 
 /** Where to watch the original of a feed item. Null for a pasted video that was saved without its URL. */

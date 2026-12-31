@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useCallback, useId, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { SegmentPlayer } from "@/components/SegmentPlayer";
 import { ThumbButtons } from "@/components/ThumbButtons";
 import { TikTokPlayer } from "@/components/TikTokPlayer";
@@ -9,13 +10,14 @@ import type { PlayerProblem } from "@/components/useYouTubeApi";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import type { ClipFeedback } from "@/lib/clip-viewing";
 import type { FeedItem } from "@/lib/feed-item";
-import { originalLink, posterUrl, tiktokPostId } from "@/lib/original";
+import { hasPlayer, instagramUrl, originalLink, posterUrl, tiktokPostId } from "@/lib/original";
 
 // A fixed language and time zone, so that the server and the browser write the same date.
 const POST_DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 function problemText(problem: PlayerProblem, item: FeedItem): string {
   if (problem === "video") return "This video can’t be played here.";
+  if (!hasPlayer(item)) return "Couldn’t load the video from Instagram.";
   const platform = tiktokPostId(item) === null ? "YouTube" : "TikTok";
   return `Couldn’t load ${platform}’s player. Tap or press Space to try again.`;
 }
@@ -73,6 +75,7 @@ export function VideoCard({
   const poster = hasPosterFailed ? null : posterUrl(item);
   const isPlaying = isCurrent && !isPaused && isPageVisible;
   const tiktokId = tiktokPostId(item);
+  const postUrl = instagramUrl(item);
   return (
     // For the keyboard, `usePauseKey` does the same as a tap.
     <article
@@ -116,6 +119,7 @@ export function VideoCard({
       {tiktokId !== null && isNear && (
         <TikTokPlayer postId={tiktokId} isPlaying={isPlaying} onBlocked={onBlocked} onProblem={changeProblem} />
       )}
+      {postUrl !== null && isPlaying && <InstagramEmbed url={postUrl} onProblem={changeProblem} />}
       {isPaused && problem !== "video" && <PausedIcon />}
       <Overlay item={item} titleId={titleId} problem={problem} onFeedback={onFeedback} />
     </article>
@@ -141,8 +145,12 @@ function Overlay({ item, titleId, problem, onFeedback }: OverlayProps) {
   const { creator, publishedAt } = item;
   const link = originalLink(item);
   const posted = new Date(publishedAt);
+  // Instagram's embed needs the taps itself. All but those on the link go through to it.
+  const taps = hasPlayer(item) ? "" : "pointer-events-none [&_a]:pointer-events-auto";
   return (
-    <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 bg-linear-to-t from-black/90 via-black/70 via-65% to-transparent px-4 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div
+      className={`absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 bg-linear-to-t from-black/90 via-black/70 via-65% to-transparent px-4 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] ${taps}`}
+    >
       <div className="flex max-w-full items-center gap-3">
         <Avatar name={creator.name} url={creator.avatarUrl} size={40} />
         <div className="min-w-0">

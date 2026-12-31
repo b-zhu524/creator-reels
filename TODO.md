@@ -96,7 +96,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] F20 Instagram URLs work without `INSTAGRAM_ACCESS_TOKEN`: ask the oEmbed API without a token when none is set, and still send one if it is; update README and `.env` notes to match (A9) (from the live check in PROGRESS.md Decisions)
 - [x] T38 Fetch a new creator's videos right after they are added on `/creators`, without making the form wait for it, so that they don't stay out of the feed until the next sync (A2, A6) (from T21)
 - [x] T27b (split from T27) Player for pasted TikTok videos that plays only while visible, with TikTok's Embed Player (see PROGRESS.md Decisions) (A9, A13, A14)
-- [ ] T27c (split from T27b) Show pasted Instagram videos with Instagram's own embed, loaded only while the item is on screen, because the page can't play or pause it; swipes, arrow keys and Tab must still work, and a tap must not show the play icon if the card has no player to control (A9, A12, A13, A23)
+- [x] T27c (split from T27b) Show pasted Instagram videos with Instagram's own embed, loaded only while the item is on screen, because the page can't play or pause it; swipes, arrow keys and Tab must still work, and a tap must not show the play icon if the card has no player to control (A9, A12, A13, A23)
 - [ ] T39 Accept the short links that TikTok's "Share" button copies (`vm.tiktok.com/...`, `tiktok.com/t/...`), if TikTok's oEmbed API answers them; check its docs first (A9) (from T13)
 
 ## Human tasks (not for the loop)

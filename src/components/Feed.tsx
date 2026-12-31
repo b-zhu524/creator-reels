@@ -13,6 +13,7 @@ import { useWatched } from "@/components/useWatched";
 import { VideoCard } from "@/components/VideoCard";
 import { itemKey, sharesPlayer } from "@/lib/feed-item";
 import type { FeedFilter, FeedResponse } from "@/lib/feed-query";
+import { hasPlayer } from "@/lib/original";
 
 type FeedProps = {
   /** The first items without any filter. */
@@ -70,10 +71,14 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
   /** The same index, for the observer. */
   const lastIndex = useRef(0);
   const togglePause = useCallback(
-    // The screen after the last item has nothing to pause. An item that loads there later has to play.
+    // An Instagram video can't be paused, nor can the screen after the last item, where an item that loads
+    // later has to play.
     () =>
-      setCurrent(({ index, isPaused }) => ({ index, isPaused: index < items.length && !isPaused })),
-    [items.length],
+      setCurrent(({ index, isPaused }) => {
+        const item = items[index];
+        return { index, isPaused: item !== undefined && hasPlayer(item) && !isPaused };
+      }),
+    [items],
   );
   /** Shows the play icon, so that the next tap starts the video. */
   const pause = useCallback(() => setCurrent(({ index }) => ({ index, isPaused: true })), []);

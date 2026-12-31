@@ -284,6 +284,13 @@
   Paste a public video on `/creators`, open the feed, and check that it starts by itself without sound, that a tap pauses it,
   that "Unmute" gives sound, and that it starts again at its end. Default: the code follows the protocol under Decisions.
   Web access is still denied to the loop, which T27c and T39 would need too.
+- **T27c, run-93: please try one real Instagram video** (nothing is blocked) The embed was only tried with a fake `embed.js` and
+  a fake post, as web access was denied again. Paste a public reel on `/creators`, open the feed on a phone, and check that the
+  post appears below the creator chips, that one tap plays it, and that a swipe over it moves on and stops its sound.
+  1. The card's overlay covers the lower part of the post, as it does with YouTube's player. Does Meta allow that? I couldn't
+     read its rules. Default: leave it. Alternative: a smaller overlay on Instagram cards, or none.
+  2. Tab skips the post, so with the keyboard alone it can only be watched through "Watch on Instagram". Inside the post, the
+     arrow keys wouldn't reach the feed. Default: leave it.
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -2016,6 +2023,30 @@ and back without a reload, no player while the item is far away, an error, a pag
 In a full acceptance run 80 specs pass, and the one for A23 is still red (see Questions for human).
 Not checked: the real TikTok player, a real phone, and browsers other than Chromium.
 
+### T27c (run-93)
+Goal: a pasted Instagram video is shown in Instagram's own embed, only while it is on screen; swipes, arrow keys and Tab still
+move through the feed, and a tap or Space never shows the play icon on its card (A9, A12, A13, A23)
+Files: src/lib/instagram-embed.ts (new), src/components/{InstagramEmbed (new),VideoCard,Feed}.tsx, src/lib/original.ts, README.md,
+tests/unit/{instagram-embed (new),original}.test.ts
+Tests first: one script for all embeds, a new try after a failure, a script that brings nothing; which items have a player, and
+which an Instagram URL
+Risk: the iframe swallows keys once it is tapped; the overlay covers the embed's play button; sound that goes on off screen
+Choices:
+- The embed is made by Instagram's `embed.js`, the way noted under Decisions. The script is loaded when the first Instagram card
+  is on screen, and runs in the app's own page.
+- Taking the embed off the page is the only way to stop it. That also happens in the background, so after coming back the
+  video starts from its beginning, with a tap.
+- A tap on the post moves the focus into its iframe, so the page takes it back at once. Taps on the overlay go through to the
+  post, apart from those on the link.
+- `useFeedSteps.ts` wasn't in the plan. A throwaway spec showed that a notch of the wheel over the post moved nothing, and a longer
+  turn two items, since the page gets no wheel events there. It now makes one step of the scrolling that the browser starts.
+  This is only for a mouse as the main pointer, so not for one connected to a phone.
+- The plan names 8 files, 9 with that one, more than the usual 5, but the changes are small and don't work without each other.
+Checked: `check.sh`, and throwaway specs (not committed) with a fake post: tap and click play it, no play icon after a tap or
+Space, arrow keys after a tap, Tab, swipes, notches of the wheel, a trackpad, no embed off screen or in the background, and a
+script that brings nothing. In a full acceptance run 80 specs pass, and the one for A23 is still red (see Questions for human).
+Not checked: the real embed, a real phone, a screen reader, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2298,3 +2329,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-90 | F20 | PASS | - | 1 | - | Instagram is asked without a token when `INSTAGRAM_ACCESS_TOKEN` isn't set, and with it when it is; only unit tests on a stubbed `fetch` covered this, not the real API; 80 specs pass, and the red one for A23 is known |
 | run-91 | T38 | PASS | - | 1 | - | a creator added on `/creators` gets their videos and clips right away, while the form and the other controls stay usable; unit tests cover the sync of one creator, but only a throwaway spec covered the page, on fixtures in Chromium; 80 specs pass, and the red one for A23 is known |
 | run-92 | T27b | PASS | - | 1 | - | T27b split; a pasted TikTok video plays in its card, muted and only while visible, with tap, Space and the sound button; only unit tests and a throwaway spec with a fake TikTok page covered this, in Chromium, never the real player; 80 specs pass, and the red one for A23 is known; Instagram is T27c |
+| run-93 | T27c | PASS | - | 1 | - | a pasted Instagram video shows in Instagram's own embed while it is on screen, and a tap plays it; swipes, the wheel, arrow keys and Tab still move through the feed; only unit tests and throwaway specs with a fake post covered this, in Chromium, never the real embed; 80 specs pass, and the red one for A23 is known |

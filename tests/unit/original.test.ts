@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { FeedItem } from "@/lib/feed-item";
-import { originalLink, posterUrl, tiktokPostId } from "@/lib/original";
+import { hasPlayer, instagramUrl, originalLink, posterUrl, tiktokPostId } from "@/lib/original";
 
 const common = {
   videoId: "abc123DEF_-",
@@ -63,6 +63,19 @@ test("only a pasted TikTok video has a TikTok ID", () => {
   expect(tiktokPostId(embed("tiktok"))).toBe("123");
   expect(tiktokPostId(embed("instagram"))).toBeNull();
   expect(tiktokPostId(short)).toBeNull();
+});
+
+test("only a pasted Instagram video that was saved with its URL has an Instagram URL", () => {
+  const originalUrl = "https://www.instagram.com/reel/123/";
+  expect(instagramUrl(embed("instagram", { originalUrl }))).toBe(originalUrl);
+  expect(instagramUrl(embed("instagram"))).toBeNull();
+  expect(instagramUrl(embed("tiktok", { originalUrl }))).toBeNull();
+  expect(instagramUrl(short)).toBeNull();
+});
+
+test("every item but a pasted Instagram video has a player that the page controls", () => {
+  expect([short, clipFrom(5), embed("tiktok")].map(hasPlayer)).toEqual([true, true, true]);
+  expect(hasPlayer(embed("instagram", { originalUrl: "https://www.instagram.com/reel/123/" }))).toBe(false);
 });
 
 describe("posterUrl", () => {
