@@ -19,7 +19,7 @@ function problemText(problem: PlayerProblem, item: FeedItem): string {
   if (problem === "video") return "This video can’t be played here.";
   if (!hasPlayer(item)) return "Couldn’t load the video from Instagram.";
   const platform = tiktokPostId(item) === null ? "YouTube" : "TikTok";
-  return `Couldn’t load ${platform}’s player. Tap or press Space to try again.`;
+  return `Couldn’t load the video from ${platform}. Tap or press Space to try again.`;
 }
 
 type Props = {

@@ -68,6 +68,21 @@ test("reports when it is ready, plays or fails", () => {
   expect(events.onError).toHaveBeenCalledTimes(1);
 });
 
+test.each([
+  [{ errorCode: 1001 }, false],
+  [{ errorCode: 1999 }, false],
+  [{ errorCode: 2000 }, true],
+  [{ errorCode: 2009, errorType: "rate_limited" }, true],
+  [{ errorCode: 2999 }, true],
+  [{ errorCode: 3000 }, false],
+  [{}, false],
+  [undefined, false],
+])("tells whether the error %j is temporary", (value, isTemporary) => {
+  open();
+  receive(message("onPlayerError", value));
+  expect(events.onError).toHaveBeenCalledExactlyOnceWith(isTemporary);
+});
+
 test("ignores messages from elsewhere and those that aren't the player's", () => {
   open();
   receive(message("onPlayerReady"), { origin: "https://fixture.invalid" });

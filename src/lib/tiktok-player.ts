@@ -17,9 +17,15 @@ export type TikTokPlayer = {
 export type TikTokEvents = {
   onReady: () => void;
   onPlaying: () => void;
-  /** The video can't be played, for example because it was deleted. */
-  onError: () => void;
+  /** The video can't be played: for now, for example after too many requests, or for good, if it was deleted. */
+  onError: (isTemporary: boolean) => void;
 };
+
+/** Whether a new try can help. `value` is that of an `onPlayerError` message. */
+function isTemporaryError(value?: { errorCode?: number }): boolean {
+  const code = value?.errorCode ?? 0;
+  return code >= 2000 && code < 3000;
+}
 
 /** The player's page, with nothing on it but the video, which starts again at its end. */
 export function playerUrl(postId: string): string {
@@ -38,7 +44,7 @@ export function openTikTokPlayer(parent: HTMLElement, postId: string, events: Ti
     if (origin !== ORIGIN || source !== iframe.contentWindow || !data?.["x-tiktok-player"]) return;
     if (data.type === "onPlayerReady") events.onReady();
     if (data.type === "onStateChange" && data.value === PLAYING) events.onPlaying();
-    if (data.type === "onPlayerError") events.onError();
+    if (data.type === "onPlayerError") events.onError(isTemporaryError(data.value));
   };
   // Before the iframe loads, so that no message is missed.
   window.addEventListener("message", onMessage);

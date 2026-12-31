@@ -2095,6 +2095,27 @@ Checked: `check.sh`, with unit tests on a stubbed `fetch`, shaped after the answ
 run 83 of 84 specs pass, and the one for A23 is still red (see Questions for human).
 Not checked: the real API, as a request to it was denied. So the question from T39 about real short links is still open.
 
+### F22 (run-96)
+Goal: after a temporary TikTok error (codes 2000-2999), the card says that the video couldn't be loaded, and a tap or Space loads
+it again (A9, A15)
+Files: src/lib/tiktok-player.ts, src/components/{TikTokPlayer,VideoCard}.tsx, tests/unit/tiktok-player.test.ts
+Tests first: codes at both ends of 2000-2999 are temporary, others and a missing code are not; a throwaway spec with a fake
+TikTok page for the message, the tap and Space
+Risk: a ready message after the error must not clear it; a neighbour's error must not pause the item on screen
+Choices:
+- A temporary error pauses the item, like a player that didn't get ready, so the play icon shows and one tap or Space loads the
+  player again. Nothing is retried by itself while the item stays on screen, which would only add to the requests.
+- The range 2000-2999 is the one that the task names. Any other code, or none, still counts as final.
+- A ready message after an error used to clear the message on the card, also for a video that is gone. It is ignored now.
+- The message now says "Couldn't load the video from TikTok", not "TikTok's player", since the player itself does load here. The
+  same text is used for YouTube, so it changed there too.
+Checked: `check.sh`. The new unit tests failed before the fix, and so did four of five tests in a throwaway spec (not committed)
+with a fake TikTok page; all pass after it. It covered an error before the ready message, at the start and midway, each with a
+tap that fails again and Space that works; an error next to the item on screen; and a video that is gone. The message is
+readable at 390x844. In a full acceptance run 80 of 81 specs pass, and the one for A23 is still red (see Questions for human).
+Not checked: the real player, so neither its order of messages nor whether a new try helps once TikTok limits requests; a real
+phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2380,3 +2401,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-93 | T27c | PASS | - | 1 | - | a pasted Instagram video shows in Instagram's own embed while it is on screen, and a tap plays it; swipes, the wheel, arrow keys and Tab still move through the feed; only unit tests and throwaway specs with a fake post covered this, in Chromium, never the real embed; 80 specs pass, and the red one for A23 is known |
 | run-94 | T39 | PASS | - | 1 | - | a TikTok short link is looked up through oEmbed, and added if the answer names its video; otherwise the error asks for the full URL; only unit tests on a stubbed fetch covered this, and web access was denied, so it is unknown if TikTok answers short links at all; 83 of 84 specs pass, and the red one for A23 is known |
 | run-95 | F21 | PASS | - | 1 | - | a TikTok short link also works if the answer has only the post's ID or its player, and is saved with a URL without the user name; only unit tests on a stubbed fetch covered this, never a real short link; 83 of 84 specs pass, and the red one for A23 is known |
+| run-96 | F22 | PASS | - | 1 | - | after a temporary TikTok error, the card says that the video couldn't be loaded, and a tap or Space loads it again; only unit tests and a throwaway spec with a fake TikTok page covered this, in Chromium, never the real player; 80 of 81 specs pass, and the red one for A23 is known |

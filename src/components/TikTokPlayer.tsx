@@ -28,8 +28,13 @@ export function TikTokPlayer({ postId, isPlaying, onBlocked, onProblem }: Props)
   const [state, setState] = useState<"waiting" | "started" | "failed">("waiting");
   /** Goes up to load the player again. */
   const [attempt, setAttempt] = useState(0);
-  /** Whether the player didn't get ready in time. The next time the video should play, it is loaded again. */
+  /**
+   * Whether the player didn't get ready in time, or had a temporary error. The next time the video should play,
+   * it is loaded again.
+   */
   const hasGivenUp = useRef(false);
+  /** The same as `isPlaying`, for the player's events. */
+  const shouldPlay = useRef(false);
   const hasSound = useContext(SoundContext);
 
   // Before the effect that plays the video, because browsers only let it start by itself without sound.
@@ -39,6 +44,7 @@ export function TikTokPlayer({ postId, isPlaying, onBlocked, onProblem }: Props)
   }, [player, hasSound]);
 
   useEffect(() => {
+    shouldPlay.current = isPlaying;
     if (!player || !isPlaying) return;
     player.play();
     return () => player.pause();
@@ -65,20 +71,34 @@ export function TikTokPlayer({ postId, isPlaying, onBlocked, onProblem }: Props)
   // Not rendered by React, because an iframe in the server's HTML could be ready before anyone listens.
   useEffect(() => {
     if (!frame.current) return;
+    let hasFailed = false;
     const opened = openTikTokPlayer(frame.current, postId, {
       onReady: () => {
+        // The player can also get ready after an error. That doesn't mean that the video can be played.
+        if (hasFailed) return;
         hasGivenUp.current = false;
         setPlayer(opened);
         onProblem(null);
       },
       onPlaying: () => {
+        hasGivenUp.current = false;
         setState("started");
         onProblem(null);
       },
-      // Hides TikTok's own error screen, which the card's overlay would partly cover.
-      onError: () => {
-        setState("failed");
-        onProblem("video");
+      // Both states hide TikTok's own error screen, which the card's overlay would partly cover.
+      onError: (isTemporary) => {
+        hasFailed = true;
+        if (!isTemporary) {
+          setState("failed");
+          onProblem("video");
+          return;
+        }
+        hasGivenUp.current = true;
+        setState("waiting");
+        // A card next to the one on screen stays quiet, and tries again when its turn comes.
+        if (!shouldPlay.current) return;
+        onProblem("player");
+        onBlocked();
       },
     });
     return () => {
@@ -86,7 +106,7 @@ export function TikTokPlayer({ postId, isPlaying, onBlocked, onProblem }: Props)
       setPlayer(null);
       setState("waiting");
     };
-  }, [postId, attempt, onProblem]);
+  }, [postId, attempt, onBlocked, onProblem]);
 
   return <PlayerFrame ref={frame} hasStarted={state === "started"} />;
 }
