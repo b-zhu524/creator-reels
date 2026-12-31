@@ -812,6 +812,29 @@ that an earlier sync with a key has saved.
 Note for T21: without a key, `readFeed` can also check a new creator. Its messages can be shown in the
 form too, except network failures.
 
+### T14 (run-26)
+Goal: `pnpm sync` and `POST /api/sync` fetch every creator's videos and upsert them; one creator's failure
+is recorded and doesn't stop the others; long videos are queued (A6, A7, A8, A10)
+Files: src/lib/sync.ts, scripts/sync.ts, src/app/api/sync/route.ts, package.json, tests/unit/sync.test.ts
+Tests first: syncing twice; "watched" and `done` survive; limited mode after full mode and the reverse; a
+channel that fails to resolve and one that fails to list; recovery; the same channel listed twice
+Risk: a limited-mode sync knows less than an earlier one with a key, and must not erase what that one saved
+Size: about 270 lines, over the limit. More than half of it is tests, so not split.
+Choices:
+- A creator that was resolved before is looked up by channel ID, not by handle. That survives a changed
+  handle, and lets limited mode sync creators whose handle was resolved while there was a key.
+- A sync with a key fills in the length of a video that limited mode saved without one, and queues it if it
+  is long. A video that is already `done` or `failed` keeps that status.
+- Two entries for the same channel: the second one gets an error that names the first. It isn't removed.
+- `lastSyncAt` is the time of the last try, also if it failed.
+- `pnpm sync` exits with 0 when only some or all creators failed, as CONTRACT.md asks, and prints the errors.
+- `pnpm sync` reads `.env.local` through a Node flag that needs Node 22.9, so `engines` now says so. Variables
+  that are already set win, even empty ones, as in Next.
+Checked: A6, A7, the database half of A8 and the database half of A10 pass. The other three specs (two for A8,
+one for A10) need `/creators`: T21, T22 and T22b.
+Note for T19: `syncCreators` only queues. Condense after its loop, so that videos queued earlier are included.
+`scripts/sync.ts` ignores its arguments so far, so `--force` does nothing yet.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -842,3 +865,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-23 | T10 | PASS | - | 1 | - | `parseIsoDuration` and `classifyVideo` with unit tests; no acceptance spec run, since A7 needs sync (T14) |
 | run-24 | T11 | PASS | - | 1 | - | resolves channels and lists their latest 50 videos, tested on fixtures and a stubbed `fetch`, not the real API; no acceptance spec run, since they need sync (T14) and `/creators` (T21) |
 | run-25 | T12 | PASS | - | 1 | - | `readFeed` gives a channel and its latest 15 videos without an API key, tested on fixtures and a stubbed `fetch`, not the real feed; no acceptance spec run, since A8 needs sync (T14) and the badge (T22b) |
+| run-26 | T14 | PASS | - | 1 | - | `pnpm sync` and `POST /api/sync` upsert every creator's videos and record failures per creator; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b) |

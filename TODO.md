@@ -24,7 +24,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T10 `parseIsoDuration`, `classifyVideo` pure helpers + unit tests
 - [x] T11 `sources/youtube.ts`: resolve handle/URL/ID → channel; list uploads; fetch duration + description; fixture mode
 - [x] T12 `sources/rss.ts` fallback when no API key
-- [ ] T14 `scripts/sync.ts` + `POST /api/sync`: idempotent upsert, per-creator error isolation, queue long videos (A6, A7, A8, A10)
+- [x] T14 `scripts/sync.ts` + `POST /api/sync`: idempotent upsert, per-creator error isolation, queue long videos (A6, A7, A8, A10)
 
 ## Phase 3: Condenser (follow CLIPPING.md exactly)
 - [ ] T15 `condense/types.ts` (Segment, Reel, ClipStrategy, VideoSignals, TranscriptProvider no-op) exactly as CLIPPING.md §1

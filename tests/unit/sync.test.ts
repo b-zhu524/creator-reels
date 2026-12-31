@@ -1,0 +1,149 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { type Db, openDatabase } from "@/lib/db";
+import { creators, videos } from "@/lib/db/schema";
+import { syncCreators } from "@/lib/sync";
+
+const VERITASIUM = "UCaaaaaaaaaaaaaaaaaaaa01";
+const UNKNOWN = "@this-channel-does-not-exist-404";
+
+let dir: string;
+let db: Db;
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "creator-reels-sync-"));
+  db = openDatabase(join(dir, "app.db"));
+  vi.stubEnv("YOUTUBE_API_KEY", "test-key");
+});
+
+afterEach(() => {
+  db.$client.close();
+  rmSync(dir, { recursive: true, force: true });
+  vi.unstubAllEnvs();
+});
+
+function addCreators(...sources: string[]) {
+  for (const source of sources) db.insert(creators).values({ source, name: source }).run();
+}
+
+const creatorRows = () => db.select().from(creators).orderBy(creators.id).all();
+const videoRows = () => db.select().from(videos).orderBy(videos.id).all();
+const videoRow = (id: string) => db.select().from(videos).where(eq(videos.id, id)).get();
+
+describe("with an API key", () => {
+  test("saves the channel and its videos, and queues the long ones", async () => {
+    addCreators("@veritasium");
+    const before = Date.now();
+    expect(await syncCreators(db)).toEqual({ synced: 1, failed: [] });
+
+    const [creator] = creatorRows();
+    expect(creator).toMatchObject({
+      source: "@veritasium",
+      channelId: VERITASIUM,
+      name: "Veritasium",
+      avatarUrl: "https://fixture.invalid/avatars/veritasium-240.jpg",
+      lastError: null,
+    });
+    expect(creator?.lastSyncAt).toBeGreaterThanOrEqual(before);
+    expect(videoRows()).toMatchObject([
+      { id: "vid00000001", creatorId: creator?.id, durationSec: 98, kind: "short", condenseStatus: null },
+      { id: "vid00000004", creatorId: creator?.id, durationSec: 1122, kind: "long", condenseStatus: "queued" },
+    ]);
+  });
+
+  test("syncing again refreshes the text but keeps the state of a video", async () => {
+    addCreators("@veritasium");
+    await syncCreators(db);
+    const original = videoRow("vid00000004");
+    db.update(videos).set({ title: "Old title", watched: true, condenseStatus: "done" }).run();
+
+    await syncCreators(db);
+    expect(videoRows()).toHaveLength(2);
+    expect(videoRow("vid00000004")).toEqual({ ...original, watched: true, condenseStatus: "done" });
+  });
+
+  test("a video saved in limited mode gets its length, and is queued if it is long", async () => {
+    addCreators("@veritasium");
+    await syncCreators(db);
+    const complete = videoRows();
+    db.update(videos).set({ durationSec: null, kind: "short", condenseStatus: null }).run();
+
+    await syncCreators(db);
+    expect(videoRows()).toEqual(complete);
+  });
+
+  test("a creator who changes their handle is still found", async () => {
+    addCreators("@veritasium");
+    await syncCreators(db);
+    db.update(creators).set({ source: UNKNOWN }).run();
+    expect(await syncCreators(db)).toEqual({ synced: 1, failed: [] });
+  });
+});
+
+describe("without an API key", () => {
+  beforeEach(() => {
+    vi.stubEnv("YOUTUBE_API_KEY", "");
+  });
+
+  test("saves the videos in the feed to be played whole", async () => {
+    addCreators(VERITASIUM);
+    await syncCreators(db);
+    expect(creatorRows()).toMatchObject([{ name: "Veritasium", channelId: VERITASIUM, avatarUrl: null }]);
+    expect(videoRows()).toHaveLength(15);
+    for (const video of videoRows()) {
+      expect(video).toMatchObject({ durationSec: null, kind: "short", condenseStatus: null });
+    }
+  });
+
+  test("keeps what only a sync with a key can know", async () => {
+    addCreators("@veritasium");
+    const known = { durationSec: 500, kind: "long", condenseStatus: "done" } as const;
+    // The handle can't be looked up here, but the ID from an earlier sync can.
+    db.update(creators).set({ channelId: VERITASIUM, avatarUrl: "https://example.com/a.jpg" }).run();
+    await syncCreators(db);
+    const original = videoRows();
+    db.update(videos).set({ ...known, title: "Old title" }).run();
+
+    await syncCreators(db);
+    expect(videoRows()).toEqual(original.map((video) => ({ ...video, ...known })));
+    expect(creatorRows()).toMatchObject([{ avatarUrl: "https://example.com/a.jpg", lastError: null }]);
+  });
+});
+
+describe("failures", () => {
+  test("are recorded per creator and don't stop the others", async () => {
+    addCreators("@failingchannel", "@Vsauce", UNKNOWN, "@veritasium");
+    const result = await syncCreators(db);
+
+    expect(result.synced).toBe(2);
+    expect(result.failed.map(({ name }) => name)).toEqual(["Fixture Failing Channel", UNKNOWN]);
+    const [failing, vsauce, unknown, veritasium] = creatorRows();
+    // Its channel was found, and only listing its videos failed.
+    expect(failing).toMatchObject({ name: "Fixture Failing Channel", lastError: result.failed[0]?.error });
+    expect(unknown).toMatchObject({ name: UNKNOWN, channelId: null, lastError: result.failed[1]?.error });
+    expect(unknown?.lastError).toContain(UNKNOWN);
+    expect(unknown?.lastSyncAt).not.toBeNull();
+    expect([vsauce?.lastError, veritasium?.lastError]).toEqual([null, null]);
+    expect(new Set(videoRows().map((video) => video.creatorId))).toEqual(
+      new Set([vsauce?.id, veritasium?.id]),
+    );
+  });
+
+  test("are cleared by the next sync that works", async () => {
+    addCreators("@veritasium");
+    db.update(creators).set({ lastError: "It broke" }).run();
+    await syncCreators(db);
+    expect(creatorRows()).toMatchObject([{ lastError: null }]);
+  });
+
+  test("a channel that is in the list twice is an error on the second entry", async () => {
+    addCreators("@veritasium", VERITASIUM);
+    const { synced, failed } = await syncCreators(db);
+    expect(synced).toBe(1);
+    expect(failed).toEqual([{ name: VERITASIUM, error: expect.stringMatching(/already.*Veritasium/) }]);
+    expect(videoRows()).toHaveLength(2);
+  });
+});
