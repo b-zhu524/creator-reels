@@ -19,7 +19,8 @@
 
 ## Phase 2: Data + sources
 _(From here on, use the env variables, control names and columns in `tests/acceptance/CONTRACT.md`.)_
-- [ ] T9 Drizzle schema: creators(..., muted, feedMix, lastSyncAt, lastError), videos(..., durationSec, description, kind short|long|embed, condenseStatus queued|done|failed, watched), clips(id, videoId, title, hook, segmentsJson, strategy, strategyVersion, confidence, watched), clip_events(clipId, strategy, strategyVersion, event, valueSec, at); migrations; seed from `creators.yaml`
+- [x] T9a (split from T9) Drizzle schema: creators(..., muted, feedMix, lastSyncAt, lastError), videos(..., durationSec, description, kind short|long|embed, condenseStatus queued|done|failed, watched), clips(id, videoId, title, hook, segmentsJson, strategy, strategyVersion, confidence, watched), clip_events(clipId, strategy, strategyVersion, event, valueSec, clipSec, at); migrations; open the database at `DATABASE_PATH` and migrate it on first use
+- [ ] T9b (split from T9) Seed creators from `CREATORS_FILE` (default `creators.yaml`) the first time a database is used, and never again for that database
 - [ ] T10 `parseIsoDuration`, `classifyVideo` pure helpers + unit tests
 - [ ] T11 `sources/youtube.ts`: resolve handle/URL/ID → channel; list uploads; fetch duration + description; fixture mode
 - [ ] T12 `sources/rss.ts` fallback when no API key

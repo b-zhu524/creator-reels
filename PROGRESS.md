@@ -257,6 +257,8 @@ _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
 ## Dependency notes
 _(one line per new runtime dependency + why)_
 - `next`, `react`, `react-dom` (T1): the app framework named in the AGENTS.md stack.
+- `drizzle-orm`, `better-sqlite3` (T9a): the ORM named in the AGENTS.md stack, and the SQLite driver it
+  needs, because its stable version has no adapter for Node's built-in `node:sqlite`.
 
 ## Plans
 _(one block per run, see program.md step 3)_
@@ -707,6 +709,31 @@ Note for T26 and T27: `inert` on the items off screen and around each player mee
 Note for T30: the key handler belongs on `window`. It must leave Space and Enter alone when a control
 has the focus, but still act on the arrow keys.
 
+### T9a (run-21)
+Goal: the database schema, its first migration, and opening the database at `DATABASE_PATH`. T9 was
+split because seeding (now T9b) needs a YAML parser and its own tests, which goes over the size limit.
+Files: src/lib/db/{schema.ts,index.ts,migrations/}, drizzle.config.ts, tests/unit/db.test.ts,
+package.json, pnpm-workspace.yaml
+Tests first: creates the file and its folder; reopening keeps the data; defaults; events outlive
+clips; removing a creator removes their videos and clips; several processes open a new database at once
+Risk: `pnpm sync` and the server may both migrate a new database at the same moment
+Size: about 270 lines with tests, over the limit even after the split, because the schema and its
+tests make little sense apart. The generated migration comes on top.
+Choices:
+- Preparing a database is retried for up to half a second. The multi-process test showed that both the
+  switch to WAL and Drizzle's migrator can fail when several processes start on a new database.
+- WAL, because the specs read the database without waiting for locks.
+- `clips.id` and `clip_events.id` are numbers that are never reused, so old events can't end up on a
+  new clip.
+Also checked: a production server with a temporary route (not committed) created a new database, and
+saw a row that another connection added. No acceptance spec can pass on the schema alone.
+Note for T9b: an empty `creators` table doesn't mean a new database, because the user may have removed
+everyone. `PRAGMA user_version` is free to mark a seeded one. Two processes may seed at once, so check
+and seed in one `immediate` transaction. `openDatabase` doesn't seed, so tests can start empty.
+Note for T13 and T23: `videos` has no column yet for a pasted video's original URL or its thumbnail.
+Note for T14: `src/lib/db/index.ts` has no local imports, so Node can run it without a build step.
+Note for T15: give `clips.segmentsJson` its type with `.$type<Segment[]>()`. That needs no migration.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -732,3 +759,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-18 | T7a | PASS | - | 1 | - | T7 split; A11–A15 specs written and A9 now checks its link, 14 red as expected until the features exist; checked against a throwaway stub app and 37 deliberate bugs |
 | run-19 | T7b | PASS | - | 1 | - | A16–A20 specs written, 16 red as expected until the features exist; checked against a throwaway stub app and 36 deliberate bugs |
 | run-20 | T7c | PASS | - | 1 | - | A21–A23 specs written, 6 red as expected until the features exist; every spec now fails on console errors; checked against a throwaway stub app and 41 deliberate bugs |
+| run-21 | T9a | PASS | env-tooling | 2 | - | T9 split; schema, first migration and opening the database; the first check.sh failed only on types Next had generated for a temporary route, and a rebuild cleared them |
