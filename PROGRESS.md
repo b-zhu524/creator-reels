@@ -262,6 +262,10 @@
   arrived too late, so by luck. Default: the app follows C10 and CONTRACT.md, and the spec is unchanged. Suggestion: in
   `tests/acceptance/a23-names-and-keyboard.spec.ts`, open `/stats` before the feed, or expect the table instead of the text.
   This has to be fixed before `check.sh --lock` (H0), because `check.sh` runs every acceptance spec from then on.
+- **REVIEW final, run-77: how long may the app keep data from YouTube?** (nothing is blocked) As far as I remember, YouTube's
+  API developer policies want stored data refreshed or deleted after 30 days. I didn't open the page in this run, so please
+  check it. A sync refreshes only each creator's latest 50 videos, and older ones stay as they were saved. Default: leave it.
+  Alternative: a sync also looks up older saved videos, 50 per request, which would find deleted ones among them too (F14).
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -1686,6 +1690,12 @@ Not checked: the steps for the API key and the daily quota, because Google's pag
 from memory, and the README links to the guide and names no quota figure); the setup in a fresh clone, because cloning was denied;
 the cron lines; `pnpm build` and `pnpm start`; anything with the real YouTube.
 
+### REVIEW final (run-77)
+Goal: review the whole app against every SPEC ID as `program-review.md` says, and file tasks for the gaps
+Files: TODO.md, PROGRESS.md
+Checks: `check.sh`, `loop-stats.sh`, `pnpm screens`, every acceptance spec, and the frozen paths since T7c
+Risk: repeating what the two earlier reviews settled; reporting problems that only look real, so suspected bugs are tried first
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1787,6 +1797,63 @@ Open questions this settles (built and tested as the defaults say; you can still
 - T5b (run-14), item 2; T6b (run-16); T7a (run-18), items 1 to 3; T7b (run-19), items 1, 3 and 4; T7c (run-20), items 1 to 3.
 - T7b (run-19), item 2: "Hide watched" is not remembered after a reload.
 
+### REVIEW final (run-77)
+Scope: all of `src/` and `scripts/sync.ts` as they are now, against every SPEC ID, with most attention to what is new since
+REVIEW feed (F6–F11, T33a–T37).
+Checks: `check.sh` passes (623 unit tests). In a full acceptance run 78 specs pass and 3 are red, the same as in run-70: two
+for A9 (T13, T23), and one for A23, which contradicts C10 (see T34 under Questions for human). `pnpm screens` saves all three
+pages. The frozen paths are unchanged since T7c. Findings 1 and 3–6 were reproduced with a throwaway spec (not committed) on
+a production build with the fake player. Finding 2 was reproduced only for a blocked script.
+
+Findings, most severe first:
+1. **If YouTube's player script can't be loaded, the card is dead and gives no reason** (src/components/useYouTubePlayer.ts:101,
+   the empty error handler). An ad blocker or a short network failure is enough. The card keeps its still image, without a
+   message. Tapping or Space does nothing, also once the script can be reached again. Only moving to another item asks for it
+   again. F9 covered only errors that the player itself reports. → F12
+2. **Clips that never played count against their strategy** (src/components/useClipViewing.ts:30). A viewing starts when the
+   card is on screen, whether or not the video can play. With the script blocked, a clip left an `impression` and a `watch` of
+   0 seconds. From the code, a deleted or blocked video does the same, and a quick swipe adds `skip_fast`. `/stats` is there
+   to compare strategies, and this lowers the numbers for reasons that aren't the clip's fault. CONTRACT.md doesn't mention
+   this case. → F13
+3. **Videos deleted from YouTube stay in the feed for good** (src/lib/sync.ts:82). A sync only adds and updates. A saved Short
+   that YouTube no longer lists, newer than all those it does, was still the first item after another sync. The user gets a
+   card that can't be played until they remove the creator. Limited mode has the same problem, but its feed says less about
+   what is gone, so F14 leaves it out. No spec syncs again after copying Shorts, so F14 shouldn't break any. → F14
+4. **"You're all caught up" never looks again** (src/components/useFeedPages.ts:24). It says that new videos "show up here
+   after the next sync", but once the last page is loaded nothing is requested any more. Three new videos didn't appear after
+   leaving that screen and coming back. Only a reload helps, or using a filter, which starts the feed over. → F15
+5. **A clip's `hook` is never shown** (src/components/VideoCard.tsx:138). CLIPPING.md §1 calls it the "one-liner shown on the
+   card". It is saved and sent to the browser, but no component uses it. The heuristic sets none, so nothing is missing
+   today, but L2 is supposed to work without changes to the player or feed. → F16
+6. **There is no error page** (no `error.tsx` in src/app). With a missing `CREATORS_FILE`, `/` is a white screen with
+   "Application error: a server-side exception has occurred". From the code, the other pages and a database that can't be
+   opened give the same. F6 fixed the one case known then. → F17
+
+SPEC IDs without a new finding: A1–A5, A7, A8, A10–A12, A14, A16, A18–A22, C1–C6, C8 and C9 are met as far as the specs, the
+fake player and the code can show. A9 isn't built yet (T13, T23, T27b), and a new creator's videos wait for the next sync (T38).
+
+Rubric:
+- Spec fit: findings 2, 4 and 5.
+- Test honesty: ok. No special cases for fixtures or tests in `src`. The fake player always loads and never fails, which is why no
+  spec shows findings 1 and 2.
+- Design: ok. The browser's logic for events, playback and handing over a player is in small tested modules. Six functions are
+  over 50 lines: `CreatorCard` (90, mostly markup), `useYouTubePlayer` (77), `FeedItems` (76), and `VideoCard`,
+  `SegmentPlayer` and `useFeedSteps` (about 60 each). No task, but F12 should take something out of `useYouTubePlayer` rather
+  than add to it.
+- Robustness: findings 1, 3, 4 and 6. Two syncs at once is still open (REVIEW backend, finding 6), and still harmless with the
+  heuristic.
+- Security/ToS: ok in the code. Input to all routes is checked, the server's network calls are only in `src/lib/sources/`, and
+  no error includes the API key. The overlay (REVIEW feed) and how long data is kept are under Questions for human.
+- UI: ok at 390x844. Every control on the three pages is at least 44x44px, measured. On a completely white picture all texts
+  stay readable, only the white shape of the chosen filter chip can't be seen. `/stats` looks right empty and with one row.
+- Loop health: every task since run-22 passed at the first attempt, and `env-tooling` is still the only category. Run-71 to
+  run-76 have no log row because they stopped at once at the usage limit, so nothing failed there.
+
+Suspected but not a problem: with a screen height that isn't a whole number, the arrow keys still go to the right item (tried
+at 844.4px, 20 to 29 items down).
+Not checked: the real YouTube, a real phone, and browsers other than Chromium, as in every run so far. These are the
+biggest unknowns left. See the questions of REVIEW backend, REVIEW feed and F8 for what to try.
+
 ## Log
 | Run | Task | Result | Category | Attempts | Commit | Note |
 |-----|------|--------|----------|----------|--------|------|
@@ -1858,3 +1925,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-68 | T35 | PASS | - | 1 | - | the next image loads early, and neighbouring clips of one video share a player where the browser can move it without a reload; players were already lazy; all specs for A21, C6, C7 and C10 pass, tested only in Chromium with the fake player; the same 3 specs as before are red (A9, A23) |
 | run-69 | T36 | PASS | - | 1 | - | the app has an icon, whose absence logged a 404 in real browsers; the focus is no longer lost after "Add creator", "Remove" and "Try again", and a creator chip reached with Tab is fully visible; only throwaway specs covered this, in Chromium with the fake player; all specs for A22 and three of four for A23 pass, the other contradicts C10 (see Questions for human), and two for A9 are red (T13, T23) |
 | run-70 | T37 | PASS | - | 1 | - | README.md covers setup, the YouTube key, adding creators, cron and labelling the golden set, with a tested command that drafts its lines; the API key steps are from memory, and cron and a fresh clone were not tried |
+| run-77 | REVIEW final | PASS | - | 1 | - | 6 findings, filed as F12–F17; the worst is that a card stays dead without a message if YouTube's player script can't be loaded; 78 specs pass, and the 3 red ones are known: two for A9 (T13, T23) and one for A23 that contradicts C10; nothing has been tried with the real YouTube or a phone yet |
