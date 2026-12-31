@@ -1,8 +1,38 @@
+# Dependencies
 node_modules/
-.env.local
+.pnpm-store/
+
+# Secrets: every env file except a template
+.env
+.env.*
+!.env.example
+
+# Local database and sync log
 data/
+*.db
+*.db-shm
+*.db-wal
+
+# Loop logs, test output, screenshots
 logs/
+*.log
 artifacts/
+coverage/
+test-results/
+playwright-report/
+
+# Next.js and TypeScript build output
 .next/
+out/
 next-env.d.ts
 *.tsbuildinfo
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
