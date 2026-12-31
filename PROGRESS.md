@@ -862,6 +862,25 @@ Note for T18: the parser doesn't know the video's length, so a chapter can start
 those before giving chapters their ends.
 Note for T19: nothing builds a whole `VideoSignals` yet. Make one from a `videos` row and `parseChapters`.
 
+### T17 (run-29)
+Goal: `validateReels(reels, durationSec)`, which turns whatever a strategy returns into reels that meet C4
+Files: src/lib/condense/validate.ts, tests/unit/validate.test.ts
+Tests first: clamping; overlaps, including one segment that joins two others; the 5s, 20s and 90s limits at
+their edges; array order; junk input
+Risk: merging and trimming must not disturb the array order, which is the story order
+Size: about 240 lines, over the limit. More than two thirds of it is tests, so not split.
+Choices:
+- A merged segment takes the place, role and caption of the one that plays first. Segments that only touch
+  stay separate, because each may have its own caption.
+- Merging comes before dropping segments under 5s, so short overlapping pieces can add up to a long enough one.
+- A reel over 90s is cut where 90s of playing time is reached. If that leaves less than 5s of a segment,
+  that segment goes too.
+- A reel under 20s is dropped, not stretched (the default under Questions, run-12).
+- A malformed segment is dropped alone. A reel without a title, strategy or version is dropped whole. The
+  types of the optional fields (`hook`, `role`, `caption`, `confidence`) aren't checked.
+Note for T19: `validateReels` handles junk, but not a `generate` that throws or rejects. Catch that in the
+caller, and mark the video `failed` if no reels are left. It doesn't enforce `maxReels` either.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -895,3 +914,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-26 | T14 | PASS | - | 1 | - | `pnpm sync` and `POST /api/sync` upsert every creator's videos and record failures per creator; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b) |
 | run-27 | T15 | PASS | - | 1 | - | condenser contract from CLIPPING.md §1, a no-op `TranscriptProvider`, and `clips.segmentsJson` typed as `Segment[]` without a migration; both A6 specs still pass |
 | run-28 | T16 | PASS | - | 1 | - | `parseChapters` reads the chapter list in a description, tested on the condenser fixtures and made-up lines; no acceptance spec run, since C2 and C3 need the strategy (T18) and sync (T19) |
+| run-29 | T17 | PASS | - | 1 | - | `validateReels` turns any strategy output into reels that meet C4, tested on made-up reels and a throwaway run of 100,000 random ones; no acceptance spec run, since C4 needs the strategy (T18) and sync (T19) |
