@@ -63,6 +63,11 @@ function Overlay({ item, titleId }: { item: FeedItem; titleId: string }) {
           </time>
         </div>
       </div>
+      {item.kind === "clip" && (
+        <p className="max-w-full truncate rounded-md bg-white/15 px-2 py-1 text-xs font-medium">
+          Clip · from {item.videoTitle}
+        </p>
+      )}
       <h2 id={titleId} className="line-clamp-3 max-w-full text-lg leading-snug font-medium break-words">
         {item.kind === "clip" ? item.title : item.videoTitle}
       </h2>

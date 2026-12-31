@@ -1235,6 +1235,18 @@ extra there. The caption doesn't catch taps.
 Note for T33: `followClip` returns `seekTo` with index 0 exactly when a round ends, or when a lost jump to the first
 segment is repeated. Only the first case follows a position with `hasArrived`.
 
+### T29 (run-49)
+Goal: a clip's card says which video it was cut from, and "Watch full video" opens that video where the clip starts (C7)
+Files: src/components/VideoCard.tsx
+Tests first: none new. The link and its unit tests exist since T26, and the badge has no logic; the C7 specs cover both
+Risk: a long video title must not crowd the overlay or hide the clip's own title
+Choices:
+- The badge sits above the clip's title. A long video title is cut off after one line, so the clip's own title stands out.
+- It has square corners, unlike the links, because it can't be tapped.
+Checked: all specs for A3, A5, A11, A15, A21, C6, C7 and C9 pass, and two of three for A16. The other one stays red until
+T31: it expects 12 items and the feed stops at 10. After a last change to the badge's corners, only A15, C7 and C9 were
+run again. A throwaway spec (not committed) took screenshots with short and long titles on a pale background.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1333,3 +1345,4 @@ Open questions this settles:
 | run-45 | T26 | PASS | - | 1 | - | `/` shows the first 10 items as full-screen cards that snap, with creator, title, date and link; all specs for A3, A5 and A15 and one of two for A11 pass, the other needs the player (T27) |
 | run-47 | T27a | PASS | - | 1 | - | T27 split; the Short on screen plays by itself, muted and looping, in the YouTube player, tested only with the fake one; all specs for A3, A5, A11 and A15 pass; A13 stays red at its first ArrowDown until T30, but the same steps pass with swipes |
 | run-48 | T28 | PASS | - | 1 | - | clips play their segments in array order and loop, with captions and a progress bar in clip time, tested only with the fake player; all specs for C6 and A21 pass, and two of three for C7, the other needs the badge (T29) |
+| run-49 | T29 | PASS | - | 1 | - | clip cards have a "Clip · from <video title>" badge, and the link to the full video existed since T26; all specs for C7 and C9 pass, and two of three for A16, the other needs infinite scroll (T31) |
