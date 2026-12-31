@@ -790,6 +790,28 @@ uploads, which then shows as a failed sync.
 Note for T21: the messages from `resolveChannel` are written to be shown in the form, except network
 failures, which only say something like "fetch failed".
 
+### T12 (run-25)
+Goal: the RSS source for limited mode: a channel's name and latest 15 videos from its feed, without an
+API key (the source half of A8)
+Files: src/lib/sources/{rss,fixtures,youtube}.ts, tests/unit/rss.test.ts
+Tests first: both fixture feeds; the URL requested in live mode, against a stubbed `fetch`; escaped
+characters; an empty feed; a handle, an unknown channel, an error page
+Risk: the feed is XML, and Node has no XML parser
+Size: about 180 lines, a little over the limit. Half of it is tests.
+Choices:
+- The few tags needed are read with a small regular expression instead of a new XML dependency. They hold
+  only text in the fixtures. Anything missing or malformed is an error, not a silently skipped video.
+- One function, `readFeed`, gives both the channel and its videos, because both are in the same request.
+- A handle is an error that asks for a channel ID or an API key (the default under Questions, run-13).
+- `SourceVideo.durationSec` may now be null, so both sources give the same type.
+Not checked: the real feed, because tests may not use the network. Parsing was checked on the fixtures and
+on small made-up feeds.
+Note for T14: use `readFeed` if `YOUTUBE_API_KEY` is empty, otherwise `resolveChannel` and `listVideos`.
+A feed has no avatar or lengths, so a limited-mode sync shouldn't overwrite an avatar, length or kind
+that an earlier sync with a key has saved.
+Note for T21: without a key, `readFeed` can also check a new creator. Its messages can be shown in the
+form too, except network failures.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -819,3 +841,4 @@ _(written by REVIEW passes, see program-review.md)_
 | run-22 | T9b | PASS | - | 1 | - | `getDb` seeds a new database once from `CREATORS_FILE`; a bad file is an error and seeds nothing; A1 stays red until `/creators` exists (T21) |
 | run-23 | T10 | PASS | - | 1 | - | `parseIsoDuration` and `classifyVideo` with unit tests; no acceptance spec run, since A7 needs sync (T14) |
 | run-24 | T11 | PASS | - | 1 | - | resolves channels and lists their latest 50 videos, tested on fixtures and a stubbed `fetch`, not the real API; no acceptance spec run, since they need sync (T14) and `/creators` (T21) |
+| run-25 | T12 | PASS | - | 1 | - | `readFeed` gives a channel and its latest 15 videos without an API key, tested on fixtures and a stubbed `fetch`, not the real feed; no acceptance spec run, since A8 needs sync (T14) and the badge (T22b) |

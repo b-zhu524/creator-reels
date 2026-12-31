@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 type ChannelList = { items: { id: string }[] };
@@ -24,6 +24,12 @@ export function youtubeFixture(resource: string, params: Record<string, string>)
   }
 }
 
+/** Answers a request for a channel's RSS feed. Like YouTube, it gives a 404 if there is none. */
+export function rssFixture(channelId: string): Response {
+  const path = fixturePath(`rss/${channelId}.xml`);
+  return existsSync(path) ? new Response(readFileSync(path)) : new Response(null, { status: 404 });
+}
+
 function findChannel(channels: Record<string, ChannelList>, params: Record<string, string>): ChannelList {
   // YouTube ignores upper and lower case in handles.
   const handle = params.forHandle?.toLowerCase();
@@ -34,5 +40,9 @@ function findChannel(channels: Record<string, ChannelList>, params: Record<strin
 }
 
 function readJson<T>(file: string): T {
-  return JSON.parse(readFileSync(join(process.cwd(), "tests/fixtures", file), "utf8")) as T;
+  return JSON.parse(readFileSync(fixturePath(file), "utf8")) as T;
+}
+
+function fixturePath(file: string): string {
+  return join(process.cwd(), "tests/fixtures", file);
 }

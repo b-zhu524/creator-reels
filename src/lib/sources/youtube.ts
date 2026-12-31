@@ -19,7 +19,8 @@ export type SourceVideo = {
   id: string;
   title: string;
   description: string;
-  durationSec: number;
+  /** Null when unknown, as in limited mode. */
+  durationSec: number | null;
   kind: "short" | "long";
   /** Unix time in milliseconds. */
   publishedAt: number;

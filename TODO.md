@@ -23,7 +23,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T9b (split from T9) Seed creators from `CREATORS_FILE` (default `creators.yaml`) the first time a database is used, and never again for that database
 - [x] T10 `parseIsoDuration`, `classifyVideo` pure helpers + unit tests
 - [x] T11 `sources/youtube.ts`: resolve handle/URL/ID → channel; list uploads; fetch duration + description; fixture mode
-- [ ] T12 `sources/rss.ts` fallback when no API key
+- [x] T12 `sources/rss.ts` fallback when no API key
 - [ ] T14 `scripts/sync.ts` + `POST /api/sync`: idempotent upsert, per-creator error isolation, queue long videos (A6, A7, A8, A10)
 
 ## Phase 3: Condenser (follow CLIPPING.md exactly)
