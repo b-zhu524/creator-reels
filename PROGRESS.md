@@ -1944,6 +1944,22 @@ full acceptance run 80 specs pass, and the one for A23 is still red (see Questio
 Not checked: a real phone, and browsers other than Chromium.
 Tip: `pnpm exec playwright test --project=mobile --fully-parallel --workers=6` runs every acceptance spec in about 70 seconds.
 
+### F19 (run-89)
+Goal: a long title in the "Added ..." message of the add forms takes two lines at most (A9)
+Files: src/components/AddForm.tsx
+Tests first: none, because it is only styling. A throwaway spec with a very long title measures the message
+Risk: a cut that hides the message for short titles, or a title without spaces that widens the page
+Choices:
+- The message is cut by its height, like the titles in the list of added videos, not by a number of characters. So it fits any
+  screen width. The whole title is still in the page, so a screen reader probably reads all of it.
+- This also covers "Add creator", which shares the form.
+- The live check (see Decisions) found that the real APIs give no titles now, so this matters only if one does.
+Checked: `check.sh`, and a throwaway spec (not committed, written after the code) that put long titles into the server's answer,
+because the fixtures have short ones. A caption of about 2,200 characters and a title of 900 without spaces both take two lines at 390
+and 320px, and the page doesn't get wider. In a full acceptance run 80 specs pass, and the one for A23 is still red (see
+Questions for human).
+Not checked: a screen reader, a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2222,3 +2238,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-86 | T23b | PASS | - | 1 | - | each creator on `/creators` has a "TikTok or Instagram URL" box and an "Add video" button with inline errors, which share a component with the "Add creator" form; both specs for A9 pass, so only the one for A23 that contradicts C10 is still red; tested only on fixtures, in Chromium, never with the real APIs |
 | run-87 | REVIEW backlog | PASS | - | 1 | - | 4 findings, 2 filed as F18 and F19; the worst is that a video pasted under the wrong creator can't be removed or moved; 80 specs pass, and the red one for A23 is known; web access was denied, so the real TikTok and Instagram APIs are still unchecked |
 | run-88 | F18 | PASS | - | 1 | - | each card on `/creators` lists the creator's pasted videos under "Added videos", each with its URL and a "Remove" button; unit tests cover the saving, but only a throwaway spec covered the page, in Chromium; 80 specs pass, and the red one for A23 is known |
+| run-89 | F19 | PASS | - | 1 | - | the "Added ..." message of both add forms takes two lines at most, however long the title is; only a throwaway spec with long titles put into the answer covered this, in Chromium; 80 specs pass, and the red one for A23 is known |

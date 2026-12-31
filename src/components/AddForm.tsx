@@ -82,7 +82,8 @@ export function AddForm({ label, placeholder, button, failure, isMain = false, a
           {error}
         </p>
       )}
-      <p role="status" className="text-sm break-words text-green-400">
+      {/* A pasted video's title can be the post's whole caption. */}
+      <p role="status" className="line-clamp-2 text-sm break-words text-green-400">
         {added !== null && `Added ${added}`}
       </p>
     </form>
