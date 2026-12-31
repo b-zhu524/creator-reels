@@ -44,9 +44,9 @@ RSS feeds, which differ in four ways:
 
 ## Adding creators
 
-Open `/creators` and enter a handle (`@name`), a channel URL or a channel ID. Their videos show up after
-the next `pnpm sync`. On the same page you can mute or remove a creator, or choose Shorts only or clips
-only.
+Open `/creators` and enter a handle (`@name`), a channel URL or a channel ID. Their videos are
+fetched right away, which can take a few seconds. Until then the creator says "Not synced yet". On the
+same page you can mute or remove a creator, or choose Shorts only or clips only.
 
 To add a single TikTok or Instagram video, paste its full URL under a creator and press **Add video**. It
 goes into the feed as an image with a link to the original, because the app can't play these videos yet.
@@ -69,7 +69,7 @@ watched and all clip feedback.
 
 `pnpm sync` fetches new videos and makes clips from the long ones. Running it again is safe. If one
 creator fails, the others still sync, and the error is shown on `/creators`. `POST /api/sync` does the
-same on a running app.
+same on a running app, and `POST /api/sync?creator=<id>` fetches only that creator's videos.
 
 With an API key, a sync also removes saved videos that are gone from YouTube. It only notices this for
 videos as recent as the creator's latest 50.

@@ -15,8 +15,11 @@ export function listCreators(db: Db): Creator[] {
   return db.select().from(creators).orderBy(creators.id).all();
 }
 
+/** Like `AddResult`, with the new creator's ID, so that their videos can be fetched next. */
+export type AddCreatorResult = { added: string; id: number } | { error: string };
+
 /** Finds the channel behind a handle, channel URL or channel ID, and saves it as a creator. */
-export async function addCreator(db: Db, input: string): Promise<AddResult> {
+export async function addCreator(db: Db, input: string): Promise<AddCreatorResult> {
   const source = input.trim();
   let channel: Feed["channel"];
   try {
@@ -27,13 +30,14 @@ export async function addCreator(db: Db, input: string): Promise<AddResult> {
   const { id: channelId, name, avatarUrl } = channel;
   const duplicate = { error: `${name} is already in the list` };
   if (isListed(db, source, channelId)) return duplicate;
-  const { changes } = db
+  const saved = db
     .insert(creators)
     .values({ source, channelId, name, avatarUrl })
     // A sync in another process can have saved the same channel since the check.
     .onConflictDoNothing({ target: creators.channelId })
-    .run();
-  return changes > 0 ? { added: name } : duplicate;
+    .returning({ id: creators.id })
+    .get();
+  return saved ? { added: name, id: saved.id } : duplicate;
 }
 
 /** Their videos and clips go with them. */

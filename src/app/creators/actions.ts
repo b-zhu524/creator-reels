@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  type AddCreatorResult,
   type AddResult,
   addCreator,
   type FeedMix,
@@ -12,7 +13,7 @@ import {
 import { getDb } from "@/lib/db";
 import { addPastedVideo, removePastedVideo } from "@/lib/pasted-videos";
 
-export async function submitCreator(input: string): Promise<AddResult> {
+export async function submitCreator(input: string): Promise<AddCreatorResult> {
   const result = await addCreator(getDb(), input);
   if ("added" in result) revalidatePath("/creators");
   return result;

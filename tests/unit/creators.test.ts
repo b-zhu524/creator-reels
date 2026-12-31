@@ -49,7 +49,7 @@ test.each([
   `https://www.youtube.com/channel/${SMALL}`,
   SMALL,
 ])("adds the channel behind %j", async (input) => {
-  expect(await addCreator(db, input)).toEqual({ added: "Fixture Small Channel" });
+  expect(await addCreator(db, input)).toEqual({ added: "Fixture Small Channel", id: expect.any(Number) });
   expect(listCreators(db)).toMatchObject([
     {
       source: input.trim(),
@@ -91,7 +91,7 @@ describe("a creator who is already in the list isn't added again", () => {
 
   test("when two requests add them at the same moment", async () => {
     const results = await Promise.all([addCreator(db, "@smallchannel"), addCreator(db, SMALL)]);
-    expect(results).toContainEqual({ added: "Fixture Small Channel" });
+    expect(results).toContainEqual({ added: "Fixture Small Channel", id: expect.any(Number) });
     expect(results).toContainEqual({ error: "Fixture Small Channel is already in the list" });
     expect(names()).toEqual(["Fixture Small Channel"]);
   });
@@ -104,7 +104,7 @@ test("in limited mode a channel ID works, and a handle is an error that says wha
     error: "Can't look up @smallchannel without an API key. Use its channel ID, or set YOUTUBE_API_KEY",
   });
   expect(names()).toEqual([]);
-  expect(await addCreator(db, SMALL)).toEqual({ added: "Fixture Small Channel" });
+  expect(await addCreator(db, SMALL)).toEqual({ added: "Fixture Small Channel", id: expect.any(Number) });
   expect(listCreators(db)).toMatchObject([{ channelId: SMALL, avatarUrl: null }]);
 });
 
@@ -138,7 +138,26 @@ describe("changing a creator", () => {
   test("a removed creator can be added again", async () => {
     await syncCreators(db);
     removeCreator(db, idOf("@Vsauce"));
-    expect(await addCreator(db, "@Vsauce")).toEqual({ added: "Vsauce" });
+    expect(await addCreator(db, "@Vsauce")).toEqual({ added: "Vsauce", id: expect.any(Number) });
+  });
+
+  test("a new creator can be synced alone, with the ID that adding them returned", async () => {
+    const result = await addCreator(db, "@mitocw");
+    if (!("id" in result)) throw new Error(result.error);
+
+    const { creators: synced, clips: made } = await sync(db, { creatorId: result.id });
+    expect(synced).toEqual({ synced: 1, failed: [] });
+    expect(made.condensed).toBeGreaterThan(0);
+    const owners = db.select().from(videos).all().map(({ creatorId }) => creatorId);
+    expect(new Set(owners)).toEqual(new Set([result.id]));
+    expect(listCreators(db).map(({ lastSyncAt }) => lastSyncAt)).toEqual([null, null, expect.any(Number)]);
+  });
+
+  test("syncing a creator who is already gone does nothing", async () => {
+    const id = idOf("@Vsauce");
+    removeCreator(db, id);
+    expect((await sync(db, { creatorId: id })).creators).toEqual({ synced: 0, failed: [] });
+    expect(db.select().from(videos).all()).toEqual([]);
   });
 
   test("muting and unmuting changes only that creator", () => {

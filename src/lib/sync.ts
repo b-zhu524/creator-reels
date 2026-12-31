@@ -20,21 +20,27 @@ export type SyncResult = {
   failed: { name: string; error: string }[];
 };
 
-/** A whole sync: fetches every creator's latest videos, then makes clips from the queued ones. */
+export type SyncOptions = CondenseOptions & {
+  /** Fetches only this creator's videos. Default: every creator's. */
+  creatorId?: number;
+};
+
+/** A whole sync: fetches the creators' latest videos, then makes clips from the queued ones. */
 export async function sync(
   db: Db,
-  options?: CondenseOptions,
+  { creatorId, ...options }: SyncOptions = {},
 ): Promise<{ creators: SyncResult; clips: CondenseResult }> {
-  return { creators: await syncCreators(db), clips: await condenseQueue(db, options) };
+  return { creators: await syncCreators(db, creatorId), clips: await condenseQueue(db, options) };
 }
 
 /**
- * Fetches every creator's latest videos, and queues the long ones for the condenser. A creator that
- * fails gets a `lastError`; the rest go on.
+ * Fetches the latest videos of every creator, or of the one with this ID, and queues the long ones
+ * for the condenser. A creator that fails gets a `lastError`; the rest go on.
  */
-export async function syncCreators(db: Db): Promise<SyncResult> {
+export async function syncCreators(db: Db, creatorId?: number): Promise<SyncResult> {
   const result: SyncResult = { synced: 0, failed: [] };
-  for (const creator of db.select().from(creators).orderBy(creators.id).all()) {
+  const which = creatorId === undefined ? undefined : eq(creators.id, creatorId);
+  for (const creator of db.select().from(creators).where(which).orderBy(creators.id).all()) {
     const error = await syncCreator(db, creator);
     const saved = db
       .update(creators)

@@ -1974,6 +1974,24 @@ Checked: `check.sh`, with unit tests on a stubbed `fetch`. In a full acceptance 
 red (see Questions for human).
 Not checked: the real API in this run. That it answers without a token comes from the live check in Decisions, of one post.
 
+### T38 (run-91)
+Goal: a creator added on `/creators` gets their videos and clips right away, while the form is free again at once (A2, A6)
+Files: src/lib/sync.ts, src/lib/creators.ts, src/app/api/sync/route.ts, src/app/creators/actions.ts,
+src/components/AddCreatorForm.tsx, README.md, tests/unit/creators.test.ts, tests/unit/sync-route.test.ts
+Tests first: a sync of one creator leaves the others alone; one of a removed creator does nothing; a bad ID is refused
+Risk: leaving the page during the fetch, a console error if the request is cut off, removing the creator meanwhile
+Choices:
+- The browser starts the sync with `POST /api/sync?creator=<id>` once the creator is saved, and refreshes the list when it is
+  done. Next.js runs server actions one after another, so an action would hold up "Remove" and the other controls until then.
+- Only the new creator's videos are fetched. Creators from `creators.yaml` still wait for a full sync.
+- Like every sync, it then makes clips from whatever is queued, up to `CONDENSE_MAX_VIDEOS_PER_SYNC` videos.
+- If the request can't reach the server, no error is shown: the creator still says "Not synced yet", and the next sync tries again.
+- The plan names 8 files, more than the usual 5, but the changes are small and don't work without each other.
+Checked: `check.sh`, and a throwaway spec (not committed, written after the code): the row updates by itself, "Remove" and the
+form work while the sync is held up, leaving the page at once still syncs, and a failing channel shows its error. In a full
+acceptance run 80 specs pass, and the one for A23 is still red (see Questions for human).
+Not checked: the real API and how long it takes, a real phone, and browsers other than Chromium.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -2254,3 +2272,4 @@ Not checked: the real TikTok and Instagram APIs, a real phone, and browsers othe
 | run-88 | F18 | PASS | - | 1 | - | each card on `/creators` lists the creator's pasted videos under "Added videos", each with its URL and a "Remove" button; unit tests cover the saving, but only a throwaway spec covered the page, in Chromium; 80 specs pass, and the red one for A23 is known |
 | run-89 | F19 | PASS | - | 1 | - | the "Added ..." message of both add forms takes two lines at most, however long the title is; only a throwaway spec with long titles put into the answer covered this, in Chromium; 80 specs pass, and the red one for A23 is known |
 | run-90 | F20 | PASS | - | 1 | - | Instagram is asked without a token when `INSTAGRAM_ACCESS_TOKEN` isn't set, and with it when it is; only unit tests on a stubbed `fetch` covered this, not the real API; 80 specs pass, and the red one for A23 is known |
+| run-91 | T38 | PASS | - | 1 | - | a creator added on `/creators` gets their videos and clips right away, while the form and the other controls stay usable; unit tests cover the sync of one creator, but only a throwaway spec covered the page, on fixtures in Chromium; 80 specs pass, and the red one for A23 is known |
