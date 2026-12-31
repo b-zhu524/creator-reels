@@ -18,15 +18,17 @@ type Props = {
   isNear: boolean;
   /** Whether the user paused this item. */
   isPaused: boolean;
+  /** Nothing plays while the page is in the background. */
+  isPageVisible: boolean;
   /** Called for a tap anywhere but on a control. */
   onTap: () => void;
 };
 
 /** One screen of the feed. */
-export function VideoCard({ item, isCurrent, isNear, isPaused, onTap }: Props) {
+export function VideoCard({ item, isCurrent, isNear, isPaused, isPageVisible, onTap }: Props) {
   const titleId = useId();
   const poster = posterUrl(item);
-  const isPlaying = isCurrent && !isPaused;
+  const isPlaying = isCurrent && !isPaused && isPageVisible;
   return (
     // For the keyboard, `usePauseKey` does the same as a tap.
     <article

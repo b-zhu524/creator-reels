@@ -1411,6 +1411,22 @@ in a row too, the input stays, and a retry adds the creator. That spec still end
 failed request, which the app can't prevent. A screenshot of the error at 390x844 looks right. `pnpm screens` was not run.
 Not checked: a server that never answers, where the button stays disabled until the browser gives up.
 
+### F7 (run-58)
+Goal: no video plays while the page is in the background; on return it resumes unless the user had paused it (A13)
+Files: src/components/{usePageVisible.ts,Feed.tsx,VideoCard.tsx}
+Tests first: a throwaway spec (not committed, since the specs are frozen since T7c) that hides and shows the page with a
+Short, a paused Short and a clip, and opens the page in the background; it must fail before the fix
+Risk: the user's pause must survive the background, and the play icon must not show for a pause the user didn't make
+Choices:
+- The background is kept apart from `isPaused`, which still only knows what the user did. `useYouTubePlayer` is unchanged.
+- A page opened in a background tab plays nothing until it is first shown.
+Checked: in the throwaway spec, three of four tests failed before the fix (the user's own pause already held) and all pass
+after it, with sound on too. All specs for A3, A5, A11–A21, C6, C7 and C9 pass. One for A22 and two for A23 are red, only
+because `/stats` (T34) and the thumb buttons (T33) don't exist yet. The screenshot of `/` looks right, and `pnpm screens`
+still fails on `/stats`.
+Not checked: a real background tab or phone, since the spec only faked `document.hidden`, and the real YouTube player. A
+browser that refuses to resume with sound leaves a still video without a play icon, which is F8's case.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1570,3 +1586,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-55 | T32b | PASS | - | 1 | - | a "Hide watched" switch and a chip per creator start the feed over with only those items; all specs for A18 and A19 pass, and two of four for A23, the others need thumb buttons (T33) and `/stats` (T34); tested only in Chromium |
 | run-56 | REVIEW feed | PASS | - | 1 | - | 7 findings, 6 filed as F6–F11; the worst is that adding a creator while the server is unreachable crashes `/creators`; all specs in scope pass, the 11 red ones need T13, T23, T33 and T34; whether YouTube allows the overlay is a question for the human |
 | run-57 | F6 | PASS | - | 1 | - | the add form shows an inline error and keeps the input when the server can't be reached or saving fails; all specs for A1–A5, A8 and A10 pass, but only a throwaway spec covered the failures |
+| run-58 | F7 | PASS | - | 1 | - | the video pauses while the page is in the background and resumes on return, unless the user had paused it; all specs for A11–A21, C6 and C7 pass, but only a throwaway spec with a faked background covered the change |

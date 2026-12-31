@@ -6,6 +6,7 @@ import { FeedFilters, type FilterCreator } from "@/components/FeedFilters";
 import { SoundButton, SoundContext, useSound } from "@/components/Sound";
 import { useFeedPages } from "@/components/useFeedPages";
 import { useFeedSteps } from "@/components/useFeedSteps";
+import { usePageVisible } from "@/components/usePageVisible";
 import { usePauseKey } from "@/components/usePauseKey";
 import { useWatched } from "@/components/useWatched";
 import { VideoCard } from "@/components/VideoCard";
@@ -69,6 +70,7 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
       setCurrent(({ index, isPaused }) => ({ index, isPaused: index < items.length && !isPaused })),
     [items.length],
   );
+  const isPageVisible = usePageVisible();
   useFeedSteps(scroller);
   usePauseKey(togglePause);
   useWatched(items[current.index]);
@@ -107,6 +109,7 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
           isCurrent={index === current.index}
           isNear={Math.abs(index - current.index) <= 1}
           isPaused={index === current.index && current.isPaused}
+          isPageVisible={isPageVisible}
           onTap={togglePause}
         />
       ))}

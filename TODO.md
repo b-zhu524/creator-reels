@@ -61,7 +61,7 @@ _(From here on, use the env variables, control names and columns in `tests/accep
 - [x] T32b (split from T32) "Hide watched" switch (A18) and creator filter chips (A19)
 - [x] REVIEW feed: T21–T32 (creators UI, feed, segment player)
 - [x] F6 When the add form can't reach the server or saving fails, show an inline error and keep the input instead of crashing `/creators` (A4) (from REVIEW feed)
-- [ ] F7 Pause the video while its page is in the background, and resume it on return unless the user had paused it (A13) (from REVIEW feed)
+- [x] F7 Pause the video while its page is in the background, and resume it on return unless the user had paused it (A13) (from REVIEW feed)
 - [ ] F8 When the browser blocks autoplay, show the play icon and start the video with one tap or Space (A13, A14) (from REVIEW feed)
 - [ ] F9 When YouTube reports that a video can't be played, say so on its card, next to the link to YouTube (A15) (from REVIEW feed)
 - [ ] F10 Arrow keys and the wheel always move from the item on screen, also after a press at either end of the feed that moved nothing (A12) (from REVIEW feed)
