@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { SoundContext } from "@/components/Sound";
 import { loadYouTubeApi, type Player, PLAYER_STATE } from "@/lib/youtube-api";
 
 const PLAYER_VARS = {
-  // Browsers only let a video start by itself without sound.
+  // Browsers only let a video start by itself without sound. `SoundContext` says when it gets some.
   mute: 1,
   // Otherwise iPhones open the video in their own full-screen player.
   playsinline: 1,
@@ -31,6 +32,13 @@ export function useYouTubePlayer({ videoId, start, isPlaying, onEnded }: Options
   /** Null until it can be controlled. */
   const [player, setPlayer] = useState<Player | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
+  const hasSound = useContext(SoundContext);
+
+  // Before the effect that plays the video, so that it starts with the right sound.
+  useEffect(() => {
+    if (hasSound) player?.unMute();
+    else player?.mute();
+  }, [player, hasSound]);
 
   // Before the effect that destroys the player, because React cleans up in this order.
   useEffect(() => {

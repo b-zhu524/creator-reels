@@ -1291,6 +1291,25 @@ the first video stays muted even if the sound was left on, and the button then s
 already notices when another item becomes current; that is the moment to bring the sound back.
 Note for T30c, T32 and T33: `isOnControl` keeps taps and Space on a link, button or field from pausing the video.
 
+### T30c (run-52)
+Goal: one sound button for every video, with the choice remembered (second half of A14)
+Files: src/lib/{sound-choice.ts,youtube-api.ts}, src/components/{Sound.tsx,Feed.tsx,useYouTubePlayer.ts}, tests/unit/sound-choice.test.ts
+Tests first: the choice is saved and read back, is off at first, and a browser that blocks storage breaks nothing
+Risk: browsers pause a video that gets sound before the user has touched the page; the button must always say what is heard
+Choices:
+- Not split again. The players read the sound from a React context, so the cards don't have to pass it on. That makes 6 files.
+- The choice is saved in the browser (`localStorage`), not in the database. Each device has its own.
+- After a reload, sound that was left on comes back at the first move to another item after the browser has counted a tap
+  or key press (`navigator.userActivation`). Until then the button says "Unmute", and tapping it turns the sound on at once.
+- The button is at the top left, across from "Creators" and outside the items, so a tap on it can't pause the video.
+Checked: all specs for A3, A5, A11, A12, A13, A14, A15, A21, C6, C7 and C9 pass, two of three for A16 (the other stays red
+until T31) and one of four for A23, the one for Space and the sound button. The other three need the filters (T32), the
+thumb buttons (T33) and `/stats` (T34). A throwaway spec (not committed) covered swiping after a reload with the sound left
+on, and took screenshots of both icons. `pnpm screens` still fails on `/stats` until T34.
+Not checked: the real YouTube player, and browsers other than Chromium. iPhones may be stricter about sound and pause a
+video that gets it without a tap of its own. The app would then still think it plays, as in the note for T30b.
+Note for T32: the top 56px have the sound button on the left and "Creators" on the right. The filters fit below them.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1392,3 +1411,4 @@ Open questions this settles:
 | run-49 | T29 | PASS | - | 1 | - | clip cards have a "Clip · from <video title>" badge, and the link to the full video existed since T26; all specs for C7 and C9 pass, and two of three for A16, the other needs infinite scroll (T31) |
 | run-50 | T30a | PASS | - | 1 | - | T30 split; an arrow key or a turn of the wheel moves exactly one item, also when pressed quickly or held down; all specs for A12 and A13 pass, tested only in Chromium; tapping and sound (A14) are now T30b |
 | run-51 | T30b | PASS | - | 1 | - | T30b split; a tap or Space pauses the video on screen and resumes it where it stopped, and the next one plays anyway; two of four specs for A14 pass, the others need the sound button, which is now T30c |
+| run-52 | T30c | PASS | - | 1 | - | one button turns the sound of every video on or off, and the choice survives a reload, where the first video still starts muted; all specs for A14 pass, tested only in Chromium with the fake player |
