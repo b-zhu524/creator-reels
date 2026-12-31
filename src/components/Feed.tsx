@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FeedEnd } from "@/components/FeedEnd";
 import { FeedFilters, type FilterCreator } from "@/components/FeedFilters";
 import { SoundButton, SoundContext, useSound } from "@/components/Sound";
+import { useClipViewing } from "@/components/useClipViewing";
 import { useFeedPages } from "@/components/useFeedPages";
 import { useFeedSteps } from "@/components/useFeedSteps";
 import { usePageVisible } from "@/components/usePageVisible";
@@ -79,6 +80,7 @@ function FeedItems({ firstPage, filter, onMove }: FeedItemsProps) {
   useFeedSteps(scroller);
   usePauseKey(togglePause);
   useWatched(items[current.index]);
+  useClipViewing(items[current.index], isPageVisible);
 
   useEffect(() => {
     const root = scroller.current;

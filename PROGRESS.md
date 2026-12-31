@@ -252,6 +252,10 @@
   Low Power Mode. The play icon should show, and one tap should start the video. If the icon doesn't show, YouTube's
   `onAutoplayBlocked` event doesn't work as I remember it. If it keeps coming back, the phone wants the tap inside YouTube's
   own player, which is `inert` because CONTRACT.md says so. Default: leave it as built.
+- **T33b, run-64: does switching to another app or tab end a clip's viewing?** (nothing is blocked) CONTRACT.md says a viewing
+  ends when the user "leaves the page". Default: only closing or leaving it counts, so a user who comes back is still in the
+  same viewing. The price: if a phone closes the app in the background, that viewing's `watch` event is lost. Ending it in
+  the background would save the event, but count one more impression for each return, also after "Watch full video".
 
 ## Decisions
 _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
@@ -1523,6 +1527,30 @@ Note for T33b: a batch with one invalid event is refused as a whole with status 
 to be a whole number, and `watch` needs `valueSec`. The route ignores the content type, so `sendBeacon` can send a string.
 The older notes for T33 (under T6c, T28 and T32b) are now for T33b.
 
+### T33b (run-64)
+Goal: the feed sends clip events in batches, starting with `impression` and `skip_fast` (part of C10)
+Files: src/lib/{clip-viewing,clip-event-queue}.ts, src/components/{useClipViewing.ts,Feed.tsx},
+tests/unit/{clip-viewing,clip-event-queue}.test.ts
+Tests first: a swipe before and after 2s; one batch per 5s, nothing sent without events, a failed batch goes out with the
+next event, a refused one doesn't, what is left goes out when the page is left
+Risk: leaving the page or using a filter isn't a swipe, and must not count as a fast skip
+Split: with the player's part, T33b needs about 10 files. `watch`, `complete` and `loop` are now T33d, right below it.
+Choices:
+- A batch goes out 5 seconds after its first event, so an idle page sends nothing.
+- A batch that couldn't be saved waits for the next event instead of being tried every 5 seconds. If the page is left first,
+  it goes out then, and is lost only if that fails too.
+- The background doesn't end a viewing (see Questions for human), but a page opened there starts one only when first shown.
+Size: about 120 new lines plus 110 of tests, in 6 files.
+Checked: a throwaway spec (not committed, written after the code) covered a fast and a slow swipe, a second viewing, a
+filter, a link to `/creators`, leaving the page and going back, and a faked background. In a full acceptance run, with 4
+workers, 70 specs pass, and the 11 red ones are the same as in F9. Three of the four for C10 now lack only `watch`,
+`complete` and `loop` (T33d), the other needs the thumb buttons (T33c). `pnpm screens` was not run, since nothing looks
+different.
+Not checked: a real phone, browsers other than Chromium, and `pnpm dev`, where React runs effects twice.
+Note for T33d: `leave` in `useClipViewing` is where a viewing ends without a swipe. On `pagehide` it already runs before the
+last batch goes out. The notes under T6c and T28 still apply. The first play of a clip starts at a whole second, rounded
+up, so count from there and not from the segment's start.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1688,3 +1716,4 @@ Open questions this settles (built and tested as the defaults say; you can still
 | run-61 | F10 | PASS | - | 1 | - | arrow keys and the wheel move from the item on screen, also after a press at either end or Tab during a glide; the full acceptance run has the same 11 red specs as before, but only a throwaway spec covered the change, in Chromium |
 | run-62 | F11 | PASS | - | 1 | - | an empty feed says if every creator is muted or nothing has been synced yet, also for a chosen creator; unit tests cover the reasons, but only a throwaway spec covered the text on screen; the full acceptance run has the same 11 red specs as before |
 | run-63 | T33a | PASS | - | 1 | - | T33 split; `POST /api/clip-events` saves a batch of events with strategy, version and length from the clip, tested only with unit tests; all four specs for C10 stay red until the feed sends events (T33b, T33c) |
+| run-64 | T33b | PASS | - | 1 | - | T33b split; the feed sends events in batches, with `impression` and `skip_fast` so far, checked in Chromium with a throwaway spec; all four specs for C10 stay red until `watch`, `complete` and `loop` (T33d) and the buttons (T33c) exist |
