@@ -351,6 +351,18 @@ _(human-made scope calls, recorded so the loop doesn't re-litigate them)_
     Docs: developers.facebook.com/docs/instagram-platform/oembed
   - Not checked: whether TikTok's oEmbed answers short links (T39). Its docs don't mention them, so don't assume it.
 
+- **2026-12-31: first live test** (by the session that runs the loop; no API key, a temporary database, desktop Chromium at
+  390x844, the real services). This settles some of the "never tried" notes above.
+  - YouTube: the RSS sync worked for 3 of 3 channels given by ID. The first video played by itself, muted.
+  - Without a key, the default `creators.yaml` syncs 0 of 3 creators, because it lists handles. Question for the human:
+    replace them with channel IDs, or require a key? Default: leave the file.
+  - TikTok: a pasted URL was added. Its player loaded but answered 429, `onPlayerError` 2009 `rate_limited`, so playback is
+    still unproven. The card said "This video can't be played here", as if for good (F22).
+  - TikTok's oEmbed answered 400 for a made-up short link. No real short link was tried (F21). The page
+    `https://www.tiktok.com/@/video/<id>`, without a user name, answered 200.
+  - Instagram: a pasted post was added without a token and its embed appeared, 326px wide at the left edge (F23).
+  - Not tried: the YouTube Data API, so also clips from real videos; sound; a phone; other browsers.
+
 ## Dependency notes
 _(one line per new runtime dependency + why)_
 - `next`, `react`, `react-dom` (T1): the app framework named in the AGENTS.md stack.
