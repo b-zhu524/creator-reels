@@ -1085,6 +1085,27 @@ limited mode, with screenshots. `pnpm screens` still fails on `/stats`, which is
 Note for T22: rows are in `src/app/creators/page.tsx`. Failed syncs aren't shown yet.
 Note for T26: `/creators` has no link to the feed yet.
 
+### T22 (run-41)
+Goal: each creator on `/creators` can be removed or muted, has a "Feed mix" setting, and shows why their last sync
+failed (A3, A5, A10, C9)
+Files: src/lib/creators.ts, src/app/creators/{page.tsx,actions.ts}, src/components/CreatorCard.tsx,
+tests/unit/creators.test.ts
+Tests first: removing takes the creator's videos and clips along and nobody else's; mute and feed mix change one creator
+only; an unknown feed mix is refused
+Risk: Server Action arguments come from the browser, so types alone don't protect the database; a change that can't be
+saved must not look saved
+Choices:
+- A change shows at once. If it can't be saved, it is undone and the card says so.
+- "Remove", "Muted" and "Feed mix" have the same names on every card, as CONTRACT.md asks. For screen readers, each is
+  described by the creator's name.
+- "Sync failed:" is followed by the saved error in full.
+Size: about 240 lines, over the limit. A third of it is tests, and the settings share one component.
+Checked: the specs for A1, A2, A4 and A10 pass, and the first one each for A3, A5 and C9. The second ones need the
+feed (T24–T26). A22 and A23 need the feed too, and `/stats` (T34). A throwaway spec (not committed) covered muting by
+keyboard, failed saves of all three controls and the width at 390px, with screenshots.
+Note for T24: `creators.muted` and `creators.feedMix` are saved, but nothing reads them yet.
+Note for T23: the "Add video" form belongs in `src/components/CreatorCard.tsx`.
+
 ## Reviews
 _(written by REVIEW passes, see program-review.md)_
 
@@ -1176,3 +1197,4 @@ Open questions this settles:
 | run-38 | F4 | PASS | - | 1 | - | failed connections and timeouts now give a clear message without the URL, for the API and the feed; 5 of the 8 specs for A6, A7, A8 and A10 pass, the other 3 need `/creators` (T21, T22, T22b); only unit tests cover network failures |
 | run-39 | F5 | PASS | - | 1 | - | chapters are also read after a symbol or number, and from lists with the time at the end of every line; all specs for C1–C5 and C8 pass, but only unit tests cover the new styles |
 | run-40 | T21 | PASS | - | 1 | - | `/creators` lists the creators, and its form adds one by handle, URL or ID with inline errors; all specs for A2 and A4 and one of two for A1 pass, the other needs the "Remove" button (T22) |
+| run-41 | T22 | PASS | - | 1 | - | creators can be removed or muted and have a feed mix, and a failed sync shows its error; all specs for A1, A2, A4 and A10 and one of two each for A3, A5 and C9 pass, the others need the feed (T24–T26) |

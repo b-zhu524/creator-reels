@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import type { Db } from "./db/index.ts";
 import { creators } from "./db/schema.ts";
 import { parseChannelRef } from "./sources/channel-ref.ts";
@@ -5,6 +6,7 @@ import { type Feed, readFeed } from "./sources/rss.ts";
 import { resolveChannel } from "./sources/youtube.ts";
 
 export type Creator = typeof creators.$inferSelect;
+export type FeedMix = Creator["feedMix"];
 
 /** The name of the creator that was added, or an error to show to the user. */
 export type AddResult = { added: string } | { error: string };
@@ -32,6 +34,21 @@ export async function addCreator(db: Db, input: string): Promise<AddResult> {
     .onConflictDoNothing({ target: creators.channelId })
     .run();
   return changes > 0 ? { added: name } : duplicate;
+}
+
+/** Their videos and clips go with them. */
+export function removeCreator(db: Db, id: number): void {
+  db.delete(creators).where(eq(creators.id, id)).run();
+}
+
+export function setMuted(db: Db, id: number, muted: boolean): void {
+  db.update(creators).set({ muted }).where(eq(creators.id, id)).run();
+}
+
+export function setFeedMix(db: Db, id: number, feedMix: FeedMix): void {
+  // The value comes from the browser, and the database would store any text.
+  if (!creators.feedMix.enumValues.includes(feedMix)) throw new Error(`Unknown feed mix: ${feedMix}`);
+  db.update(creators).set({ feedMix }).where(eq(creators.id, id)).run();
 }
 
 async function findChannel(source: string): Promise<Feed["channel"]> {

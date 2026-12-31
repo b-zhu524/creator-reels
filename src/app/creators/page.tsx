@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { AddCreatorForm } from "@/components/AddCreatorForm";
+import { CreatorCard } from "@/components/CreatorCard";
 import { type Creator, listCreators } from "@/lib/creators";
 import { getDb } from "@/lib/db";
 
@@ -32,15 +33,21 @@ export default function CreatorsPage() {
   );
 }
 
-function CreatorRow({ creator: { name, avatarUrl, lastSyncAt } }: { creator: Creator }) {
+function CreatorRow({ creator }: { creator: Creator }) {
+  const { id, name, avatarUrl, muted, feedMix, lastSyncAt, lastError } = creator;
   return (
-    <li className="flex items-center gap-4 py-4">
-      <Avatar name={name} url={avatarUrl} />
-      <div className="min-w-0">
-        <p className="truncate font-semibold">{name}</p>
-        {lastSyncAt === null && <p className="text-sm text-neutral-400">Not synced yet</p>}
+    <CreatorCard id={id} muted={muted} feedMix={feedMix}>
+      <div className="flex items-center gap-4">
+        <Avatar name={name} url={avatarUrl} />
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{name}</p>
+          {lastSyncAt === null && <p className="text-sm text-neutral-400">Not synced yet</p>}
+          {lastError !== null && (
+            <p className="text-sm break-words text-amber-400">Sync failed: {lastError}</p>
+          )}
+        </div>
       </div>
-    </li>
+    </CreatorCard>
   );
 }
 

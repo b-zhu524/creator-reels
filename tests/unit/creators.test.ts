@@ -2,10 +2,17 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { addCreator, listCreators } from "@/lib/creators";
+import {
+  addCreator,
+  type FeedMix,
+  listCreators,
+  removeCreator,
+  setFeedMix,
+  setMuted,
+} from "@/lib/creators";
 import { type Db, openDatabase } from "@/lib/db";
-import { creators } from "@/lib/db/schema";
-import { syncCreators } from "@/lib/sync";
+import { clips, creators, videos } from "@/lib/db/schema";
+import { sync, syncCreators } from "@/lib/sync";
 
 const VERITASIUM = "UCaaaaaaaaaaaaaaaaaaaa01";
 const SMALL = "UCdddddddddddddddddddd04";
@@ -98,4 +105,64 @@ test("in limited mode a channel ID works, and a handle is an error that says wha
   expect(names()).toEqual([]);
   expect(await addCreator(db, SMALL)).toEqual({ added: "Fixture Small Channel" });
   expect(listCreators(db)).toMatchObject([{ channelId: SMALL, avatarUrl: null }]);
+});
+
+describe("changing a creator", () => {
+  beforeEach(() => {
+    seed("@veritasium");
+    seed("@Vsauce");
+  });
+
+  const idOf = (source: string) => listCreators(db).find((saved) => saved.source === source)!.id;
+  const settings = () => listCreators(db).map(({ muted, feedMix }) => ({ muted, feedMix }));
+  const untouched = { muted: false, feedMix: "both" };
+
+  test("removing one deletes their videos and clips, and nobody else's", async () => {
+    await sync(db);
+    const videosOf = (id: number) =>
+      db.select().from(videos).all().filter(({ creatorId }) => creatorId === id);
+    const kept = videosOf(idOf("@veritasium"));
+    const keptIds = kept.map(({ id }) => id);
+    const allClips = db.select().from(clips).all();
+    const keptClips = allClips.filter(({ videoId }) => keptIds.includes(videoId));
+    expect(keptClips).not.toHaveLength(0);
+    expect(keptClips.length).toBeLessThan(allClips.length);
+
+    removeCreator(db, idOf("@Vsauce"));
+    expect(names()).toEqual(["Veritasium"]);
+    expect(db.select().from(videos).all()).toEqual(kept);
+    expect(db.select().from(clips).all()).toEqual(keptClips);
+  });
+
+  test("a removed creator can be added again", async () => {
+    await syncCreators(db);
+    removeCreator(db, idOf("@Vsauce"));
+    expect(await addCreator(db, "@Vsauce")).toEqual({ added: "Vsauce" });
+  });
+
+  test("muting and unmuting changes only that creator", () => {
+    setMuted(db, idOf("@Vsauce"), true);
+    expect(settings()).toEqual([untouched, { muted: true, feedMix: "both" }]);
+    setMuted(db, idOf("@Vsauce"), false);
+    expect(settings()).toEqual([untouched, untouched]);
+  });
+
+  test("a feed mix is saved for that creator only", () => {
+    setFeedMix(db, idOf("@Vsauce"), "clips");
+    expect(settings()).toEqual([untouched, { muted: false, feedMix: "clips" }]);
+  });
+
+  test("an unknown feed mix is refused", () => {
+    expect(() => setFeedMix(db, idOf("@Vsauce"), "nothing" as FeedMix)).toThrow(/Unknown feed mix/);
+    expect(settings()).toEqual([untouched, untouched]);
+  });
+
+  test("changing a creator who is already gone does nothing", () => {
+    const id = idOf("@Vsauce");
+    removeCreator(db, id);
+    removeCreator(db, id);
+    setMuted(db, id, true);
+    setFeedMix(db, id, "shorts");
+    expect(settings()).toEqual([untouched]);
+  });
 });
